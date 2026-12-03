@@ -38,7 +38,7 @@
     --muted: #84707d;
     --subtitle-b: #d0507c;
     --flag-color: #c9587f;
-    --unit-bg: rgba(255, 244, 248, .92);
+    --unit-bg: #ffffff;
     --unit-border: rgba(200, 110, 150, .15);
     --num-color: #32222c;
     --age-num-color: #c3821d;
@@ -205,6 +205,8 @@
     box-shadow: 0 12px 34px rgba(255, 179, 71, .35),
                 inset 0 0 0 1px rgba(255, 255, 255, .35);
     animation: bannerPop .5s ease both;
+    cursor: pointer;
+    user-select: none;
   }
   .birthday-banner.show { display: block; }
   @keyframes bannerPop {
@@ -665,8 +667,6 @@
     box-shadow: inset -7px -9px 16px rgba(80, 20, 55, .16),
                 0 14px 28px rgba(150, 60, 100, .16);
     opacity: var(--alpha, .62);
-    animation: floaty var(--dur, 9s) ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
   }
   .balloon::after {
     content: "";
@@ -687,16 +687,6 @@
     border-radius: 2px;
     background: linear-gradient(var(--party-line), transparent);
     transform-origin: 50% 0;
-    animation: swing 5.5s ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
-  }
-  @keyframes floaty {
-    0%, 100% { transform: translateY(0) rotate(-2deg); }
-    50%      { transform: translateY(-18px) rotate(2deg); }
-  }
-  @keyframes swing {
-    0%, 100% { transform: rotate(-7deg); }
-    50%      { transform: rotate(7deg); }
   }
   .b1 {
     --c1: var(--party-pink); --c2: var(--party-pink-deep);
@@ -866,48 +856,6 @@
   html[data-mood="birthday"] .balloon { opacity: .9; }
   html[data-mood="birthday"] .bunting i { opacity: 1; }
 
-  /* 生日当天：彩纸雨（三层不同速度，背景位移整数平铺循环） */
-  .confetti-rain {
-    position: fixed;
-    inset: 0;
-    z-index: 3;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: 0;
-  }
-  html[data-mood="birthday"] .confetti-rain { opacity: .42; }
-  .confetti-rain i {
-    position: absolute;
-    inset: -100% 0 0;
-    background-image:
-      radial-gradient(circle at 20px 30px, #ff6b8a 0 3px, transparent 4px),
-      radial-gradient(circle at 120px 90px, #ffd06b 0 3px, transparent 4px),
-      radial-gradient(circle at 200px 40px, #8ed9c5 0 2.5px, transparent 3.5px),
-      radial-gradient(circle at 70px 160px, #b9a3ff 0 3px, transparent 4px),
-      radial-gradient(circle at 170px 200px, #ff9ab8 0 2.5px, transparent 3.5px);
-    background-size: 240px 240px;
-    animation: confettiFall 12s linear infinite;
-  }
-  .confetti-rain i:nth-child(2) {
-    background-size: 320px 280px;
-    background-position: 70px 40px;
-    opacity: .7;
-    animation-name: confettiFall2;
-    animation-duration: 17s;
-    animation-delay: -4s;
-  }
-  .confetti-rain i:nth-child(3) {
-    background-size: 190px 200px;
-    background-position: 30px 90px;
-    opacity: .55;
-    animation-name: confettiFall3;
-    animation-duration: 9s;
-    animation-delay: -2s;
-  }
-  @keyframes confettiFall  { to { transform: translateY(240px); } }
-  @keyframes confettiFall2 { to { transform: translateY(280px); } }
-  @keyframes confettiFall3 { to { transform: translateY(200px); } }
-
   @media (max-width: 900px) {
     .balloon { opacity: calc(var(--alpha, .62) * .55); }
   }
@@ -922,7 +870,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .party::before, .party::after, .balloon, .balloon .string,
-    .spark, .bunting i, .confetti-rain i, .journey-fill, .journey-marker {
+    .spark, .bunting i, .journey-fill, .journey-marker {
       animation: none !important;
       transition: none !important;
     }
@@ -941,7 +889,6 @@
   <span class="spark s3">✦</span>
   <span class="spark s4">✦</span>
 </div>
-<div class="confetti-rain" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div class="stack">
 
@@ -1051,7 +998,6 @@
     input[type="date"]::-webkit-calendar-picker-indicator { transition: opacity .15s ease; }
     .journey-fill { transition: width .6s linear; }
     .journey-marker { transition: left .6s linear; }
-    .confetti-rain { transition: opacity .8s ease; }
   </style>`);
 
   const DEFAULT_BIRTH = { year: 2008, month: 5, day: 30 };
@@ -1192,6 +1138,45 @@
     setText('birthText', `${BIRTH.year} 年 ${BIRTH.month} 月 ${BIRTH.day} 日`);
   };
 
+  /* 生日快乐：canvas-confetti 两侧齐射铺满屏幕，横幅刚出现或点击时触发 */
+  const burstColors = [
+    '#ff6b8a', '#ff8fa3', '#ffd06b', '#ffbe3d',
+    '#8ed9c5', '#b9a3ff', '#ff9ab8', '#ffffff'
+  ];
+  const confettiBase = {
+    spread: 70,
+    startVelocity: 55,
+    ticks: 220,
+    gravity: 1,
+    decay: .92,
+    scalar: 1.05,
+    colors: burstColors,
+    disableForReducedMotion: true,
+    zIndex: 10
+  };
+  const burst = () => {
+    const fire = () => {
+      if (!window.confetti) return;
+      const duration = 3000;
+      let start = 0;
+      const frame = (ts) => {
+        if (!start) start = ts;
+        window.confetti({ ...confettiBase, particleCount: 8, angle: 60,  origin: { x: 0, y: .7 } });
+        window.confetti({ ...confettiBase, particleCount: 8, angle: 120, origin: { x: 1, y: .7 } });
+        if (ts - start < duration) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    };
+    if (window.confetti) fire();
+    else {
+      const s = document.createElement('script');
+      s.src = './js/confetti.browser.min.js';
+      s.onload = fire;
+      document.body.appendChild(s);
+    }
+  };
+  bannerEl.addEventListener('click', burst);
+
   const setTz = (tz) => {
     const g = tzGroups.find(g => g.zones.includes(tz));
     const rep = g ? g.rep : (tzGroups[0] ? tzGroups[0].rep : DEFAULT_TZ);
@@ -1236,7 +1221,9 @@
       nowMs >= birthTs &&
       parts.month === BIRTH.month &&
       parts.day === birthdayDay;
+    const wasBirthday = bannerEl.classList.contains('show');
     bannerEl.classList.toggle('show', isBirthdayToday);
+    if (isBirthdayToday && !wasBirthday) burst();
 
     /* 生日当天 / 生日周：只切换一次状态，交给 CSS 做氛围加强 */
     const mood = isBirthdayToday ? 'birthday' : dayLeft <= 7 ? 'soon' : 'normal';
@@ -1354,6 +1341,13 @@
   {
     const date = new Date();
     timerId = setTimeout(tick, 1001 - date.getMilliseconds());  // 先排下一帧，初始化耗时不影响对齐
+
+    /* 后台预加载礼花库，避免触发时才加载造成延迟 */
+    {
+      const s = document.createElement('script');
+      s.src = './js/confetti.browser.min.js';
+      document.body.appendChild(s);
+    }
 
     try {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localStorage.getItem(BIRTH_KEY) || '');
