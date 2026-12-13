@@ -787,6 +787,7 @@
   const DEFAULT_BIRTH = { year: 2008, month: 5, day: 30 };
   const DEFAULT_TZ = 'Asia/Shanghai';
   const BIRTH_KEY = 'birthday-date';
+  const TZ_KEY = 'birthday-timezone';
 
   const pad2 = n => (n > 9 ? '' + n : '0' + n);
 
@@ -943,6 +944,7 @@
   // 不按 UTC 偏移合并：即使时差相同，不同地区的历史时间和夏令时规则也可能不同。
   const setTz = (tz) => {
     tzSelect.value = tz;
+    if (!tzSelect.value) tzSelect.value = DEFAULT_TZ;
     if (!tzSelect.value) tzSelect.value = 'UTC';
     currentTz = tzSelect.value;
     const label = tzSelect.selectedOptions[0].text;
@@ -1068,6 +1070,7 @@
 
   tzSelect.addEventListener('change', () => {
     setTz(tzSelect.value);
+    try { localStorage.setItem(TZ_KEY, currentTz); } catch (e) {}
     update(new Date());
   });
 
@@ -1092,6 +1095,7 @@
     updateBirthLabel();
 
     setTz(DEFAULT_TZ);
+    try { localStorage.removeItem(TZ_KEY); } catch (e) {}
 
     themeMode = 'system';
     themeGroup.querySelector('input[value="system"]').checked = true;
@@ -1137,7 +1141,9 @@
         option.remove();
       }
     }
-    setTz(DEFAULT_TZ);
+    let savedTz = DEFAULT_TZ;
+    try { savedTz = localStorage.getItem(TZ_KEY) || DEFAULT_TZ; } catch (e) {}
+    setTz(savedTz);
     invalidateAnchors();
     render(date);
   }
