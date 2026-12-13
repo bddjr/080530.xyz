@@ -1116,11 +1116,23 @@
     birthdayInput.value = `${BIRTH.year}-${pad2(BIRTH.month)}-${pad2(BIRTH.day)}`;
     updateBirthLabel();
 
-    // 老浏览器的时区数据库可能不认识较新的地区名称。
+    // 标注本年实行夏令时的地区；括号内仍保留 Windows 列表的标准偏移。
+    // 使用时区名称而非偏移变化判断，避免将永久改时区误标为夏令时。
     for (const option of Array.from(tzSelect.options)) {
       try {
-        new Intl.DateTimeFormat('zh-CN', { timeZone: option.value });
+        const names = new Intl.DateTimeFormat('en-US', {
+          timeZone: option.value, timeZoneName: 'long'
+        });
+        for (let month = 0; month < 12; month++) {
+          const sample = new Date(Date.UTC(date.getUTCFullYear(), month, 15, 12));
+          const name = names.formatToParts(sample).find(part => part.type === 'timeZoneName').value;
+          if (/\b(?:daylight|summer)\b/i.test(name)) {
+            option.textContent = option.textContent.replace(')', ' 夏令时)');
+            break;
+          }
+        }
       } catch (error) {
+        // 老浏览器的时区数据库可能不认识较新的地区名称。
         if (!(error instanceof RangeError)) throw error;
         option.remove();
       }
