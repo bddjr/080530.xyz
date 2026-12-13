@@ -24,6 +24,7 @@ https://deertools.cn/tools/ttf-to-woff2
 
 优点：可脚本化复现、直接控制 OpenType 特性、无需手动上传。
 2026-11-06 的字体用这个方法重新生成（160 字符 / 20,968 字节）。
+2026-12-13 补齐 142 个 Windows 时区选项、生日横幅和页脚用字（435 字符 / 54,448 字节）。
 
 1. 安装依赖
    python -m pip install fonttools brotli
@@ -32,7 +33,8 @@ https://deertools.cn/tools/ttf-to-woff2
    不要从 index.html 源码直接抽中文——JS/CSS 注释里的字会被算进去。
    用 Chrome 打开页面并注入脚本，收集
      document.title + document.body.innerText
-     + 所有 <option>.textContent + 所有 [title]
+     + 所有 <option>.textContent + 所有 [title] 和 [aria-label] 属性值
+     + #birthdayBanner.textContent（含隐藏的礼花提示）
    里的 CJK 汉字与中文标点，再与旧 chars.txt 取并集
    （保留星期、时区下拉、生日横幅等动态/隐藏文本可能用到的字）。
 
@@ -44,13 +46,16 @@ https://deertools.cn/tools/ttf-to-woff2
    opts.layout_features = ['*']   # 必须：保留全部 GSUB/GPOS 特性，ss01 依赖它
    opts.name_IDs = ['*']; opts.name_legacy = True; opts.name_languages = ['*']
 
-   f = TTFont(r'D:\Desktop\fonts\HarmonyOS Sans\HarmonyOS_Sans_SC\HarmonyOS_Sans_SC_Regular.ttf')
+   f = TTFont(r'D:\Desktop\fonts\HarmonyOS Sans\HarmonyOS_Sans_SC\HarmonyOS_Sans_SC_Regular.ttf',
+              recalcTimestamp=False)
    s = subset.Subsetter(options=opts)
    s.populate(text=''.join(c for c in open('chars.txt', encoding='utf-8').read()
                            if c not in '\r\n'))
    s.subset(f)
    f.flavor = 'woff2'             # 直接输出 woff2，不必先导出 ttf 再转换
    f.save('HarmonyOS_Sans_SC_Regular-subset.woff2')
+
+   更新字体后，index.html 的 preload 和 @font-face 保持使用同一字体文件路径，不添加 URL 参数。
 
 4. 校验（缺一不可）
    f = TTFont('HarmonyOS_Sans_SC_Regular-subset.woff2')

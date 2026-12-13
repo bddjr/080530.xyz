@@ -5,12 +5,29 @@
 <link rel="canonical" href="https://080530.xyz" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#fff7f4" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#120b16" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#fff6f3" />
 <link rel="preload" as="font" type="font/woff2" href="./fonts/HarmonyOS_Sans_SC_Regular-subset.woff2" crossorigin>
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="./images/apple-touch-icon.png" sizes="180x180">
+<script id="confettiScript" src="./js/confetti.browser.min.js" async></script>
 <title>距离下一个生日倒计时 · 年龄计时</title>
+<script>
+  // 在首次绘制前确定主题，避免深色模式先闪过白底。
+  const THEME_KEY = 'birthday-theme-mode';
+  const themeMql = window.matchMedia('(prefers-color-scheme: dark)');
+  let themeMode = 'system';
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === 'light' || stored === 'dark') themeMode = stored;
+  } catch (e) {}
 
+  const applyTheme = () => {
+    const theme = themeMode === 'system' ? (themeMql.matches ? 'dark' : 'light') : themeMode;
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#231a24' : '#fff6f3';
+  };
+  applyTheme();
+</script>
 <style>
   @font-face {
     font-family: "HarmonyOS Sans SC";
@@ -20,998 +37,756 @@
     font-display: swap;
   }
 
-  :root,
-  html[data-theme="light"] {
-    color-scheme: light;
-    --bg-grad-1: radial-gradient(1100px 640px at 10% -12%, #ffd7e4 0%, transparent 62%);
-    --bg-grad-2: radial-gradient(900px 560px at 92% 108%, #ffe4bb 0%, transparent 62%);
-    --bg-grad-3: radial-gradient(760px 520px at 50% 46%, #eee4ff 0%, transparent 72%);
-    --bg-base: #fff7f4;
-
-    --card-bg: rgba(255, 255, 255, .76);
-    --card-border: rgba(150, 80, 110, .12);
-    --card-shadow: 0 20px 56px rgba(190, 105, 135, .16),
-                   inset 0 1px 0 rgba(255, 255, 255, .75);
-
-    --line: rgba(150, 80, 110, .15);
-    --text: #32222c;
-    --muted: #84707d;
-    --subtitle-b: #d0507c;
-    --flag-color: #c9587f;
-    --unit-bg: #ffffff;
-    --unit-border: rgba(200, 110, 150, .15);
-    --num-color: #32222c;
-    --age-num-color: #c3821d;
-    --meta-row-bg: rgba(255, 255, 255, .64);
-    --meta-row-border: rgba(150, 80, 110, .08);
-    --select-bg: rgba(255, 255, 255, .88);
-    --select-option-bg: #ffffff;
-    --select-option-text: #32222c;
-    --select-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%2384707d' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");
-    --focus-color: #e0578a;
-    --focus-ring: rgba(224, 87, 138, .22);
-
-    /* 派对装饰色 */
-    --party-pink: #ff96b8;
-    --party-pink-deep: #ef6491;
-    --party-gold: #ffd575;
-    --party-gold-deep: #f0a63c;
-    --party-mint: #96ddc9;
-    --party-mint-deep: #55b99f;
-    --party-lilac: #c0adff;
-    --party-lilac-deep: #8b6ee0;
-    --party-dot: rgba(216, 106, 150, .4);
-    --party-line: rgba(186, 100, 138, .48);
-    --journey-track: rgba(216, 106, 150, .16);
-    --journey-fill: linear-gradient(90deg, #ff9ab8, #ffcf6b);
-  }
-
-  html[data-theme="dark"] {
-    color-scheme: dark;
-    --bg-grad-1: radial-gradient(1100px 640px at 10% -12%, #55203f 0%, transparent 62%);
-    --bg-grad-2: radial-gradient(900px 560px at 92% 108%, #472c22 0%, transparent 62%);
-    --bg-grad-3: radial-gradient(760px 520px at 50% 46%, #2c1a48 0%, transparent 72%);
-    --bg-base: #120b16;
-
-    --card-bg: rgba(26, 16, 28, .78);
-    --card-border: rgba(255, 255, 255, .13);
-    --card-shadow: 0 20px 56px rgba(0, 0, 0, .55),
-                   inset 0 1px 0 rgba(255, 255, 255, .06);
-
-    --line: rgba(255, 255, 255, .12);
-    --text: #fff2f6;
-    --muted: #c9adbe;
-    --subtitle-b: #ffb3cd;
-    --flag-color: #ff9ab8;
-    --unit-bg: rgba(255, 255, 255, .05);
-    --unit-border: rgba(255, 255, 255, .09);
-    --num-color: #ffffff;
-    --age-num-color: #ffd076;
-    --meta-row-bg: rgba(255, 255, 255, .04);
-    --meta-row-border: rgba(255, 255, 255, .07);
-    --select-bg: rgba(255, 255, 255, .08);
-    --select-option-bg: #241628;
-    --select-option-text: #fff2f6;
-    --select-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%23c9adbe' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");
-    --focus-color: #ff8fb4;
-    --focus-ring: rgba(255, 143, 180, .25);
-
-    /* 派对装饰色：暗色下压低明度，避免刺眼 */
-    --party-pink: #a8406a;
-    --party-pink-deep: #7d2b50;
-    --party-gold: #a97428;
-    --party-gold-deep: #7e5018;
-    --party-mint: #2f7d6c;
-    --party-mint-deep: #1f5e50;
-    --party-lilac: #6a53a8;
-    --party-lilac-deep: #4b387e;
-    --party-dot: rgba(255, 175, 210, .28);
-    --party-line: rgba(255, 190, 215, .3);
-    --journey-track: rgba(255, 255, 255, .12);
-    --journey-fill: linear-gradient(90deg, #ff8fb4, #ffd076);
-  }
-
   :root {
-    --font-sans: "HarmonyOS Sans SC",
-                 -apple-system, BlinkMacSystemFont, "Segoe UI",
-                 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-                 "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+    --page: #fff6f3;
+    --blush: #ffdfdf;
+    --peach: #ffe9ce;
+    --dot: #cf797529;
+    --paper: #fffcfb;
+    --panel: #ffffffed;
+    --glow: #ffdedb;
+    --halo: #fff0dc;
+    --edge: #fff;
+    --shadow: 0 14px 44px #aa5f6512, 0 3px 10px #98433106;
+    --text: #462f39;
+    --muted: #7d656e;
+    --accent: #e54868;
+    --accent-text: #c83152;
+    --soft: #ffedf0;
+    --warm: #e88a39;
+    --warm-bg: #fff2df;
+    --tile: #fff;
+    --tile-shadow: 0 6px 0 -1px #fbe6e3, 0 12px 22px -7px #c8777530;
+    --colon: #edb7bc;
+    --track: #f6e5e5;
+    --track-fill: linear-gradient(90deg, #ffb79d, #ff8996 60%, #fa6083);
+    --control: #fffaf9;
+    --control-border: #f1e4e4;
+    --radius: 28px;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #231a24;
+    --blush: #482537;
+    --peach: #40282c;
+    --dot: #ebb1ad21;
+    --paper: #322431;
+    --panel: #342531;
+    --glow: #603040;
+    --halo: #543035;
+    --edge: #ffffff14;
+    --shadow: 0 14px 46px #16091242;
+    --text: #fff0ee;
+    --muted: #d6b9c1;
+    --accent: #ff91a5;
+    --soft: #552f42;
+    --warm: #ffba78;
+    --warm-bg: #543834;
+    --accent-text: var(--accent);
+    --tile: #48313e;
+    --tile-shadow: 0 6px 0 -1px #24182385, 0 12px 22px -7px #1c0c163b;
+    --colon: #a66d80;
+    --track: #604050;
+    --control: #2b202b;
+    --control-border: #543e4a;
   }
 
   * { box-sizing: border-box; }
-
-  html {
-    height: 100%;
-    overflow-x: hidden;
-    background: var(--bg-base);
-  }
-
+  html { background-color: var(--page); -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    display: flex;
-    justify-content: center;
     min-height: 100vh;
-    min-height: 100dvh;
-    padding:
-      max(28px, env(safe-area-inset-top, 0px))
-      max(24px, env(safe-area-inset-right, 0px))
-      max(28px, env(safe-area-inset-bottom, 0px))
-      max(24px, env(safe-area-inset-left, 0px));
+    min-height: 100svh;
+    padding: max(32px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+             max(40px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    display: grid;
+    place-items: center;
+    grid-template-columns: minmax(0, 1fr);
     color: var(--text);
-    font-family: var(--font-sans);
-    -webkit-text-size-adjust: 100%;
-    background: transparent;
+    font: 16px/1.5 "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(ellipse 67% 80% at 0 5%, var(--blush), transparent 83%),
+                radial-gradient(ellipse 63% 70% at 100% 98%, var(--peach), transparent 79%);
   }
-
   body::before {
     content: "";
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
-    height: 100lvh;
-    z-index: -1;
+    inset: 0;
     pointer-events: none;
-    background:
-      var(--bg-grad-1),
-      var(--bg-grad-2),
-      var(--bg-base);
+    background: radial-gradient(var(--dot) 1.1px, transparent 1.4px) center / 24px 24px;
+    mask-image: linear-gradient(115deg, #000, transparent 42%, transparent 60%, #000);
   }
-
-  .stack {
-    width: 100%;
-    max-width: 720px;
-    min-width: 0;
-    margin: auto;
+  h1, h2, p { margin: 0; }
+  h1, h2, .journey-head { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  button, input, select { font: inherit; color: inherit; cursor: pointer; }
+  button { border: 0; padding: 0; background: none; }
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, .themes input:focus-visible + span {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .page {
+    width: min(100%, 960px);
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 22px;
   }
 
-  .card {
-    width: 100%;
-    min-width: 0;          /* 防止长文本把 grid item 撑出视口 */
-    padding: 28px 26px;
-    border-radius: 22px;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    box-shadow: var(--card-shadow);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
+  /* 顶栏 */
+  .brand, .clock, .themes, .theme-option span, .date, .journey-head,
+  .section-head, .section-title, .reset, .age-values {
+    display: flex;
+    align-items: center;
+  }
+  .brand { gap: 10px; font-size: 22px; letter-spacing: .04em; }
+  .clock, .date { gap: 8px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .clock .icon, .date .icon { width: 18px; height: 18px; }
+  .clock { font-size: 14px; word-spacing: .15em; }
+
+  .page-footer {
+    grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .card-title {
-    margin: 0 0 16px;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: .3px;
-    color: var(--muted);
-  }
-
-  .birthday-banner {
-    display: none;
-    margin: 0 0 18px;
-    padding: 15px 12px;
-    border-radius: 14px;
-    font-size: 21px;
-    font-weight: 800;
-    color: #3a1d00;
-    background: linear-gradient(135deg, #ffe884, #ffbe3d 55%, #ff8fa3);
-    box-shadow: 0 12px 34px rgba(255, 179, 71, .35),
-                inset 0 0 0 1px rgba(255, 255, 255, .35);
-    animation: bannerPop .5s ease both;
-    cursor: pointer;
-    user-select: none;
-  }
-  .birthday-banner.show { display: block; }
-  @keyframes bannerPop {
-    from { transform: translateY(-6px) scale(.97); opacity: 0; }
-    to   { transform: translateY(0) scale(1); opacity: 1; }
-  }
-
-  h1 {
-    margin: 0 0 10px;
-    font-size: 22px;
-    font-weight: 600;
-  }
-  .subtitle {
+    align-items: center;
     color: var(--muted);
     font-size: 14px;
+    line-height: 1.4;
   }
-  .subtitle b { color: var(--subtitle-b); font-weight: 600; }
+  .site-domain { display: inline-flex; align-items: center; gap: 6px; letter-spacing: .04em; }
+  .site-domain .icon { width: 17px; height: 17px; }
+  @media (min-width: 741px) {
+    .page-footer { grid-column: 2; grid-row: 1; flex-direction: row; gap: 24px; }
+    .page-footer .github-link { padding-inline: 2px; }
+  }
+  .github-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .github-link:hover, .github-link:focus-visible {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .themes {
+    padding: 4px;
+    border-radius: 24px;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    box-shadow: 0 3px 14px #a2595e10;
+  }
+  .theme-option { position: relative; cursor: pointer; }
+  .theme-option input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; }
+  .theme-option span { justify-content: center; width: 40px; height: 34px; color: var(--muted); border-radius: 20px; }
+  .theme-option .icon { width: 19px; height: 19px; }
+  .theme-option:hover span, .reset:hover { color: var(--accent); }
+  .theme-option input:checked + span { color: var(--accent); background: var(--soft); }
 
-  .birthday-flag {
-    margin-top: 10px;
-    font-size: 15px;
-    color: var(--flag-color);
-    min-height: 22px;
+  /* 生日贺卡 */
+  .card {
+    min-width: 0;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+  .hero {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    padding: 46px 46px 36px;
+    background: radial-gradient(ellipse 64% 100% at 95% 6%, var(--glow), transparent 87%),
+                radial-gradient(ellipse 77% 94% at 95% 97%, var(--halo), transparent 85%), var(--paper);
+  }
+  .headline {
+    display: flex;
+    align-items: center;
+    font-size: clamp(28px, 3.6vw, 36px);
+    letter-spacing: .02em;
+    line-height: 1.3;
+  }
+  #flag { color: var(--accent); margin: 0 .2em; }
+  .rays { width: .9em; height: .9em; margin: -.55em 0 0 .18em; color: #fba542; }
+  .date { margin-top: 12px; word-spacing: .2em; }
+  .date .icon { color: var(--accent); }
+  .cake-wrap { position: relative; grid-column: 2; grid-row: 1 / 3; pointer-events: none; }
+  .cake {
+    display: block;
+    position: absolute;
+    width: calc(100% + 52px);
+    height: auto;
+    top: 50%;
+    left: calc(50% + 20px);
+    transform: translate(-50%, -50%);
+  }
+  :root[data-theme="dark"] .cake, :root[data-theme="dark"] .gift { filter: brightness(.92); }
+  .birthday-banner {
+    display: none;
+    margin: 0 0 15px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    color: var(--accent-text);
+    background-color: var(--soft);
+    font-size: 18px;
+    font-weight: 700;
+    gap: 6px;
+    align-items: center;
+  }
+  .birthday-banner small { font-size: 13px; font-weight: 400; }
+  .birthday-banner.show { display: inline-flex; }
+  .birthday-banner:disabled { cursor: default; }
+  .birthday-banner:disabled small { display: none; }
+  :root[data-mood="soon"] .hero, :root[data-mood="birthday"] .hero {
+    box-shadow: 0 12px 52px #ff7b9c35, 0 0 0 2px #ff9e9a66;
   }
 
   .countdown {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    width: 100%;
-    margin: 22px 0 20px;
+    grid-template-columns: 1.22fr repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    --gap: clamp(20px, 2.55vw, 28px);
+    margin-top: 30px;
   }
   .unit {
     min-width: 0;
-    width: 100%;
-    padding: 16px 8px 13px;
-    border-radius: 18px;
-    background: var(--unit-bg);
-    border: 1px solid var(--unit-border);
-  }
-  .num {
-    display: block;
-    font-family: var(--font-sans);
-    font-weight: 400;
-    font-size: clamp(38px, 7vw, 56px);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    /* HarmonyOS Sans 的时钟数字为 ss01 独立字形（华为 TextClock 同款）；
-       默认数字虽同样等宽，但字形样式不同，不用 ss01 则倒计时字体不正确。 */
-    -webkit-font-feature-settings: "ss01" 1;
-    font-feature-settings: "ss01" 1;
-    font-variant-numeric: normal;
-    color: var(--num-color);
-  }
-  .label {
-    display: block;
-    margin-top: 8px;
-    font-size: 16px;
-    font-weight: 500;
-    letter-spacing: 0;
-    color: var(--muted);
-  }
-
-  .meta {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, max-content));
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    min-width: 0;
-    margin: 0 auto;
-    font-size: 14px;
-    color: var(--muted);
-  }
-  .meta .row {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-    padding: 10px clamp(14px, 3vw, 22px);   /* 空间足够时横向多留些，窄屏回落到 14px */
-    border-radius: 12px;
-    background: var(--meta-row-bg);
-    border: 1px solid var(--meta-row-border);
-    text-align: center;
-  }
-  .meta .v {
-    min-width: 0;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
-    text-align: center;
-    word-break: break-word;
-  }
-
-  .age-countdown {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    width: 100%;
-  }
-  .age-countdown .unit {
-    padding: 16px 8px;
-  }
-  .age-countdown .num {
-    font-size: clamp(34px, 5vw, 46px);
-    letter-spacing: -0.01em;
-    color: var(--age-num-color);
-  }
-  .age-countdown .label {
-    margin-top: 7px;
-    font-size: 14px;
-    letter-spacing: 0;
-  }
-  .age-total {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 12px;
-    padding: 16px 14px;
-    border-radius: 18px;
-    background: var(--unit-bg);
-    border: 1px solid var(--unit-border);
-    font-size: 16px;
-    color: var(--muted);
-  }
-  .age-total-inner {
-    display: flex;
-    align-items: baseline;
-    gap: 7px;
-  }
-  .age-total b {
-    font-size: 36px;
-    font-weight: 400;
-    line-height: 1;
-    color: var(--age-num-color);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
-  }
-  .age-note {
-    margin: 10px 0 0;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-
-  .controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    gap: 14px 16px;
-    width: 100%;
-    text-align: left;
-  }
-  .ctrl {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    min-width: 0;
-  }
-  .ctrl label {
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  select,
-  input[type="date"],
-  .btn {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    padding: 10px 14px;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background-color: var(--select-bg);
-    color: var(--text);
-    font-size: 14px;
-    font-family: var(--font-sans);
-    font-weight: 400;
-    cursor: pointer;
-    outline: none;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    text-decoration: none;
-  }
-
-  select {
-    appearance: none;
-    -webkit-appearance: none;
-    padding-right: 34px;
-    background-image: var(--select-arrow);
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-  }
-
-  input[type="date"] {
-    appearance: none;
-    -webkit-appearance: none;
-  }
-  input[type="date"]::-webkit-datetime-edit { color: var(--text); }
-
-  select:focus,
-  input[type="date"]:focus,
-  .btn:focus-visible {
-    border-color: var(--focus-color);
-    box-shadow: 0 0 0 3px var(--focus-ring);
-  }
-
-  select option {
-    background: var(--select-option-bg);
-    color: var(--select-option-text);
-  }
-
-  input[type="date"]::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    opacity: .8;
-  }
-  input[type="date"]::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 96px;
-    background-image: none;
-  }
-  .btn:hover {
-    border-color: var(--focus-color);
-    color: var(--focus-color);
-  }
-  .btn:active { transform: translateY(1px); }
-
-  /* 宽屏：主卡独占一行，「年龄计时」与「设置」并排，减少纵向留白 */
-  @media (min-width: 761px) {
-    .stack {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: stretch;
-    }
-    .stack > .card:first-child {
-      grid-column: 1 / -1;
-    }
-    .stack > .card:not(:first-child) {
-      padding: 22px 20px;
-      justify-content: flex-start;   /* 并排两卡顶部对齐，标题保持齐平 */
-    }
-    .age-countdown .num {
-      font-size: clamp(38px, 4vw, 48px);
-    }
-    .age-total {
-      flex-grow: 1;   /* 吸收左卡底部剩余高度，与右侧表单底部齐平 */
-    }
-    .controls {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 12px 14px;
-    }
-    /* 并排后卡片变窄：生日、时区各占整行，下拉标签不再被截断 */
-    .ctrl:nth-child(1),
-    .ctrl:nth-child(2) {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (max-width: 560px) {
-    body {
-      padding:
-        max(24px, env(safe-area-inset-top, 0px))
-        max(16px, env(safe-area-inset-right, 0px))
-        max(24px, env(safe-area-inset-bottom, 0px))
-        max(16px, env(safe-area-inset-left, 0px));
-    }
-
-    .stack { gap: 12px; }
-
-    .card {
-      padding: 22px 16px;
-      border-radius: 18px;
-    }
-
-    .card-title {
-      font-size: 12px;
-      margin-bottom: 14px;
-    }
-
-    .birthday-banner {
-      margin-bottom: 16px;
-      padding: 12px 10px;
-      font-size: 18px;
-      border-radius: 12px;
-    }
-
-    h1 { font-size: 20px; }
-    .subtitle { font-size: 13px; }
-    .birthday-flag { font-size: 13.5px; }
-
-    .countdown {
-      gap: 8px;
-      margin: 20px 0 18px;
-    }
-    .countdown .unit {
-      padding: 12px 4px 11px;
-      border-radius: 14px;
-    }
-    .countdown .num {
-      font-size: clamp(28px, 9vw, 40px);
-      letter-spacing: -0.02em;
-    }
-    .label {
-      margin-top: 7px;
-      font-size: 13px;
-    }
-
-    .meta {
-      grid-template-columns: 1fr;
-      gap: 6px;
-      font-size: 13px;
-    }
-    .meta .row {
-      gap: 3px;
-      padding: 9px 12px;
-    }
-
-    /* 年龄计时的数字块仍为「年」「天」两项，总计天数另起一行 */
-    .age-countdown {
-      gap: 8px;
-    }
-    .age-countdown .unit {
-      padding: 14px 6px;
-      border-radius: 14px;
-    }
-    .age-countdown .num {
-      font-size: clamp(28px, 9vw, 40px);
-    }
-    .age-countdown .label {
-      margin-top: 7px;
-      font-size: 13px;
-    }
-
-    .controls {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 10px 12px;
-      align-items: end;
-    }
-    .ctrl { gap: 5px; }
-    .ctrl:nth-child(1),
-    .ctrl:nth-child(2) {
-      grid-column: 1 / -1;
-    }
-    .ctrl label { font-size: 12px; }
-
-    select,
-    input[type="date"],
-    .btn {
-      min-height: 44px;
-      padding: 11px 12px;
-      font-size: 16px;
-      border-radius: 11px;
-    }
-    select {
-      padding-right: 32px;
-      background-position: right 12px center;
-    }
-
-    .btn { min-width: 92px; padding: 11px 16px; }
-  }
-
-  @media (max-width: 360px) {
-    body {
-      padding-top: max(20px, env(safe-area-inset-top, 0px));
-      padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
-    }
-
-    .stack { gap: 10px; }
-
-    .card { padding: 18px 12px; border-radius: 16px; }
-    .birthday-banner { font-size: 16px; }
-    h1 { font-size: 18px; }
-
-    .countdown { gap: 6px; margin: 16px 0 14px; }
-    .countdown .unit { padding: 10px 3px 9px; border-radius: 12px; }
-    .countdown .num { font-size: clamp(26px, 8.6vw, 34px); }
-    .label { font-size: 12px; }
-
-    .age-countdown { gap: 6px; }
-    .age-countdown .unit { padding: 12px 4px; border-radius: 12px; }
-    .age-countdown .num { font-size: clamp(26px, 8.6vw, 34px); }
-    .age-countdown .label { font-size: 12px; }
-
-    .meta { font-size: 12px; }
-    .meta .row { padding: 7px 10px; }
-  }
-
-  @media (max-height: 520px) and (orientation: landscape) {
-    body {
-      padding-top: 14px;
-      padding-bottom: 14px;
-    }
-    .stack { gap: 10px; }
-  }
-
-  /* ==================== 生日氛围层 ====================
-     纯装饰：不参与布局、不接收事件；整段删除即可回到原先的极简外观。 */
-
-  .stack {
     position: relative;
-    z-index: 1;
+    padding: 17px 2px 15px;
+    text-align: center;
+    border: 1px solid var(--control-border);
+    background: var(--tile);
+    box-shadow: var(--tile-shadow);
+    border-radius: 20px;
   }
-
-  .party {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    background: var(--bg-grad-3);
-  }
-
-  /* 糖屑小圆点：两层不同节奏的缓慢漂移 */
-  .party::before,
-  .party::after {
+  .unit + .unit::before {
     content: "";
     position: absolute;
-    inset: -12% 0;
-    background-image:
-      radial-gradient(circle, var(--party-dot) 0 2.5px, transparent 3px),
-      radial-gradient(circle, var(--party-dot) 0 1.8px, transparent 2.5px),
-      radial-gradient(circle, var(--party-dot) 0 2px, transparent 2.8px);
-    background-size: 220px 240px, 170px 190px, 290px 310px;
-    background-position: 24px 32px, 96px 128px, 168px 64px;
-    animation: drift 30s ease-in-out infinite alternate;
-  }
-  .party::after {
-    opacity: .5;
-    background-size: 260px 280px, 200px 220px, 320px 340px;
-    background-position: 130px 90px, 40px 180px, 210px 20px;
-    animation-duration: 42s;
-    animation-direction: alternate-reverse;
-  }
-  @keyframes drift {
-    from { transform: translate3d(0, -12px, 0); }
-    to   { transform: translate3d(10px, 16px, 0); }
-  }
-
-  /* 气球 */
-  .balloon {
-    position: absolute;
-    width: var(--size, 58px);
-    height: calc(var(--size, 58px) * 1.2);
-    border-radius: 50% 50% 46% 46% / 54% 54% 46% 46%;
-    background:
-      radial-gradient(circle at 30% 23%, rgba(255, 255, 255, .8) 0 7%, rgba(255, 255, 255, 0) 44%),
-      linear-gradient(150deg, var(--c1), var(--c2));
-    box-shadow: inset -7px -9px 16px rgba(80, 20, 55, .16),
-                0 14px 28px rgba(150, 60, 100, .16);
-    opacity: var(--alpha, .62);
-  }
-  .balloon::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: -5px;
-    transform: translateX(-50%);
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 8px solid var(--c2);
-  }
-  .balloon .string {
-    position: absolute;
-    left: 50%;
-    top: calc(100% + 3px);
-    width: 1.5px;
-    height: 84px;
-    border-radius: 2px;
-    background: linear-gradient(var(--party-line), transparent);
-    transform-origin: 50% 0;
-  }
-  .b1 {
-    --c1: var(--party-pink); --c2: var(--party-pink-deep);
-    --size: 62px; left: 3.5%; top: 15%; --dur: 9s; --delay: -1s;
-  }
-  .b2 {
-    --c1: var(--party-gold); --c2: var(--party-gold-deep);
-    --size: 42px; left: 10%; top: 62%; --dur: 7.5s; --delay: -3.5s; --alpha: .5;
-  }
-  .b3 {
-    --c1: var(--party-mint); --c2: var(--party-mint-deep);
-    --size: 54px; right: 4%; top: 22%; --dur: 10.5s; --delay: -2s;
-  }
-  .b4 {
-    --c1: var(--party-lilac); --c2: var(--party-lilac-deep);
-    --size: 38px; right: 11%; top: 68%; --dur: 8s; --delay: -5s; --alpha: .5;
-  }
-
-  /* 闪烁的小星星 */
-  .spark {
-    position: absolute;
-    color: var(--party-gold-deep);
-    font-size: var(--fs, 16px);
-    line-height: 1;
-    opacity: .55;
-    animation: twinkle 4s ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
-  }
-  @keyframes twinkle {
-    0%, 100% { opacity: .2; transform: scale(.8) rotate(0deg); }
-    50%      { opacity: .75; transform: scale(1.15) rotate(18deg); }
-  }
-  .s1 { left: 7%; top: 44%; --delay: -.5s; }
-  .s2 { right: 8%; top: 11%; --fs: 12px; --delay: -1.8s; color: var(--party-pink-deep); }
-  .s3 { right: 6%; top: 52%; --fs: 20px; --delay: -2.9s; color: var(--party-lilac-deep); }
-  .s4 { left: 15%; top: 9%; --fs: 11px; --delay: -3.6s; color: var(--party-mint-deep); }
-
-  /* 主卡上沿挂一串三角彩旗 */
-  .card--hero { position: relative; }
-  .bunting {
-    position: absolute;
-    top: -20px;
-    left: 6%;
-    right: 6%;
-    height: 26px;
-    display: flex;
-    gap: 3px;
-    pointer-events: none;
-  }
-  .bunting::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -2%;
-    right: -2%;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, transparent, var(--party-line) 7%,
-                var(--party-line) 93%, transparent);
-  }
-  .bunting i {
-    flex: 1 1 0;
-    min-width: 0;
-    height: 23px;
-    margin-top: 1px;
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
-    background: var(--fc, var(--party-pink));
-    opacity: .92;
-    transform-origin: 50% 0;
-    animation: flagSway 5s ease-in-out infinite;
-    animation-delay: var(--fd, 0s);
-  }
-  @keyframes flagSway {
-    0%, 100% { transform: rotate(-2.5deg); }
-    50%      { transform: rotate(2.5deg); }
-  }
-  .bunting i:nth-child(5n + 1) { --fc: var(--party-pink);  --fd: -.2s; }
-  .bunting i:nth-child(5n + 2) { --fc: var(--party-gold);  --fd: -.9s; }
-  .bunting i:nth-child(5n + 3) { --fc: var(--party-mint);  --fd: -1.6s; }
-  .bunting i:nth-child(5n + 4) { --fc: var(--party-lilac); --fd: -2.3s; }
-  .bunting i:nth-child(5n + 5) { --fc: #ffa98a;             --fd: -3s; }
-
-  /* 生日旅程：上次生日 → 下次生日的进度 */
-  .journey {
-    --p: 0;
-    margin-top: 16px;
-    text-align: left;
-  }
-  .journey-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-  .journey-head b {
-    font-weight: 600;
-    color: var(--flag-color);
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
-  }
-  .journey-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .journey-label::before {
-    content: "";
+    top: calc(50% - 14px);
+    right: calc(100% + var(--gap) / 2 + 1px);
+    transform: translateX(50%);
     width: 7px;
     height: 7px;
-    flex: none;
     border-radius: 50%;
-    background: var(--party-pink-deep);
-    box-shadow: 0 0 0 3px rgba(239, 100, 145, .16);
+    background: var(--colon);
+    box-shadow: 0 21px var(--colon);
   }
-  .journey-track {
-    position: relative;
-    height: 8px;
-    margin-top: 9px;
-    border-radius: 999px;
-    background: var(--journey-track);
+  .num, .age-values b, .age-total b {
+    /* 本地 HarmonyOS Sans 的 ss01 是等宽时钟字形，避免跳秒时抖动。 */
+    font-feature-settings: "ss01" 1;
+    font-weight: 400;
+    letter-spacing: -.025em;
+    line-height: 1.08;
   }
-  .journey-fill {
-    width: calc(var(--p) * 100%);
-    height: 100%;
-    border-radius: inherit;
-    background: var(--journey-fill);
-    box-shadow: 0 2px 8px rgba(240, 120, 160, .3);
-  }
+  .num { display: block; font-size: clamp(44px, 5.85vw, 60px); -webkit-text-stroke: .012em; }
+  #days { color: var(--accent); }
+  .label { display: block; margin-top: 6px; color: var(--muted); font-size: 15px; }
+
+  .journey { grid-column: 1 / -1; margin-top: 44px; }
+  .journey-head { gap: 8px; font-size: 15px; font-weight: 600; }
+  .journey-head .icon { color: var(--accent); }
+  .journey-summary { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--muted); }
+  #journeyText { color: var(--accent-text); font-size: 16px; }
+  .journey-track { position: relative; margin-top: 14px; height: 10px; background: var(--track); border-radius: 8px; }
+  .journey-fill { height: 100%; width: calc(var(--p, 0) * 100%); background: var(--track-fill); border-radius: inherit; }
   .journey-marker {
     position: absolute;
+    left: clamp(8px, calc(var(--p, 0) * 100%), 100% - 8px);
     top: 50%;
-    left: clamp(12px, calc(var(--p) * 100%), calc(100% - 12px));
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #fff;
-    border: 1px solid var(--card-border);
-    box-shadow: 0 3px 10px rgba(180, 90, 130, .28);
-    font-size: 12px;
-    line-height: 1;
+    width: 28px;
+    height: 28px;
     transform: translate(-50%, -50%);
+    filter: drop-shadow(0 2px 3px #cb305a55);
   }
-  html[data-theme="dark"] .journey-marker { background: #331f32; }
 
-  /* 生日周 / 生日当天：暖光加强 */
-  html[data-mood="soon"] .card--hero {
-    border-color: rgba(240, 120, 160, .38);
-    box-shadow: 0 20px 56px rgba(220, 100, 145, .22),
-                inset 0 1px 0 rgba(255, 255, 255, .75);
+  /* 年龄与设置 */
+  .details { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: inherit; }
+  .details .card { padding: 26px 30px 28px; }
+  .section-head { justify-content: space-between; gap: 8px; }
+  .settings-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
+  .settings .themes { padding: 2px; box-shadow: none; background: var(--control); border-color: var(--control-border); }
+  .settings .theme-option span { width: 30px; height: 30px; }
+  .settings .theme-option .icon { width: 17px; height: 17px; }
+  .section-title { gap: 10px; font-size: 19px; line-height: 1.4; letter-spacing: .02em; }
+  .section-title .icon {
+    width: 36px;
+    height: 36px;
+    padding: 7px;
+    color: var(--accent);
+    background: var(--soft);
+    border-radius: 12px;
   }
-  html[data-mood="soon"] .birthday-flag {
-    color: #d2476f;
-    font-weight: 600;
-    text-shadow: 0 0 14px rgba(255, 150, 185, .55);
+  .age { position: relative; background: radial-gradient(ellipse 56% 87% at 89% 64%, var(--halo), transparent), var(--panel); }
+  .age .icon-hourglass { color: var(--warm); background: var(--warm-bg); }
+  .age-values { align-items: baseline; gap: 7px; color: var(--muted); margin-top: 18px; }
+  .age-values b { font-size: 46px; color: var(--text); }
+  .age-values b + b { margin-left: 10px; }
+  .age-total { margin-top: 8px; font-size: 15px; color: var(--muted); }
+  .age-total b { font-size: 22px; color: var(--accent-text); margin: 0 3px; -webkit-text-stroke: .018em; }
+  .age-note { color: var(--muted); font-size: 12px; margin-top: 17px; }
+  .gift { position: absolute; right: 5%; top: 14%; width: 35%; height: auto; pointer-events: none; }
+  .settings { border-color: transparent; }
+  .settings :focus-visible { outline-width: 1px; outline-offset: -1px; }
+  .reset { gap: 5px; color: var(--muted); padding: 8px 0 8px 10px; font-size: 14px; border-radius: 8px; }
+  .reset:focus-visible { outline-offset: 2px; }
+  .reset .icon { width: 16px; height: 16px; }
+  .controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px 22px;
+    align-items: center;
+    margin-top: 22px;
+    font-size: 15px;
   }
-  html[data-theme="dark"][data-mood="soon"] .birthday-flag { color: #ff9ab8; }
-  html[data-mood="birthday"] .card--hero {
-    border-color: rgba(255, 175, 85, .5);
-    box-shadow: 0 20px 60px rgba(245, 160, 90, .3),
-                inset 0 1px 0 rgba(255, 255, 255, .75);
+  .controls label { color: var(--muted); }
+  .field { position: relative; min-width: 0; }
+  .field .icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    width: 18px;
+    height: 18px;
   }
-  html[data-mood="birthday"] .balloon { opacity: .9; }
-  html[data-mood="birthday"] .bunting i { opacity: 1; }
+  .field input, .field select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    border: 1px solid var(--control-border);
+    background: var(--control);
+    padding: 0 14px;
+    border-radius: 13px;
+    appearance: none;
+    -webkit-appearance: none;
+    text-align: left;
+  }
+  .field input:hover, .field select:hover { border-color: var(--accent); }
+  .field input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .62; }
+  .field input::-webkit-date-and-time-value { text-align: left; }
+  /* 保留原生下拉操作，收起时允许较长的 Windows 地区名换行。 */
+  .time-zone { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .time-zone select, #zoneName { grid-area: 1 / 1; }
+  .time-zone select { color: transparent; min-height: 48px; height: auto; padding-right: 40px; }
+  .time-zone option { color: var(--text); background: var(--paper); }
+  #zoneName {
+    position: relative;
+    align-self: center;
+    margin: 5px 36px 5px 15px;
+    pointer-events: none;
+    font-size: 14px;
+    line-height: 1.35;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
 
-  @media (max-width: 900px) {
-    .balloon { opacity: calc(var(--alpha, .62) * .55); }
+  @media (forced-colors: active) {
+    #zoneName { display: none; }
+    .field select { color: ButtonText; }
+    .theme-option input:checked + span { border: 2px solid Highlight; }
   }
-  @media (max-width: 560px) {
-    .b2, .b4, .s3, .s4 { display: none; }
-    .bunting { top: -16px; left: 4%; right: 4%; height: 20px; }
-    .bunting i { height: 18px; }
-    .journey { margin-top: 14px; }
-  }
-  @media (max-width: 360px) {
-    .bunting i:nth-child(n + 9) { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .party::before, .party::after, .balloon, .balloon .string,
-    .spark, .bunting i, .journey-fill, .journey-marker {
-      animation: none !important;
-      transition: none !important;
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-option span, .field select, .field input, .reset {
+      transition: background-color .2s, color .2s, border-color .2s;
     }
+    .journey-fill { transition: width .5s ease; }
+    .journey-marker { transition: left .5s ease; }
+    .birthday-banner.show { animation: pop .5s ease both; }
+    @keyframes pop { from { transform: scale(.93); opacity: 0; } }
+  }
+  @media (max-width: 920px) {
+    .page { gap: 18px; }
+    .hero { padding: 38px 34px 32px; }
+    .cake { width: calc(100% + 36px); left: calc(50% + 14px); }
+    .details .card { padding: 24px; }
+    .age-values b { font-size: 40px; }
+    .gift { right: 3%; width: 33%; top: 21%; }
+    .controls { gap: 14px; margin-top: 18px; }
+  }
+  /* 在 720p 笔记本上保留完整的设置区，不缩小倒计时数字。 */
+  @media (min-width: 741px) and (max-height: 860px) {
+    body { padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)); }
+    .page { gap: 14px 18px; }
+    .page-footer { margin-bottom: -6px; }
+    .hero { padding-block: 32px 26px; }
+    .journey { margin-top: 32px; }
+    .details .card { padding-block: 18px; }
+    .controls { margin-top: 18px; }
+    .age-note { margin-top: 12px; }
+  }
+  @media (min-width: 741px) and (max-height: 740px) {
+    .page { row-gap: 12px; }
+    .date { margin-top: 8px; }
+    .countdown { margin-top: 24px; }
+    .journey { margin-top: 28px; }
+  }
+  @media (max-width: 740px) {
+    :root { --radius: 23px; }
+    body { padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+                    max(22px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    .page { max-width: 560px; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
+    .brand { font-size: 19px; gap: 7px; letter-spacing: .02em; }
+    .brand img { width: 34px; height: 34px; }
+    .clock { justify-content: center; font-size: 13px; }
+    .page-footer { grid-row: 4; font-size: 13px; gap: 6px; margin-top: 6px; }
+    .page-footer > * { min-height: 32px; }
+    .page-footer .github-link { padding-block: 0; }
+    .themes { padding: 3px; }
+    .theme-option span { width: 38px; height: 34px; }
+    .hero { padding: 22px; grid-template-columns: 1fr 34%; align-items: center; }
+    .hero-intro { position: relative; z-index: 1; }
+    .headline { font-size: clamp(19px, 5.2vw, 29px); white-space: nowrap; }
+    .rays { display: none; }
+    .date { font-size: 13px; word-spacing: normal; gap: 5px; margin-top: 9px; }
+    .date .icon { width: 15px; height: 15px; }
+    .cake-wrap { grid-row: 1; height: clamp(94px, 26vw, 150px); }
+    .cake { width: calc(100% + 36px); left: calc(50% + 4px); }
+    .countdown { grid-column: 1 / -1; --gap: clamp(13px, 3.9vw, 24px); margin-top: 18px; }
+    .unit { padding: 13px 1px 11px; border-radius: 15px; }
+    .num { font-size: clamp(28px, 9vw, 54px); }
+    .label { font-size: 13px; margin-top: 5px; }
+    .unit + .unit::before { width: 5px; height: 5px; top: calc(50% - 10px); box-shadow: 0 15px var(--colon); }
+    .journey { margin: 28px 0 5px; }
+    .journey-head { font-size: 14px; gap: 6px; }
+    .journey-head .icon { width: 17px; height: 17px; }
+    .journey-summary { font-size: 13px; }
+    #journeyText { font-size: 14px; }
+    .journey-track { height: 8px; margin-top: 11px; }
+    .journey-marker { width: 24px; height: 24px; }
+    .details { grid-template-columns: minmax(0, 1fr); }
+    .details .card { padding: 20px 22px; }
+    .section-title { font-size: 17px; gap: 8px; }
+    .section-title .icon { width: 32px; height: 32px; padding: 6px; border-radius: 10px; }
+    .age-values { margin-top: 14px; }
+    .age-values b { font-size: 38px; }
+    .age-total { margin-top: 6px; font-size: 14px; }
+    .age-note { margin-top: 13px; }
+    .gift { width: min(36%, 160px); right: 4%; top: 15%; }
+    .controls { margin-top: 14px; }
+    .field input, .field select { font-size: 16px; }
+    .birthday-banner { font-size: 15px; padding: 5px 9px; margin-bottom: 10px; }
+    .birthday-banner small { font-size: 12px; }
+  }
+  @media (max-width: 420px) {
+    body { padding-block: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-bottom)); }
+    .page { gap: 12px; }
+    .hero { padding: 12px 18px 19px; }
+    .headline { font-size: 5.25vw; }
+    .date { font-size: 12px; }
+    .cake { width: calc(100% + 28px); left: 50%; }
+    .countdown { margin-top: 12px; }
+    .journey { margin-top: 24px; }
+    .details .card { padding: 16px 18px; }
+    .gift { right: 3%; }
+    .age-values b { font-size: 35px; }
+    .age-note { margin-top: 10px; }
+    .controls { row-gap: 12px; }
+  }
+  /* 为手机底部的时间、域名和仓库链接留出三行。 */
+  @media (max-width: 740px) and (max-height: 1024px) {
+    .page { row-gap: 12px; }
+    .cake-wrap { height: clamp(80px, 23vw, 130px); }
+    .details .card { padding-block: 16px; }
+  }
+  @media (max-width: 420px) and (max-height: 870px) {
+    .page { row-gap: 10px; }
+    .details .card { padding-block: 14px; }
+    .controls { margin-top: 10px; }
+  }
+  @media (max-width: 420px) and (max-height: 825px) {
+    .unit { padding-block: 10px 9px; }
+    .age-values { margin-top: 10px; }
+    .age-note { margin-top: 8px; }
+    .field input { height: 44px; }
+    .time-zone select { min-height: 44px; }
+    #zoneName { margin-block: 3px; }
+  }
+  @media (max-width: 370px) {
+    .brand { font-size: 17px; }
+    .theme-option span { width: 34px; }
+    .hero, .details .card { padding-inline: 14px; }
+    .date .icon { display: none; }
+    .date { font-size: 11px; }
+    .num { font-size: 8.7vw; }
+    .gift { right: 2%; width: 31%; top: 24%; }
+    .age-values b { font-size: 32px; }
+    .age-note { font-size: 11px; }
+    #zoneName { margin-inline: 12px 32px; font-size: 13px; }
   }
 </style>
 </head>
 <body>
+<main class="page">
+  <h1 class="brand">
+    <img src="./favicon.svg" width="40" height="40" alt="">
+    生日倒计时
+  </h1>
 
-<div class="party" aria-hidden="true">
-  <span class="balloon b1"><i class="string"></i></span>
-  <span class="balloon b2"><i class="string"></i></span>
-  <span class="balloon b3"><i class="string"></i></span>
-  <span class="balloon b4"><i class="string"></i></span>
-  <span class="spark s1">✦</span>
-  <span class="spark s2">✦</span>
-  <span class="spark s3">✦</span>
-  <span class="spark s4">✦</span>
-</div>
-
-<div class="stack">
-
-  <section class="card card--hero">
-    <div class="bunting" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="birthday-banner" id="birthdayBanner">🎉 生日快乐！</div>
-
-    <h1>🎂 距离下一个生日</h1>
-    <div class="subtitle">生日：<b id="birthText">2008 年 5 月 30 日</b></div>
-    <div class="birthday-flag" id="flag"></div>
-
-    <div class="countdown">
+  <section class="card hero" aria-labelledby="countdownTitle">
+    <div class="hero-intro">
+      <button type="button" id="birthdayBanner" class="birthday-banner">生日快乐！<small>点击放礼花</small></button>
+      <h2 class="headline" id="countdownTitle">距离<span id="flag">下一个</span>生日还有<svg class="rays" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" aria-hidden="true"><path d="M5 13 7 4m7 14 8-9m-4 17 10-2"/></svg></h2>
+      <p class="date" title="下次生日">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18m-13 4h1m3 0h1m3 0h.5M8 17h1m3 0h1"/></svg>
+        <time id="nextDate">--</time>
+      </p>
+    </div>
+    <div class="cake-wrap" aria-hidden="true">
+      <img class="cake" src="./images/birthday-cake.svg" width="440" height="340" alt="">
+    </div>
+    <div class="countdown" role="timer" aria-labelledby="countdownTitle">
       <div class="unit"><span class="num" id="days">--</span><span class="label">天</span></div>
       <div class="unit"><span class="num" id="hours">--</span><span class="label">时</span></div>
       <div class="unit"><span class="num" id="minutes">--</span><span class="label">分</span></div>
       <div class="unit"><span class="num" id="seconds">--</span><span class="label">秒</span></div>
     </div>
-
-    <div class="meta">
-      <div class="row"><span>下次生日</span><span class="v" id="nextDate">--</span></div>
-      <div class="row"><span>当前时间</span><span class="v" id="nowText">--</span></div>
-    </div>
-
     <div class="journey" id="journey">
       <div class="journey-head">
-        <span class="journey-label">生日旅程</span>
-        <b id="journeyText">--</b>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>
+        生日旅程
+        <span class="journey-summary">已走过 <b id="journeyText">--</b></span>
       </div>
-      <div class="journey-track">
+      <div class="journey-track" aria-hidden="true">
         <div class="journey-fill"></div>
-        <span class="journey-marker" aria-hidden="true">
-          <svg viewBox="0 0 16 16" width="13" height="13">
-            <path d="M8 1c1 1.4 1 2.5 0 3.4C7 3.5 7 2.4 8 1Z" fill="#ff9e3d"/>
-            <rect x="7.2" y="4.5" width="1.6" height="3.4" rx=".8" fill="#ff8fa3"/>
-            <rect x="2.5" y="8.6" width="11" height="5.4" rx="1.2" fill="#ffcf6b"/>
-            <path d="M2.6 9.8q1.35 1.5 2.7 0t2.7 0 2.7 0 2.7 0" stroke="#fff6dd"
-                  stroke-width="1.2" stroke-linecap="round" fill="none"/>
-          </svg>
-        </span>
+        <svg class="journey-marker" viewBox="0 0 28 28"><path d="M14 25C12 24 2 17 2 10a6.5 6.5 0 0 1 12-3.5A6.5 6.5 0 0 1 26 10c0 7-10 14-12 15Z" fill="#fd607d" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg>
       </div>
     </div>
   </section>
 
-  <section class="card">
-    <h2 class="card-title">⏳ 年龄计时</h2>
-    <div class="age-countdown">
-      <div class="unit"><span class="num" id="ageYears">--</span><span class="label">年</span></div>
-      <div class="unit"><span class="num" id="ageDays">--</span><span class="label">天</span></div>
-    </div>
-    <div class="age-total"><span class="age-total-inner">总计 <b id="ageTotalDays">--</b> 天</span></div>
-    <p class="age-note">从生日的0点整开始，过24小时才算1天</p>
-  </section>
-
-  <section class="card">
-    <h2 class="card-title">⚙️ 设置</h2>
-    <div class="controls">
-      <div class="ctrl">
+  <div class="details">
+    <section class="card age">
+      <h2 class="section-title">
+        <svg class="icon icon-hourglass" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14M5 21h14M6.5 3v3c0 3 2.5 4.5 4.5 6-2 1.5-4.5 3-4.5 6v3m11-18v3c0 3-2.5 4.5-4.5 6 2 1.5 4.5 3 4.5 6v3"/><path d="m9 18.5 3-3 3 3Z" fill="currentColor" stroke="none"/></svg>
+        年龄计时
+      </h2>
+      <p class="age-values"><b id="ageYears">--</b>岁<b id="ageDays">--</b>天</p>
+      <p class="age-total">已度过 <b id="ageTotalDays">--</b> 天</p>
+      <p class="age-note">从 <span id="birthText">2008 年 5 月 30 日</span> 零点起，每 24 小时计 1 天</p>
+      <img class="gift" src="./images/gift.svg" width="200" height="180" alt="">
+    </section>
+    <section class="card settings">
+      <div class="section-head">
+        <h2 class="section-title">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+          设置
+        </h2>
+        <div class="settings-actions">
+          <div class="themes" id="theme" role="radiogroup" aria-label="主题">
+            <label class="theme-option" title="跟随系统">
+              <input type="radio" name="theme" value="system" aria-label="跟随系统" checked>
+              <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M12 17v3M8 20h8"/></svg></span>
+            </label>
+            <label class="theme-option" title="亮色">
+              <input type="radio" name="theme" value="light" aria-label="亮色">
+              <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg></span>
+            </label>
+            <label class="theme-option" title="暗色">
+              <input type="radio" name="theme" value="dark" aria-label="暗色">
+              <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.3A9 9 0 0 1 9.7 3.2 9 9 0 1 0 20.7 14.3Z"/></svg></span>
+            </label>
+          </div>
+          <button type="button" id="reset" class="reset" title="重置生日、时区和主题">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6m-6 0a9 9 0 1 1 2 7"/></svg>
+            重置
+          </button>
+        </div>
+      </div>
+      <div class="controls">
         <label for="birthday">生日</label>
-        <input type="date" id="birthday" />
-      </div>
-      <div class="ctrl">
+        <div class="field"><input type="date" id="birthday"></div>
         <label for="tz">时区</label>
-        <select id="tz"></select>
+        <div class="field time-zone">
+          <!-- Windows 简体中文时区列表（按显示的标准偏移排列）。实际换算使用各项的 IANA 时区。 -->
+          <select id="tz">
+            <option value="Etc/GMT+12">(UTC-12:00) 国际日期变更线西</option>
+            <option value="Etc/GMT+11">(UTC-11:00) 协调世界时-11</option>
+            <option value="America/Adak">(UTC-10:00) 阿留申群岛</option>
+            <option value="Pacific/Honolulu">(UTC-10:00) 夏威夷</option>
+            <option value="Pacific/Marquesas">(UTC-09:30) 马克萨斯群岛</option>
+            <option value="America/Anchorage">(UTC-09:00) 阿拉斯加</option>
+            <option value="Etc/GMT+9">(UTC-09:00) 协调世界时-09</option>
+            <option value="America/Tijuana">(UTC-08:00) 下加利福尼亚州</option>
+            <option value="Etc/GMT+8">(UTC-08:00) 协调世界时-08</option>
+            <option value="America/Los_Angeles">(UTC-08:00) 太平洋时间(美国和加拿大)</option>
+            <option value="America/Vancouver">(UTC-07:00) 太平洋时间(不列颠哥伦比亚省)</option>
+            <option value="America/Phoenix">(UTC-07:00) 亚利桑那</option>
+            <option value="America/Mazatlan">(UTC-07:00) 拉巴斯、马扎特兰</option>
+            <option value="America/Denver">(UTC-07:00) 山地时间(美国和加拿大)</option>
+            <option value="America/Whitehorse">(UTC-07:00) 育空</option>
+            <option value="America/Edmonton">(UTC-06:00) 山地时间(艾伯塔省)</option>
+            <option value="America/Guatemala">(UTC-06:00) 中美洲</option>
+            <option value="America/Chicago">(UTC-06:00) 中部时间(美国和加拿大)</option>
+            <option value="Pacific/Easter">(UTC-06:00) 复活节岛</option>
+            <option value="America/Mexico_City">(UTC-06:00) 瓜达拉哈拉，墨西哥城，蒙特雷</option>
+            <option value="America/Regina">(UTC-06:00) 萨斯喀彻温</option>
+            <option value="America/Winnipeg">(UTC-05:00) 马尼托巴</option>
+            <option value="America/Bogota">(UTC-05:00) 波哥大，利马，基多，里奥布朗库</option>
+            <option value="America/Cancun">(UTC-05:00) 切图马尔</option>
+            <option value="America/New_York">(UTC-05:00) 东部时间(美国和加拿大)</option>
+            <option value="America/Port-au-Prince">(UTC-05:00) 海地</option>
+            <option value="America/Havana">(UTC-05:00) 哈瓦那</option>
+            <option value="America/Indiana/Indianapolis">(UTC-05:00) 印地安那州(东部)</option>
+            <option value="America/Grand_Turk">(UTC-05:00) 特克斯和凯科斯群岛</option>
+            <option value="America/Halifax">(UTC-04:00) 大西洋时间(加拿大)</option>
+            <option value="America/Caracas">(UTC-04:00) 加拉加斯</option>
+            <option value="America/Cuiaba">(UTC-04:00) 库亚巴</option>
+            <option value="America/La_Paz">(UTC-04:00) 乔治敦，拉巴斯，马瑙斯，圣胡安</option>
+            <option value="America/Santiago">(UTC-04:00) 圣地亚哥</option>
+            <option value="America/St_Johns">(UTC-03:30) 纽芬兰</option>
+            <option value="America/Araguaina">(UTC-03:00) 阿拉瓜伊纳</option>
+            <option value="America/Asuncion">(UTC-03:00) 亚松森</option>
+            <option value="America/Sao_Paulo">(UTC-03:00) 巴西利亚</option>
+            <option value="America/Cayenne">(UTC-03:00) 卡宴，福塔雷萨</option>
+            <option value="America/Argentina/Buenos_Aires">(UTC-03:00) 布宜诺斯艾利斯</option>
+            <option value="America/Montevideo">(UTC-03:00) 蒙得维的亚</option>
+            <option value="America/Punta_Arenas">(UTC-03:00) 蓬塔阿雷纳斯</option>
+            <option value="America/Miquelon">(UTC-03:00) 圣皮埃尔和密克隆群岛</option>
+            <option value="America/Bahia">(UTC-03:00) 萨尔瓦多</option>
+            <option value="Etc/GMT+2">(UTC-02:00) 协调世界时-02</option>
+            <option value="America/Nuuk">(UTC-02:00) 格陵兰</option>
+            <option value="Atlantic/Azores">(UTC-01:00) 亚速尔群岛</option>
+            <option value="Atlantic/Cape_Verde">(UTC-01:00) 佛得角群岛</option>
+            <option value="UTC">(UTC) 协调世界时</option>
+            <option value="Africa/Casablanca">(UTC+00:00) 卡萨布兰卡</option>
+            <option value="Europe/London">(UTC+00:00) 都柏林，爱丁堡，里斯本，伦敦</option>
+            <option value="Atlantic/Reykjavik">(UTC+00:00) 蒙罗维亚，雷克雅未克</option>
+            <option value="Africa/Sao_Tome">(UTC+00:00) 圣多美</option>
+            <option value="Europe/Berlin">(UTC+01:00) 阿姆斯特丹，柏林，伯尔尼，罗马，斯德哥尔摩，维也纳</option>
+            <option value="Europe/Budapest">(UTC+01:00) 贝尔格莱德，布拉迪斯拉发，布达佩斯，卢布尔雅那，布拉格</option>
+            <option value="Europe/Paris">(UTC+01:00) 布鲁塞尔，哥本哈根，马德里，巴黎</option>
+            <option value="Europe/Warsaw">(UTC+01:00) 萨拉热窝，斯科普里，华沙，萨格勒布</option>
+            <option value="Africa/Lagos">(UTC+01:00) 中非西部</option>
+            <option value="Europe/Bucharest">(UTC+02:00) 雅典，布加勒斯特</option>
+            <option value="Asia/Beirut">(UTC+02:00) 贝鲁特</option>
+            <option value="Africa/Cairo">(UTC+02:00) 开罗</option>
+            <option value="Europe/Chisinau">(UTC+02:00) 基希讷乌</option>
+            <option value="Asia/Hebron">(UTC+02:00) 加沙，希伯伦</option>
+            <option value="Africa/Johannesburg">(UTC+02:00) 哈拉雷，比勒陀利亚</option>
+            <option value="Europe/Kyiv">(UTC+02:00) 赫尔辛基，基辅，里加，索非亚，塔林，维尔纽斯</option>
+            <option value="Asia/Jerusalem">(UTC+02:00) 耶路撒冷</option>
+            <option value="Africa/Juba">(UTC+02:00) 朱巴</option>
+            <option value="Europe/Kaliningrad">(UTC+02:00) 加里宁格勒</option>
+            <option value="Africa/Khartoum">(UTC+02:00) 喀土穆</option>
+            <option value="Africa/Tripoli">(UTC+02:00) 的黎波里</option>
+            <option value="Africa/Windhoek">(UTC+02:00) 温得和克</option>
+            <option value="Asia/Amman">(UTC+03:00) 安曼</option>
+            <option value="Asia/Baghdad">(UTC+03:00) 巴格达</option>
+            <option value="Asia/Damascus">(UTC+03:00) 大马士革</option>
+            <option value="Europe/Istanbul">(UTC+03:00) 伊斯坦布尔</option>
+            <option value="Asia/Riyadh">(UTC+03:00) 科威特，利雅得</option>
+            <option value="Europe/Minsk">(UTC+03:00) 明斯克</option>
+            <option value="Europe/Moscow">(UTC+03:00) 莫斯科，圣彼得堡</option>
+            <option value="Africa/Nairobi">(UTC+03:00) 内罗毕</option>
+            <option value="Europe/Volgograd">(UTC+03:00) 伏尔加格勒</option>
+            <option value="Asia/Tehran">(UTC+03:30) 德黑兰</option>
+            <option value="Asia/Dubai">(UTC+04:00) 阿布扎比，马斯喀特</option>
+            <option value="Europe/Astrakhan">(UTC+04:00) 阿斯特拉罕，乌里扬诺夫斯克</option>
+            <option value="Asia/Baku">(UTC+04:00) 巴库</option>
+            <option value="Europe/Samara">(UTC+04:00) 伊热夫斯克，萨马拉</option>
+            <option value="Indian/Mauritius">(UTC+04:00) 路易港</option>
+            <option value="Europe/Saratov">(UTC+04:00) 萨拉托夫</option>
+            <option value="Asia/Tbilisi">(UTC+04:00) 第比利斯</option>
+            <option value="Asia/Yerevan">(UTC+04:00) 埃里温</option>
+            <option value="Asia/Kabul">(UTC+04:30) 喀布尔</option>
+            <option value="Asia/Tashkent">(UTC+05:00) 阿什哈巴德，塔什干</option>
+            <option value="Asia/Almaty">(UTC+05:00) 阿斯塔纳</option>
+            <option value="Asia/Yekaterinburg">(UTC+05:00) 叶卡捷琳堡</option>
+            <option value="Asia/Karachi">(UTC+05:00) 伊斯兰堡，卡拉奇</option>
+            <option value="Asia/Kolkata">(UTC+05:30) 钦奈，加尔各答，孟买，新德里</option>
+            <option value="Asia/Colombo">(UTC+05:30) 斯里加亚渥登普拉</option>
+            <option value="Asia/Kathmandu">(UTC+05:45) 加德满都</option>
+            <option value="Asia/Bishkek">(UTC+06:00) 比什凯克</option>
+            <option value="Asia/Dhaka">(UTC+06:00) 达卡</option>
+            <option value="Asia/Omsk">(UTC+06:00) 鄂木斯克</option>
+            <option value="Asia/Yangon">(UTC+06:30) 仰光</option>
+            <option value="Asia/Bangkok">(UTC+07:00) 曼谷，河内，雅加达</option>
+            <option value="Asia/Barnaul">(UTC+07:00) 巴尔瑙尔，戈尔诺-阿尔泰斯克</option>
+            <option value="Asia/Hovd">(UTC+07:00) 科布多</option>
+            <option value="Asia/Krasnoyarsk">(UTC+07:00) 克拉斯诺亚尔斯克</option>
+            <option value="Asia/Novosibirsk">(UTC+07:00) 新西伯利亚</option>
+            <option value="Asia/Tomsk">(UTC+07:00) 托木斯克</option>
+            <option value="Asia/Shanghai" selected>(UTC+08:00) 北京，重庆，香港特别行政区，乌鲁木齐</option>
+            <option value="Asia/Irkutsk">(UTC+08:00) 伊尔库茨克</option>
+            <option value="Asia/Singapore">(UTC+08:00) 吉隆坡，新加坡</option>
+            <option value="Australia/Perth">(UTC+08:00) 珀斯</option>
+            <option value="Asia/Taipei">(UTC+08:00) 台北</option>
+            <option value="Asia/Ulaanbaatar">(UTC+08:00) 乌兰巴托</option>
+            <option value="Australia/Eucla">(UTC+08:45) 尤克拉</option>
+            <option value="Asia/Chita">(UTC+09:00) 赤塔市</option>
+            <option value="Asia/Tokyo">(UTC+09:00) 大阪，札幌，东京</option>
+            <option value="Asia/Pyongyang">(UTC+09:00) 平壤</option>
+            <option value="Asia/Seoul">(UTC+09:00) 首尔</option>
+            <option value="Asia/Yakutsk">(UTC+09:00) 雅库茨克</option>
+            <option value="Australia/Adelaide">(UTC+09:30) 阿德莱德</option>
+            <option value="Australia/Darwin">(UTC+09:30) 达尔文</option>
+            <option value="Australia/Brisbane">(UTC+10:00) 布里斯班</option>
+            <option value="Australia/Sydney">(UTC+10:00) 堪培拉，墨尔本，悉尼</option>
+            <option value="Pacific/Port_Moresby">(UTC+10:00) 关岛，莫尔兹比港</option>
+            <option value="Australia/Hobart">(UTC+10:00) 霍巴特</option>
+            <option value="Asia/Vladivostok">(UTC+10:00) 符拉迪沃斯托克</option>
+            <option value="Australia/Lord_Howe">(UTC+10:30) 豪勋爵岛</option>
+            <option value="Pacific/Bougainville">(UTC+11:00) 布干维尔岛</option>
+            <option value="Asia/Srednekolymsk">(UTC+11:00) 乔库尔达赫</option>
+            <option value="Asia/Magadan">(UTC+11:00) 马加丹</option>
+            <option value="Pacific/Norfolk">(UTC+11:00) 诺福克岛</option>
+            <option value="Asia/Sakhalin">(UTC+11:00) 萨哈林</option>
+            <option value="Pacific/Guadalcanal">(UTC+11:00) 所罗门群岛，新喀里多尼亚</option>
+            <option value="Asia/Kamchatka">(UTC+12:00) 阿纳德尔，堪察加彼得罗巴甫洛夫斯克</option>
+            <option value="Pacific/Auckland">(UTC+12:00) 奥克兰，惠灵顿</option>
+            <option value="Etc/GMT-12">(UTC+12:00) 协调世界时+12</option>
+            <option value="Pacific/Fiji">(UTC+12:00) 斐济</option>
+            <option value="Pacific/Chatham">(UTC+12:45) 查塔姆群岛</option>
+            <option value="Etc/GMT-13">(UTC+13:00) 协调世界时+13</option>
+            <option value="Pacific/Tongatapu">(UTC+13:00) 努库阿洛法</option>
+            <option value="Pacific/Apia">(UTC+13:00) 萨摩亚群岛</option>
+            <option value="Pacific/Kiritimati">(UTC+14:00) 圣诞岛</option>
+          </select>
+          <span id="zoneName" aria-hidden="true"></span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
       </div>
-      <div class="ctrl">
-        <label for="theme">主题</label>
-        <select id="theme">
-          <option value="system">跟随系统</option>
-          <option value="light">亮色</option>
-          <option value="dark">暗色</option>
-        </select>
-      </div>
-      <div class="ctrl">
-        <label>&nbsp;</label>
-        <button type="button" id="reset" class="btn">重置</button>
-      </div>
+    </section>
+  </div>
+
+  <footer class="page-footer">
+    <div class="clock" title="当前时间">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="nowText">--</span>
     </div>
-  </section>
-
-</div>
-
+    <span class="site-domain"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3Z"/></svg>080530.xyz</span>
+    <a class="github-link" href="https://github.com/bddjr/080530.xyz" target="_blank" rel="noopener noreferrer"
+       aria-label="在新标签页打开 GitHub 仓库" title="bddjr/080530.xyz">
+      <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.77c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+      </svg>
+      GitHub
+    </a>
+  </footer>
+</main>
 
 <script>
 {
-  /* 主题初始化：读取偏好并落到 data-theme（脚本位于 body 末尾，DOM 已就绪） */
-  const THEME_KEY = 'birthday-theme-mode';
-  let mode = 'system';
-  try {
-    const stored = localStorage.getItem(THEME_KEY);
-    if (stored === 'light' || stored === 'dark' || stored === 'system') mode = stored;
-  } catch (e) {}
-  const mql = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-  document.documentElement.dataset.theme = mode === 'system'
-    ? (mql && mql.matches ? 'dark' : 'light') : mode;
-  document.documentElement.dataset.themeMode = mode;
-
-  /* 切换主题的过渡动画 */
-  document.head.insertAdjacentHTML('beforeend', `<style>
-    body { transition: color .25s ease; }
-    .card { transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
-    .unit, .meta .row, .age-total { transition: background-color .25s ease, border-color .25s ease; }
-    select, input[type="date"], .btn {
-      transition: border-color .15s, box-shadow .15s,
-                  background-color .25s ease, color .25s ease,
-                  transform .1s ease;
-    }
-    input[type="date"]::-webkit-calendar-picker-indicator { transition: opacity .15s ease; }
-    .journey-fill { transition: width .6s linear; }
-    .journey-marker { transition: left .6s linear; }
-  </style>`);
-
   const DEFAULT_BIRTH = { year: 2008, month: 5, day: 30 };
   const DEFAULT_TZ = 'Asia/Shanghai';
   const BIRTH_KEY = 'birthday-date';
-
-  const FALLBACK_TZ_LIST = [
-    'Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Taipei', 'Asia/Singapore',
-    'Asia/Tokyo', 'Asia/Seoul', 'Asia/Bangkok', 'Asia/Kolkata',
-    'Asia/Dubai', 'Europe/Moscow', 'Europe/Berlin', 'Europe/Paris',
-    'Europe/London', 'America/Sao_Paulo', 'America/New_York',
-    'America/Chicago', 'America/Denver', 'America/Los_Angeles',
-    'Australia/Sydney', 'Pacific/Auckland', 'UTC'
-  ];
 
   const pad2 = n => (n > 9 ? '' + n : '0' + n);
 
@@ -1049,18 +824,6 @@
     const actual = Math.floor(date.getTime() / 1000) * 1000;
     return Math.round((asUTC - actual) / 60000);
   };
-  let tzGroups = [];
-
-  const shortTzName = (tz) => {
-    if (tz === 'UTC' || tz === 'Etc/UTC' || tz === 'Etc/GMT') return 'UTC';
-    const prefixes = ['Asia/', 'Europe/', 'America/', 'Australia/', 'Pacific/',
-                      'Africa/', 'Atlantic/', 'Indian/', 'Arctic/', 'Antarctica/'];
-    for (const p of prefixes) {
-      if (tz.startsWith(p)) return tz.slice(p.length);
-    }
-    return tz;
-  };
-
   const daysInMonth = (year, month) => {
     return new Date(Date.UTC(year, month, 0)).getUTCDate();
   };
@@ -1110,20 +873,21 @@
     targetTs = null;   // 由下一次 render 用同一时刻重算
   };
 
-  const formatFullDateTime = (date, tz, parts) => {
-    const p = parts || getParts(date, tz);
+  const formatDate = p => `${p.year} 年 ${p.month} 月 ${p.day} 日`;
+  const weekday = (date, tz) => {
     let wdFmt = weekdayFmtCache.get(tz);
     if (!wdFmt) {
       wdFmt = new Intl.DateTimeFormat('zh-CN', { timeZone: tz, weekday: 'long' });
       weekdayFmtCache.set(tz, wdFmt);
     }
-    return `${p.year}/${pad2(p.month)}/${pad2(p.day)} ` +
-           `${wdFmt.format(date)} ` +
-           `${pad2(p.hour)}:${pad2(p.minute)}:${pad2(p.second)}`;
+    return wdFmt.format(date);
   };
+  const formatFullDateTime = (date, tz, p) =>
+    `${p.year}/${pad2(p.month)}/${pad2(p.day)} ${weekday(date, tz)} ` +
+    `${pad2(p.hour)}:${pad2(p.minute)}:${pad2(p.second)}`;
 
   const tzSelect = document.getElementById('tz');
-  const themeSelect = document.getElementById('theme');
+  const themeGroup = document.getElementById('theme');
   const birthdayInput = document.getElementById('birthday');
   const bannerEl = document.getElementById('birthdayBanner');
   const resetBtn = document.getElementById('reset');
@@ -1134,9 +898,7 @@
     const s = String(value);
     if (node.textContent !== s) node.textContent = s;
   };
-  const updateBirthLabel = () => {
-    setText('birthText', `${BIRTH.year} 年 ${BIRTH.month} 月 ${BIRTH.day} 日`);
-  };
+  const updateBirthLabel = () => setText('birthText', formatDate(BIRTH));
 
   /* 生日快乐：canvas-confetti 两侧齐射铺满屏幕，横幅刚出现或点击时触发 */
   const burstColors = [
@@ -1154,12 +916,15 @@
     disableForReducedMotion: true,
     zIndex: 10
   };
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const burst = () => {
+    if (reducedMotion.matches) return;
     const fire = () => {
       if (!window.confetti) return;
       const duration = 3000;
       let start = 0;
       const frame = (ts) => {
+        if (reducedMotion.matches) return;
         if (!start) start = ts;
         window.confetti({ ...confettiBase, particleCount: 8, angle: 60,  origin: { x: 0, y: .7 } });
         window.confetti({ ...confettiBase, particleCount: 8, angle: 120, origin: { x: 1, y: .7 } });
@@ -1169,19 +934,20 @@
     };
     if (window.confetti) fire();
     else {
-      const s = document.createElement('script');
-      s.src = './js/confetti.browser.min.js';
-      s.onload = fire;
-      document.body.appendChild(s);
+      // 库仍在加载时等待同一个请求，避免生日首屏重复加载。
+      document.getElementById('confettiScript').addEventListener('load', fire, { once: true });
     }
   };
   bannerEl.addEventListener('click', burst);
 
+  // 不按 UTC 偏移合并：即使时差相同，不同地区的历史时间和夏令时规则也可能不同。
   const setTz = (tz) => {
-    const g = tzGroups.find(g => g.zones.includes(tz));
-    const rep = g ? g.rep : (tzGroups[0] ? tzGroups[0].rep : DEFAULT_TZ);
-    currentTz = rep;
-    if (tzSelect.value !== rep) tzSelect.value = rep;
+    tzSelect.value = tz;
+    if (!tzSelect.value) tzSelect.value = 'UTC';
+    currentTz = tzSelect.value;
+    const label = tzSelect.selectedOptions[0].text;
+    setText('zoneName', label);
+    tzSelect.title = label;
   };
 
   /* ---------- 渲染：一帧共用同一个 Date 快照 ---------- */
@@ -1195,8 +961,12 @@
       const thisYear = anniversaryTs(parts.year, currentTz);
       targetTs = thisYear <= nowMs ? anniversaryTs(parts.year + 1, currentTz) : thisYear;
       const targetDate = new Date(targetTs);
-      targetYear = getParts(targetDate, currentTz).year;
-      setText('nextDate', formatFullDateTime(targetDate, currentTz));
+      const target = getParts(targetDate, currentTz);
+      targetYear = target.year;
+      const nextDate = document.getElementById('nextDate');
+      nextDate.dateTime = targetDate.toISOString();
+      nextDate.title = formatFullDateTime(targetDate, currentTz, target);
+      nextDate.textContent = `${formatDate(target)} · ${weekday(targetDate, currentTz)}`;
     }
 
     /* 向上取整：不足 1 秒也按 1 秒计，当前时间走到 59 秒时秒位显示 1 */
@@ -1214,7 +984,7 @@
     const span = targetTs - prevTs;
     const progress = span > 0 ? Math.min(1, Math.max(0, (nowMs - prevTs) / span)) : 0;
     journeyEl.style.setProperty('--p', progress.toFixed(4));
-    setText('journeyText', `已走过 ${Math.floor(progress * 100)}% · 还有 ${dayLeft} 天`);
+    setText('journeyText', `${Math.floor(progress * 100)}%`);
 
     const birthdayDay = clampedDay(parts.year, BIRTH.month, BIRTH.day);
     const isBirthdayToday =
@@ -1232,8 +1002,7 @@
     }
 
     const nextAge = targetYear - BIRTH.year;
-    setText('flag',
-      isBirthdayToday || nextAge < 1 ? '' : `下次生日时将满 ${nextAge} 岁`);
+    setText('flag', isBirthdayToday || nextAge < 1 ? '下一个' : `${nextAge} 岁`);
 
     /* 年龄计时只更新年和天 */
     let ageYears = 0, ageDays = 0;
@@ -1278,32 +1047,27 @@
     render(date);
   };
 
-  const themeMql = window.matchMedia('(prefers-color-scheme: dark)');
-  let themeMode = document.documentElement.dataset.themeMode || 'system';
-
-  const applyTheme = () => {
-    const effective = themeMode === 'system'
-      ? (themeMql.matches ? 'dark' : 'light') : themeMode;
-    const ds = document.documentElement.dataset;
-    if (ds.theme !== effective) ds.theme = effective;
-    if (ds.themeMode !== themeMode) ds.themeMode = themeMode;
-    if (themeSelect.value !== themeMode) themeSelect.value = themeMode;
-  };
-
-  themeSelect.addEventListener('change', () => {
-    themeMode = themeSelect.value;
+  themeGroup.querySelector(`input[value="${themeMode}"]`).checked = true;
+  themeGroup.addEventListener('change', (event) => {
+    themeMode = event.target.value;
     try { localStorage.setItem(THEME_KEY, themeMode); } catch (e) {}
     applyTheme();
   });
 
-  const onSystemThemeChange = () => {
-    if (themeMode === 'system') applyTheme();
+  const onPreferenceChange = (query, listener) => {
+    if (query.addEventListener) query.addEventListener('change', listener);
+    else if (query.addListener) query.addListener(listener);
   };
-  if (themeMql.addEventListener) themeMql.addEventListener('change', onSystemThemeChange);
-  else if (themeMql.addListener) themeMql.addListener(onSystemThemeChange);
+  onPreferenceChange(themeMql, () => {
+    if (themeMode === 'system') applyTheme();
+  });
+  bannerEl.disabled = reducedMotion.matches;
+  onPreferenceChange(reducedMotion, () => {
+    bannerEl.disabled = reducedMotion.matches;
+  });
 
   tzSelect.addEventListener('change', () => {
-    currentTz = tzSelect.value;
+    setTz(tzSelect.value);
     update(new Date());
   });
 
@@ -1330,24 +1094,17 @@
     setTz(DEFAULT_TZ);
 
     themeMode = 'system';
+    themeGroup.querySelector('input[value="system"]').checked = true;
     try { localStorage.removeItem(THEME_KEY); } catch (e) {}
     applyTheme();
 
     update(new Date());
   });
 
-  /* ---------- 启动：初始化复用 tick 传入的 Date，不再另建时钟 ---------- */
   /* ---------- 启动：初始化完成后自己排定时并渲染首帧 ---------- */
   {
     const date = new Date();
     timerId = setTimeout(tick, 1001 - date.getMilliseconds());  // 先排下一帧，初始化耗时不影响对齐
-
-    /* 后台预加载礼花库，避免触发时才加载造成延迟 */
-    {
-      const s = document.createElement('script');
-      s.src = './js/confetti.browser.min.js';
-      document.body.appendChild(s);
-    }
 
     try {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localStorage.getItem(BIRTH_KEY) || '');
@@ -1359,78 +1116,16 @@
     birthdayInput.value = `${BIRTH.year}-${pad2(BIRTH.month)}-${pad2(BIRTH.day)}`;
     updateBirthLabel();
 
-    /* 时区下拉：按未来 12 个月的偏移签名分组，同偏移合并为一个选项 */
-    {
-      const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const zones = [];
-      const seen = new Set();
-      const push = (tz) => {
-        if (!tz || seen.has(tz)) return;
-        try { getOffsetMinutes(tz, date); } catch (e) { return; }
-        seen.add(tz);
-        zones.push(tz);
-      };
-      push(DEFAULT_TZ);
-      push(localTz);
-      let source = FALLBACK_TZ_LIST;
-      if (typeof Intl.supportedValuesOf === 'function') {
-        try {
-          const all = Intl.supportedValuesOf('timeZone');
-          if (Array.isArray(all) && all.length > 0) source = all;
-        } catch (e) {}
-      }
-      for (const tz of source) {
-        if (tz.startsWith('Etc/GMT') && tz !== 'Etc/GMT') continue;
-        push(tz);
-      }
-      push('UTC');
-      push('Etc/UTC');
-      push('Etc/GMT');
-
-      const y = date.getUTCFullYear(), m = date.getUTCMonth();
-      const sigMap = new Map();
-      for (const tz of zones) {
-        const offsets = [];
-        for (let i = 0; i < 12; i++) {
-          offsets.push(getOffsetMinutes(tz, new Date(Date.UTC(y, m + i, 1))));
-        }
-        const sig = offsets.join(',');
-        let g = sigMap.get(sig);
-        if (!g) {
-          g = { offset: getOffsetMinutes(tz, date), hasDST: new Set(offsets).size > 1, zones: [] };
-          sigMap.set(sig, g);
-        }
-        g.zones.push(tz);
-      }
-
-      const rank = (tz) => tz === DEFAULT_TZ ? 0 : tz === localTz ? 1 : 2;
-      tzGroups = Array.from(sigMap.values()).sort((a, b) => b.offset - a.offset);
-      for (const g of tzGroups) {
-        g.zones.sort((a, b) => {
-          const ra = rank(a), rb = rank(b);
-          return ra !== rb ? ra - rb : a.localeCompare(b);
-        });
-        g.rep = g.zones[0];
-      }
-
-      for (const g of tzGroups) {
-        const names = g.zones.map(shortTzName);
-        const shown = names.slice(0, 4);
-        const nameStr = names.length > 4
-          ? `${shown.join(' / ')} 等 ${names.length} 个地区`
-          : shown.join(' / ');
-        const abs = Math.abs(g.offset);
-        const offLabel = `UTC${g.offset >= 0 ? '+' : '-'}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`;
-        const opt = document.createElement('option');
-        opt.value = g.rep;
-        opt.textContent = `${offLabel} · ${g.hasDST ? '☀️ 夏令时 · ' : ''}${nameStr}`;
-        opt.title = `${offLabel}${g.hasDST ? ' ☀️ 含夏令时' : ''} · ${names.join(' / ')}`;
-        tzSelect.appendChild(opt);
+    // 老浏览器的时区数据库可能不认识较新的地区名称。
+    for (const option of Array.from(tzSelect.options)) {
+      try {
+        new Intl.DateTimeFormat('zh-CN', { timeZone: option.value });
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        option.remove();
       }
     }
-
     setTz(DEFAULT_TZ);
-    applyTheme();
     invalidateAnchors();
     render(date);
   }
