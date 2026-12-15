@@ -397,7 +397,6 @@
     };
     zone.onchange = function () { update(); };
     for (var i=0; i<radios.length; i++) radios[i].onclick = function () { theme = this.value; update(); };
-    if (media && media.addListener) media.addListener(applyTheme);
     el('reset').onclick = function () { load([]); };
     el('birthdayBanner').onclick = burst;
     var buttons = document.getElementsByTagName('button');
@@ -407,17 +406,6 @@
     for (var d=0; d<selects.length; d++) selects[d].hideFocus = true;
     zoneName.hideFocus = true;
     var saved = readSettings();
-    if (legacyIE) legacyLayout();
-    load(saved ? saved.split('|') : []);
-    window.onresize = legacyIE ? legacyLayout : center;
-    window.onload = function () {
-        window.onresize();
-        centerZoneName();
-        // IE may restore an empty form value after the first render on refresh.
-        if (el('vmlStyle') && !window.legacyInputIE) syncBirthdayField();
-        // Keep content hidden until the first full render has finished.
-        page.style.visibility = '';
-    };
     /* Align each update to the next second; a 1000ms interval drifts after timer delays. */
     var timerId;
     var tick = function () {
@@ -430,6 +418,21 @@
         timerId = setTimeout(tick, 1001 - date.getMilliseconds());
         render(date);
     };
-    if (document.addEventListener) document.addEventListener('visibilitychange', tick, false);
-    tick();
+    function start() {
+        if (media && media.addListener) media.addListener(applyTheme);
+        window.onresize = legacyIE ? legacyLayout : center;
+        if (legacyIE) legacyLayout();
+        load(saved ? saved.split('|') : []);
+        window.onresize();
+        centerZoneName();
+        // IE may restore an empty form value after the first render on refresh.
+        if (el('vmlStyle') && !window.legacyInputIE) syncBirthdayField();
+        if (document.addEventListener) document.addEventListener('visibilitychange', tick, false);
+        tick();
+    }
+    window.onload = function () {
+        // Styles, fonts, images and scripts are ready: reveal before rendering starts.
+        page.style.visibility = '';
+        start();
+    };
 }());
