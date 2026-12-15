@@ -63,3 +63,11 @@ https://deertools.cn/tools/ttf-to-woff2
    - 'ss01' 必须出现在
      [r.FeatureTag for r in f['GSUB'].table.FeatureList.FeatureRecord]
    - 浏览器实测：ss01 下数字宽度与默认字形不同（说明特性已生效）
+
+5. IE 兼容页的独立倒计时字体
+   先按上面步骤更新 HarmonyOS_Sans_SC_Regular-subset.woff2，再执行
+     python ie/build_fonts.py
+     python ie/build_countdown_font.py
+   前者生成旧版 IE 的正文字体，后者把 ss01 的 0–9 提取为普通数字并生成
+     ie/countdown.woff、ie/countdown.eot
+   仅供 ie/index.html 使用；不要修改 index.html 的鸿蒙 ss01 字体设置。

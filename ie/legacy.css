@@ -1,0 +1,87 @@
+/* IE6–9: keep content-box widths and ordinary floats independent of flexbox. */
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('harmony.eot');
+  src: url('harmony.eot?#iefix') format('embedded-opentype'), url('harmony.woff') format('woff');
+}
+@font-face {
+  font-family: 'HarmonyOS Clock Digits';
+  src: url('countdown.eot');
+  src: url('countdown.eot?#iefix') format('embedded-opentype'), url('countdown.woff') format('woff');
+}
+.vector { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+.vector svg, .symbol svg { display: block; }
+#brandArt { position: relative; display: inline-block; width: 34px; height: 34px; vertical-align: middle; }
+.brand img, .cake-wrap, .gift, .symbol { display: none; }
+.hero-intro, .age-values, .age-total, .age-note, .countdown, .journey,
+.section-title, .controls { position: relative; }
+body { margin: 0; padding: 12px 0; background: #fff6f3; color: #462f39; font-size: 15px; line-height: 1.5; }
+body, button, input, select, option, table { font-family: 'HarmonyOS Sans SC', 'Microsoft YaHei', Arial, SimSun, sans-serif; }
+h1, h2, p { margin: 0; }
+button, input, select { font-size: 14px; }
+button, select, a, #zoneName, .theme-option input { cursor: pointer; outline: none; }
+.keyboard button:focus, .keyboard select:focus, .keyboard a:focus { outline: 2px solid #e54868; }
+button { color: #b93756; background: #ffedf0; border: 1px solid #f6cfd7; padding: 2px 5px; }
+button:hover { background: #ffd5dd; }
+a { color: #b93756; }
+svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: none; }
+#page { position: relative; width: 740px; margin: 0 auto; }
+.brand { font-size: 21px; line-height: 36px; }
+.card { border: 1px solid transparent; }
+#hero { position: relative; margin-top: 12px; padding: 20px 24px; zoom: 1; }
+.headline { font-size: 26px; line-height: 36px; }
+#flag, #days { color: #e54868; }
+#journeyText, .age-total b { color: #c83152; }
+.age-values b { color: #462f39; }
+#flag { margin: 0 6px; }
+.birthday-banner { display: none; margin-bottom: 8px; }
+#birthdayBanner.show { display: inline; }
+.birthday-banner small { margin-left: 5px; }
+.date, .label, .age-note, .age-total, .page-footer, .journey-summary, .controls label { color: #806570; }
+.date { line-height: 22px; margin: 6px 0 16px; }
+.countdown { width: 424px; height: 94px; }
+.unit { float: left; width: 92px; margin-right: 10px; padding: 10px 0; text-align: center; background: white; border: 1px solid #f5dadd; border-radius: 12px; }
+.num, .age-values b, .age-total b { font-family: 'HarmonyOS Clock Digits','HarmonyOS Sans SC', sans-serif; font-feature-settings: normal; font-weight: normal; }
+.num { display: block; font-size: 42px; line-height: 48px; }
+.label { display: block; font-size: 14px; line-height: 22px; }
+.journey { clear: both; margin-top: 18px; }
+.journey-head { font-weight: bold; line-height: 22px; }
+.journey-summary { margin-left: 16px; font-size: 14px; font-weight: normal; }
+.journey-track { position: relative; height: 8px; font-size: 1px; line-height: 1px; margin: 12px 0 2px; }
+#fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#fill svg { display: block; }
+.details { margin-top: 14px; zoom: 1; }
+.details .card { position: relative; width: 324px; height: 144px; padding: 16px 18px; }
+.age { float: left; }
+.settings { float: right; z-index: 2; }
+.section-title { font-size: 18px; line-height: 26px; }
+.age-values { margin: 10px 0 4px; }
+.age-values b { font-size: 34px; line-height: 40px; font-weight: normal; margin-right: 4px; }
+#ageDays { margin-left: 10px; }
+.age-total b { font-size: 20px; }
+.age-note { margin-top: 12px; font-size: 12px; }
+.age-note .note-number { display: inline-block; padding: 0 4px; }
+.section-head { position: relative; width: 100%; }
+.settings-actions { position: absolute; right: 0; top: 0; white-space: nowrap; }
+.themes { float: left; font-size: 12px; line-height: 26px; margin-right: 6px; }
+.theme-option input { vertical-align: middle; margin: 0 3px; }
+.reset { font-size: 12px; height: 26px; }
+.controls { margin-top: 16px; }
+.controls label { float: left; line-height: 34px; }
+.controls #datePicker, .time-zone { margin-left: 44px; width: 280px; }
+#datePicker .field { position: relative; height: 36px; }
+#birthday { width: 206px; padding: 0 7px; height: 32px; line-height: 32px; border: 1px solid #e4c8cf; }
+#datePicker #openCalendar { top: 0; right: 0; height: 34px; width: 52px; }
+#openCalendar .icon { display: inline; width: 18px; height: 18px; stroke: #b93756; fill: none; stroke-width: 1.8; }
+.time-zone { margin-top: 12px; line-height: 34px; }
+#tz { width: 280px; height: 34px; vertical-align: middle; }
+.page-footer { clear: both; padding: 14px 0 0; font-size: 13px; text-align: center; }
+.footer-time, .clock { display: inline; }
+.ie-mode { position: relative; display: inline-block; line-height: 20px; padding-left: 24px; margin-right: 14px; white-space: nowrap; }
+.ie-mode .symbol { display: block; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; }
+.site-domain { margin: 0 12px; }
+.dark body { background: #231a24; color: #fff0ee; }
+.dark .unit { background: #48313e; border-color: #543e4a; }
+.dark .date, .dark .label, .dark .age-note, .dark .age-total, .dark .page-footer, .dark .journey-summary, .dark .controls label { color: #d6b9c1; }
+.dark #flag, .dark #days, .dark #journeyText, .dark .age-total b, .dark a { color: #ff91a5; }
+.dark .age-values b { color: #fff0ee; }
