@@ -1,0 +1,8 @@
+/* IE6-8: use native, hinted system fonts for small UI text. */
+body, button, input, select, option, table {
+    font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif;
+}
+/* Keep the large headings on HarmonyOS Sans SC. Clock digits keep their own font. */
+.brand, .headline, .section-title {
+    font-family: 'HarmonyOS Sans SC', 'Microsoft YaHei', SimSun, Arial, sans-serif;
+}

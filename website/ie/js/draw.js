@@ -84,8 +84,9 @@ var legacyArt = (function () {
         var out = card(471,205,panel)+round(31,19,36,36,12,soft)+icon('settings',38,26,22,22,accent);
         var modes = ['system','light','dark'];
         out += round(281,19,96,36,18,control,edge);
-        // Anchor the reset glyph to the same centre line as the theme controls.
-        out += icon('reset',391,29,16,16,muted);
+        // IE6-8 small text uses system fonts; lift the reset glyph to its new centre line.
+        var resetY = !document.documentMode || document.documentMode < 9 ? 28 : 29;
+        out += icon('reset',391,resetY,16,16,muted);
         for (var i=0; i<modes.length; i++) {
             var x = 284+i*30, active = modes[i] === theme;
             if (active) out += round(x,22,30,30,15,soft);
