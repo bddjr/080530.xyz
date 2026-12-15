@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-label="生日倒计时">
+  <title>生日倒计时</title>
+  <defs>
+    <linearGradient id="icing" x2="0" y2="1">
+      <stop stop-color="#ff9ca8"/>
+      <stop offset="1" stop-color="#fa466e"/>
+    </linearGradient>
+    <linearGradient id="cream" x2="0" y2="1">
+      <stop stop-color="#ffcb99"/>
+      <stop offset=".53" stop-color="#fff6d9"/>
+      <stop offset="1" stop-color="#ffe6b9"/>
+    </linearGradient>
+    <linearGradient id="fire" x2="0" y2="1">
+      <stop stop-color="#ffc52f"/>
+      <stop offset="1" stop-color="#ff682c"/>
+    </linearGradient>
+  </defs>
+
+  <path fill="#ffac32" d="M12 4Q13 11 20 12Q13 13 12 20Q11 13 4 12Q11 11 12 4ZM51 6Q52 12 58 13Q52 14 51 20Q50 14 44 13Q50 12 51 6Z"/>
+  <rect x="28" y="13" width="8" height="14" rx="2" fill="#ec3962"/>
+  <path d="M28 16l8 3v4l-8-3Z" fill="#ffe2d7"/>
+  <path d="M33 0c0 4 6 6 6 10a7 7 0 0 1-14 0c0-4 5-8 8-10Z" fill="url(#fire)"/>
+  <path d="M32 7c-1 2-3 4-3 6a3 3 0 0 0 6 0c0-2-2-4-3-6Z" fill="#fff19b"/>
+
+  <rect x="4" y="23" width="56" height="37" rx="9" fill="#f34e6c"/>
+  <rect x="7" y="29" width="50" height="27" rx="6" fill="url(#cream)"/>
+  <path d="M3 32Q3 22 14 22H50Q61 22 61 32C61 39 53 40 50 36S42 33 40 36C37 42 29 42 26 36C24 32 19 32 16 36S3 41 3 32Z" fill="url(#icing)"/>
+  <path d="M10 30q1-4 7-4h6" stroke="#ffd3d1" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#542b36">
+    <circle cx="20" cy="44" r="3"/>
+    <circle cx="44" cy="44" r="3"/>
+  </g>
+  <path d="M27 46c1 6 9 6 10 0" stroke="#542b36" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M13 49h4m30 0h4" stroke="#ff929a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M4 59h56" stroke="#dc365a" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -6,7 +6,9 @@ import struct
 from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE.parent / 'fonts' / 'HarmonyOS_Sans_SC_Regular-subset.woff2'
+ROOT = HERE.parent
+SOURCE = ROOT / 'website' / 'fonts' / 'HarmonyOS_Sans_SC_Regular-subset.woff2'
+OUTPUT = ROOT / 'website' / 'ie' / 'fonts'
 
 
 def eot(ttf):
@@ -34,6 +36,7 @@ if __name__ == '__main__':
     f.flavor = None
     data = BytesIO()
     f.save(data)
-    (HERE/'harmony.eot').write_bytes(eot(data.getvalue()))
+    OUTPUT.mkdir(parents=True,exist_ok=True)
+    (OUTPUT/'harmony.eot').write_bytes(eot(data.getvalue()))
     f.flavor = 'woff'
-    f.save(HERE/'harmony.woff')
+    f.save(OUTPUT/'harmony.woff')

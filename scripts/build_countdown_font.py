@@ -9,7 +9,8 @@ from build_fonts import eot
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-SOURCE = ROOT / 'fonts' / 'HarmonyOS_Sans_SC_Regular-subset.woff2'
+SOURCE = ROOT / 'website' / 'fonts' / 'HarmonyOS_Sans_SC_Regular-subset.woff2'
+OUTPUT = ROOT / 'website' / 'ie' / 'fonts'
 
 
 def build():
@@ -54,9 +55,10 @@ def build():
     font.flavor = None
     raw = BytesIO()
     font.save(raw)
-    (HERE / 'countdown.eot').write_bytes(eot(raw.getvalue()))
+    OUTPUT.mkdir(parents=True,exist_ok=True)
+    (OUTPUT / 'countdown.eot').write_bytes(eot(raw.getvalue()))
     font.flavor = 'woff'
-    font.save(HERE / 'countdown.woff')
+    font.save(OUTPUT / 'countdown.woff')
 
 
 if __name__ == '__main__':

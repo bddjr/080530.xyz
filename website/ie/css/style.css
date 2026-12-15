@@ -1,5 +1,5 @@
-@font-face { font-family:"HarmonyOS Sans SC"; src:url("harmony.woff") format("woff"); }
-@font-face { font-family:"HarmonyOS Clock Digits"; src:url("countdown.woff") format("woff"); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"HarmonyOS Sans SC"; src:url("../fonts/harmony.woff") format("woff"); }
+@font-face { font-family:"HarmonyOS Clock Digits"; src:url("../fonts/countdown.woff") format("woff"); font-weight:400; font-style:normal; font-display:swap; }
 * { box-sizing: border-box; }
 .vector { display: none; }
 ::selection { background-color: rgba(255, 105, 155, .3); }

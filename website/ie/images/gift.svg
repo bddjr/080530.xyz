@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" fill="none">
+  <title>系着粉色蝴蝶结的礼物</title>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="1" x2=".8" y2="0">
+      <stop stop-color="#ffc376"/><stop offset=".45" stop-color="#ffdf93"/><stop offset=".8" stop-color="#ffcc74"/><stop offset="1" stop-color="#e18845"/>
+    </linearGradient>
+    <linearGradient id="side" x1=".29" y1=".26" x2=".9" y2=".84">
+      <stop stop-color="#ed894c"/><stop offset="1" stop-color="#ffb659"/>
+    </linearGradient>
+    <linearGradient id="lid" x2="1" y2=".4">
+      <stop stop-color="#ffda89"/><stop offset=".55" stop-color="#fff0ad"/><stop offset="1" stop-color="#ffd074"/>
+    </linearGradient>
+    <linearGradient id="satin" x2="1" y2=".12">
+      <stop stop-color="#eb4263"/><stop offset=".16" stop-color="#ff8794"/><stop offset=".5" stop-color="#ff9b9c"/><stop offset="1" stop-color="#f44164"/>
+    </linearGradient>
+    <linearGradient id="bow" x1=".4" y1="0" x2=".54" y2=".98">
+      <stop stop-color="#ffb6aa"/><stop offset=".23" stop-color="#ff8692"/><stop offset=".66" stop-color="#fa5475"/><stop offset="1" stop-color="#d92b50"/>
+    </linearGradient>
+    <radialGradient id="knot" cx=".32" cy=".24" r=".82">
+      <stop stop-color="#ffd1bb"/><stop offset=".51" stop-color="#ff7487"/><stop offset="1" stop-color="#de2d52"/>
+    </radialGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ff9055" stop-opacity=".34"/><stop offset="1" stop-color="#ffb97c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gold" cx=".32" cy=".21" r=".74">
+      <stop stop-color="#fff7a7"/><stop offset=".5" stop-color="#ffdf63"/><stop offset="1" stop-color="#ffa436"/>
+    </radialGradient>
+    <path id="spark" d="M-1-11Q0-15 1-11Q3-2 10-1Q14 0 10 1Q3 2 1 11Q0 15-1 11Q-3 2-10 1Q-14 0-10-1Q-3-2-1-11Z" fill="url(#gold)"/>
+  </defs>
+  <ellipse cx="99" cy="149" rx="77" ry="17" fill="url(#glow)"/>
+  <g transform="rotate(10 99 102)">
+    <!-- Box and lid -->
+    <path d="M48 73L118 78V147Q118 154 110 153L54 145Q48 144 48 138Z" fill="url(#paper)"/>
+    <path d="M117 81L151 70V130Q151 136 146 139L120 152L114 153Q117 151 117 145Z" fill="url(#side)"/>
+    <path d="M72 79L91 81V151L72 148Z" fill="url(#satin)"/>
+    <path d="M130 80L141 75V142L130 147Z" fill="#ec4966"/>
+    <path d="M48 87L117 97L151 82V88L117 105L48 93Z" fill="#b34433" opacity=".33"/>
+    <path d="M45 67L80 54Q83 53 88 54L153 60Q158 61 155 66L120 82L44 73Q40 69 45 67Z" fill="#fff0bc"/>
+    <path d="M42 71Q42 67 47 68L120 77V99L45 90Q42 89 42 85Z" fill="url(#lid)"/>
+    <path d="M119 77L155 62Q157 61 157 65V80Q157 83 153 85L119 99Z" fill="#ffb858"/>
+    <path d="M47 69L119 78L154 64" stroke="#fffee2" stroke-width="2" opacity=".58"/>
+    <path d="M70 71L105 57L123 59L90 74V96L70 93Z" fill="url(#satin)"/>
+    <path d="M57 63L71 58L144 67L131 72Z" fill="#ff8793"/>
+    <path d="M131 72L144 67V89L131 94Z" fill="#f24f6b"/>
+    <path d="M72 72L88 74" stroke="#ffdfce" stroke-width="2" opacity=".67"/>
+    <!-- Folded ribbons -->
+    <path d="M96 61C82 49 91 22 114 24C144 28 143 68 96 61Z" fill="url(#bow)"/>
+    <path d="M103 59C108 49 123 40 130 45C137 53 119 62 103 59Z" fill="#af2844"/>
+    <path d="M103 58C120 62 124 51 128 45Q138 56 112 61Z" fill="#f04a61"/>
+    <path d="M98 61C85 24 57 17 52 48Q48 68 98 61Z" fill="url(#bow)"/>
+    <path d="M95 60C83 48 57 35 54 49C50 65 84 64 95 60Z" fill="#ac254c"/>
+    <path d="M95 60C74 63 62 52 60 44Q51 44 54 53C56 62 79 65 95 60Z" fill="#fa6377"/>
+    <path d="M95 61Q79 58 78 70L92 70Q92 66 97 63Q104 74 112 76L124 71Q110 69 107 58Z" fill="url(#bow)"/>
+    <rect x="87" y="46" width="21" height="20" rx="7" transform="rotate(-9 98 56)" fill="url(#knot)"/>
+    <path d="M63 35Q70 28 80 37M104 29Q113 24 121 31" stroke="#ffd4c5" stroke-width="3" opacity=".65" stroke-linecap="round"/>
+  </g>
+  <use href="#spark" transform="translate(39 44) rotate(-10)"/>
+  <use href="#spark" transform="translate(166 129) rotate(5) scale(.95)"/>
+  <use href="#spark" transform="translate(179 109) scale(.46)"/>
+  <circle cx="20" cy="90" r="4" fill="url(#knot)"/>
+  <circle cx="160" cy="47" r="4" fill="url(#gold)"/>
+  <path d="M21 125L27 120M145 26L149 18M171 63L179 59" stroke="#ff98a5" stroke-width="4" stroke-linecap="round"/>
+</svg>

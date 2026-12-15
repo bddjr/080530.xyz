@@ -1,13 +1,13 @@
 /* IE6–9: keep content-box widths and ordinary floats independent of flexbox. */
 @font-face {
   font-family: 'HarmonyOS Sans SC';
-  src: url('harmony.eot');
-  src: url('harmony.eot?#iefix') format('embedded-opentype'), url('harmony.woff') format('woff');
+  src: url('../fonts/harmony.eot');
+  src: url('../fonts/harmony.eot?#iefix') format('embedded-opentype'), url('../fonts/harmony.woff') format('woff');
 }
 @font-face {
   font-family: 'HarmonyOS Clock Digits';
-  src: url('countdown.eot');
-  src: url('countdown.eot?#iefix') format('embedded-opentype'), url('countdown.woff') format('woff');
+  src: url('../fonts/countdown.eot');
+  src: url('../fonts/countdown.eot?#iefix') format('embedded-opentype'), url('../fonts/countdown.woff') format('woff');
 }
 .vector { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
 .vector svg, .symbol svg { display: block; }
