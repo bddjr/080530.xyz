@@ -1,0 +1,145 @@
+# 080530.xyz · 生日倒计时
+
+我用生日的后 6 位数字注册了 [080530.xyz](https://080530.xyz/)，然后我想做个生日倒计时网站，给互联网埋个彩蛋。
+
+离下一个生日还有多久？从出生到今天，一共过了多少天？输入生日、选好时区，就能看到倒计时、年龄和两次生日之间的进度条。生日当天，点一下「生日快乐」还能放礼花。
+
+默认生日是 `2008-05-30`，时区是 `Asia/Shanghai`。生日、时区和明暗主题都可以修改，浏览器会记住这些设置。
+
+## 实现
+
+### 现代主页
+
+现代主页最早是 Hy4 写的，后来请 GPT 6.3 Astra 做了一轮美化。
+
+几乎所有的 SVG，从生日蛋糕、礼盒到各个小图标，都是 GPT 6.3 Astra 在美化时自动生成的，只有极少数是后续添加东西时让它生成的。
+
+除了礼花库，样式和脚本都写在 [一个 HTML 文件](website/index.html) 里。主页用 `Intl.DateTimeFormat` 计算所选地区的当地时间，夏令时也算在内。2 月 29 日出生的人，遇到平年就按 2 月 28 日过生日。
+
+右上角的时钟和倒计时共用同一个时间点。每次刷新数字时，脚本都会重新算一遍离下一整秒还有多久。这样即使某次更新慢了，也不会一秒一秒地把误差累积下去。
+
+### IE 兼容版
+
+IE 兼容版由 GPT 6.3 Astra 编写，后续的 bug 由 DeepSeek V4.1 Flash 1214 协助修复。
+
+主页用了各种现代 JavaScript 和 CSS 语法，用 IE 打开根本没法正常渲染，整个页面都是乱的，倒计时也跑不起来。所以我专门做了一个 IE 兼容版，希望它在 IE 11、IE 8 和 IE 6 里的显示效果都能接近正确的样子。
+
+> [!NOTE]
+> 做这个兼容版其实没什么用，现在几乎没人会用 IE 访问网站了。我这么做只是想验证一个想法：
+>
+> 以前人们不愿意兼容 IE，是因为太麻烦、太烧脑。现在是 AI 时代，AI 最擅长干烧脑的事了，那能不能让 AI 编写兼容 IE 的网站呢？
+>
+> 当然可以！不过，AI 编写兼容 IE 的网页并不像编写现代网页那样一帆风顺，还是有些 bug 得有人盯着让 AI 修。
+
+各版本的 IE 共用一套 HTML 和计时逻辑，布局和绘图则分三种方式实现：
+
+| 浏览器 | 布局和绘图方式 |
+| --- | --- |
+| IE 6–8 | 浮动和定位布局，用 VML 画卡片、插画和图标 |
+| IE 9 | 沿用旧版布局，用同一份矢量数据画 SVG |
+| IE 10–11 | 用 Flexbox、CSS 和原生 SVG，IE 10 使用 `-ms-` 前缀 |
+
+我实际测试了 Windows XP 上的 IE 6、Windows 7 上的 IE 8 和本机的 IE 11。IE 7、9、10 没有实机测试。AI 在 Chrome 里模拟各个版本的代码分支时，有些测试明明都通过了，换到真正的 IE 上，屏幕里却是另一回事。
+
+#### IE 6：选了 5 月 29 日，输入框里还是 5 月 30 日
+
+用日历选完日期，倒计时变了，年龄下面那行小字也变了，唯独输入框没变。更奇怪的是，连 JavaScript 读出来的 `input.value` 都已经是新日期了。
+
+解决办法是在输入框外面套一个固定的 `<span id="birthdaySlot">`。每次从日历回填日期时，直接改这个 `span` 的 `innerHTML`，让 IE 重新解析一个自带新 `value` 的输入框，再给它绑定事件。
+
+> 这个办法是项目作者提出的，不是 AI 想出来的。
+
+[日期输入和日历](website/ie/js/clock.js) 只在 IE 6 和 7 里这样回填。手动输入时，只要日期有效，倒计时就会立即更新，但不会重建输入框，否则打到一半光标就跑了。
+
+#### IE 8：倒计时还在走，蛋糕和卡片却不见了
+
+为了不让人看到页面加载到一半的样子，兼容页一开始只显示背景。结果在 IE 8 里，加载完了也只剩背景和文字，卡片、蛋糕、图标和进度条全不见了。检查 DOM，几万个字符的 VML 代码都在，脚本也没报错。
+
+问题出在绘制顺序。IE 8 在隐藏的容器里生成 VML 后，即使容器恢复可见，图形也不一定会显示。现在等到 `window.onload`，先清掉 `#page` 的 `visibility: hidden`，再启动渲染。
+
+#### 礼盒下面怎么多了个椭圆？
+
+那个椭圆其实是礼盒的阴影。原图用 SVG 让阴影从中心向外逐渐变透明，转成 VML 时如果只保留颜色，阴影就成了一块实心的椭圆。
+
+[转换脚本](scripts/build_vectors.py) 把它拆成多层大小不同的半透明椭圆，叠出渐隐效果。蛋糕上爱心的高光也分层画，不过要先沿着爱心轮廓裁剪。浏览器拿到的是[算好的路径](website/ie/js/vectors.js)，由[绘图脚本](website/ie/js/draw.js) 画出来。数字、文字和表单控件仍然是 HTML。
+
+#### 同一套字体，大数字和小字各有各的问题
+
+主页用 HarmonyOS Sans SC 的 `ss01` 字形显示等宽时钟数字，老 IE 却没法用 CSS 选中这套字形。[字体生成脚本](scripts/build_countdown_font.py) 把这十个字形单独提出来，直接映射到普通的 `0`–`9`，做成 EOT 和 WOFF 字体。这样只要照常输出数字，倒计时和年龄就能用上和主页一样的字形。
+
+小字的问题恰好相反：字体加载成功了，年龄下面那行说明在 XP 上却糊得看不清。IE 6–8 的[小字改用系统字体](website/ie/css/system-text.css)，大标题仍用鸿蒙字体。换字体后，“重置”两个字的基线也变了，旁边的 VML 图标跟着往上挪了 1 像素才对齐。
+
+#### 时区列表第一次点开就消失，第二次点开又关不掉
+
+IE 6 修改 `select.size` 时可能重建控件，点到空白处又不一定触发 `blur`。现在只在切换宽窄布局时设置列表行数，单独记录列表是否展开，点击外部就关闭。列表高度还会被 IE 6 取整到完整的选项行，所以要等展开后量出实际高度，再让它的底边贴住时区框。
+
+时区框还有一圈怎么也去不掉的虚线。收起时，获得焦点的是显示时区名称的 `span`，所以除了原生 `select`，这个 `span` 也要设置 `hideFocus`。
+
+兼容页有 142 个时区选项，但只按标注的 UTC 偏移计算，**不会自动调整夏令时**。IE 6 和 7 也没有 `localStorage`，兼容页会用有效期一年的 Cookie 保存设置。
+
+#### IE 6：普通刷新丢字体，强制刷新又好了
+
+这个问题在本地一直没复现，部署到 Cloudflare Pages 后才遇到。按 F5，字体没了；按 Ctrl+F5，字体又回来了。
+
+在 [`website/_headers`](website/_headers) 里给两份 EOT 字体加上 `no-store` 后，再用 XP 上的 IE 6 普通刷新，字体就没再丢过。
+
+```text
+/ie/fonts/*.eot
+  Cache-Control: no-store
+```
+
+### 反向代理与重定向
+
+这里的 Worker 代码完全由 Cloudflare 内置 AI 编写。
+
+页面能在 IE 6 里跑，还有个前提：浏览器得能打开它。Cloudflare Pages 会自动把 HTTP 重定向到 HTTPS，而老 IE 不一定能和现在的 HTTPS 站点建立连接。所以让旧 IE 通过 HTTP 访问，由 Worker 通过 HTTPS 向 `080530.pages.dev` 请求页面。
+
+<details>
+<summary>查看 Worker 代码和 Cloudflare 重定向规则</summary>
+
+```js
+export default {
+  async fetch(request) {
+    const origin = new URL(request.url);
+    origin.protocol = "https:";
+    origin.hostname = "080530.pages.dev";
+
+    return fetch(origin.toString(), {
+      method: request.method,
+      headers: request.headers,
+      body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+      redirect: "follow",
+    });
+  },
+};
+```
+
+HTTP 跳转到 HTTPS 时，排除 User-Agent 含 `MSIE` 的请求：
+
+```text
+(not ssl and not http.user_agent contains "MSIE")
+```
+
+IE 访问以下入口时，跳转到 `/ie/`：
+
+```text
+(http.user_agent contains "Trident" or http.user_agent contains "MSIE") and http.request.uri.path in {"/" "/index.html" "/index" "/ie"}
+```
+
+</details>
+
+## 本地预览
+
+网站是纯静态的，发布目录是 [`website/`](website/)。在仓库根目录运行：
+
+```sh
+python -m http.server 8000 --directory website
+```
+
+打开 [主页](http://127.0.0.1:8000/) 或 [IE 兼容版](http://127.0.0.1:8000/ie/) 即可。兼容版的资源都在 [`website/ie/`](website/ie/) 里，也可以单独部署。Cloudflare 的代理、重定向和响应头规则不会在这个本地服务器上生效。
+
+## 第三方资源
+
+- 字体：[HarmonyOS Sans SC](https://developer.huawei.com/consumer/cn/design/resource-V1/)，详见[字体生成说明](fonts/生成字体.txt)。
+- 主页礼花：[canvas-confetti](https://github.com/catdad/canvas-confetti) 1.9.4。
+- IE 图标：根据 Fonticons, Inc. 的 [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/blob/6.7.2/svgs/brands/internet-explorer.svg) 重绘，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。

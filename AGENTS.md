@@ -1,6 +1,19 @@
 # 080530.xyz 项目说明
 
-- 本网站主要通过 Cloudflare Pages 部署。
+- 本网站主要通过 Cloudflare Pages 部署，发布根目录是 `website/`。`README.md` 面向读者，只写项目介绍、开发动机、实际遇到的问题和最终解法；给 AI 的维护要求放在本文件。
 - 未经用户明确批准，不得擅自暂存或提交任何更改。
+
+## 兼容页
+
+- 只做 IE 兼容时，不改现代主页。`website/ie/` 的运行资源应能独立部署，脚本地址不加查询参数。
+- IE 6–9 共用旧版布局，IE 6–8 绘制 VML，IE 9 绘制 SVG，IE 10–11 使用 `style.css`。保留 `window.onload` 中先清除 `#page` 的 `visibility`、再调用 `start()` 的顺序。
+- `legacyInputIE` 只在 `lt IE 8` 分支定义。日期回填保留固定 `#birthdaySlot`，直接写入带日期的 `innerHTML`，用 `firstChild` 取新控件并重新绑定事件。实时输入用 `update(true)` 跳过回填，避免丢失焦点。
+- 修改插画时同步 `website/ie/images/` 下的对应 SVG。主页内联图标按顺序与 `scripts/build_vectors.py` 的 `names` 对应。修改图形后运行 `python scripts/build_vectors.py`，不要手改 `website/ie/js/vectors.js`。
+
+## 字体与验证
+
 - 修改网页内容后，必须按照 [字体生成说明](fonts/生成字体.txt) 重新生成字体子集，更新 `fonts/chars.txt` 和 `website/fonts/HarmonyOS_Sans_SC_Regular-subset.woff2`，并校验字符覆盖及 `ss01` 时钟字形。
 - 更新字体后，`website/index.html` 中的 `preload` 和 `@font-face` 应引用相同的字体文件路径，不添加 URL 参数。
+- 字符清单包含动态、隐藏文本和时区选项。依次运行 `scripts/` 下的 `build_subset_font.py`、`build_fonts.py`、`build_countdown_font.py`、`verify_fonts.py`，并在浏览器中检查主页 `ss01` 与 IE 数字字体。
+- 修改布局或绘图后检查宽窄屏和明暗主题。Chrome 模拟条件分支不能代替目标 IE 的 VML、原生控件或字体实测。需要刷新或操作虚拟机时，说明步骤请作者操作，再核对新画面；报告结果时区分实测与模拟。
+- IE 6 字体缓存问题需在部署后对比普通刷新与强制刷新。本地 Python 静态服务器不应用 `website/_headers`；移动 EOT 时同步更新 `no-store` 的匹配路径。
