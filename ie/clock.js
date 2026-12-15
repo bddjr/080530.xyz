@@ -415,6 +415,8 @@
         centerZoneName();
         // IE may restore an empty form value after the first render on refresh.
         if (el('vmlStyle') && !window.legacyInputIE) syncBirthdayField();
+        // Keep content hidden until the first full render has finished.
+        page.style.visibility = '';
     };
     /* Align each update to the next second; a 1000ms interval drifts after timer delays. */
     var timerId;
