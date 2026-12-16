@@ -13,6 +13,8 @@
     }
     var day = 86400000, zone = el('tz'), birth, celebrating = false;
     var root = document.documentElement, page = el('page');
+    // Modern browsers centre the page and wrap zone labels in CSS, not with IE's pixel offsets.
+    var gridLayout = !legacyIE && window.CSS && CSS.supports && CSS.supports('display','grid');
     var fill = el('fill'), marker = el('marker');
     var radios = el('theme').getElementsByTagName('input');
     var zoneName = el('zoneName'), zoneOpen = false;
@@ -106,7 +108,7 @@
     var media = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
     var theme, offset;
     function center() {
-        if (legacyIE) return;
+        if (legacyIE || gridLayout) return;
         var margin = (root.clientHeight - page.offsetHeight - (root.clientHeight <= 860 ? 24 : 72)) / 2;
         page.style.marginTop = (root.clientWidth <= 740 ? 0 : Math.max(0, margin)) + 'px';
     }
@@ -140,7 +142,7 @@
         } catch (e) {}
     }
     function centerZoneName() {
-        if (!zoneName || !zoneName.offsetWidth) return;
+        if (gridLayout || !zoneName || !zoneName.offsetWidth) return;
         // Fit one- or two-line zone names around the centre of the 48px field.
         zoneName.style.minHeight = '0';
         zoneName.style.paddingTop = '0';
@@ -260,7 +262,7 @@
         var label = zone.options[zone.selectedIndex].text;
         var parts = /UTC([+-])(\d\d):(\d\d)/.exec(label);
         offset = parts ? (parts[1] === '-' ? -1 : 1)*(Number(parts[2])*60+Number(parts[3])) : 0;
-        text('zoneName', label.replace('重庆，香港','重庆，\n香港'));
+        text('zoneName', gridLayout ? label : label.replace('重庆，香港','重庆，\n香港'));
         centerZoneName();
         text('birthYear',birth.getUTCFullYear());
         text('birthMonth',birth.getUTCMonth()+1);

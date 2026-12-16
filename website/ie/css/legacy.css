@@ -18,6 +18,7 @@
 body { margin: 0; padding: 12px 0; background: #fff6f3; color: #462f39; font-size: 15px; line-height: 1.5; }
 body, button, input, select, option, table { font-family: 'HarmonyOS Sans SC', 'Microsoft YaHei', Arial, SimSun, sans-serif; }
 h1, h2, p { margin: 0; }
+.card h2 { font-weight: 400; }
 button, input, select { font-size: 14px; }
 button, select, a, #zoneName, .theme-option input { cursor: pointer; outline: none; }
 .keyboard button:focus, .keyboard select:focus, .keyboard a:focus { outline: 2px solid #e54868; }
@@ -47,7 +48,7 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 .num { display: block; font-size: 42px; line-height: 48px; }
 .label { display: block; font-size: 14px; line-height: 22px; }
 .journey { clear: both; margin-top: 18px; }
-.journey-head { font-weight: bold; line-height: 22px; }
+.journey-head { line-height: 22px; }
 .journey-summary { margin-left: 16px; font-size: 14px; font-weight: normal; }
 .journey-track { position: relative; height: 8px; font-size: 1px; line-height: 1px; margin: 12px 0 2px; }
 #fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }

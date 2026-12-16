@@ -6,6 +6,7 @@
 body { margin: 0; min-height: 100vh; color: #462f39; font: 16px/1.5 "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif; background: radial-gradient(ellipse 67% 80% at 0 5%, #ffdfdf, transparent 83%), radial-gradient(ellipse 63% 70% at 100% 98%, #ffe9ce, transparent 79%); }
 .dark body { color: #fff0ee; background: radial-gradient(ellipse 67% 80% at 0 5%, #482537, transparent 83%), radial-gradient(ellipse 63% 70% at 100% 98%, #40282c, transparent 79%); }
 h1, h2, p { margin: 0; }
+.card h2 { font-weight: 400; }
 button, input, select { font: inherit; color: inherit; cursor: pointer; }
 option { font-family: inherit; }
 button { border: 0; padding: 0; background: none; }
@@ -48,11 +49,12 @@ button { border: 0; padding: 0; background: none; }
 .date { margin-top: 12px; word-spacing: .2em; }
 .date .icon { color: #e54868; }
 .dark .date .icon { color: #ff91a5; }
-.cake-wrap { position: relative; pointer-events: none; }
-.cake { display: block; position: absolute; width: calc(100% + 52px); height: auto; top: 50%; left: calc(50% + 20px); transform: translate(-50%, -50%); }
+.cake-wrap { position: absolute; width: 40%; right: 1%; top: 40%; pointer-events: none; }
+.cake { display: block; position: absolute; width: 104%; height: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.dark .cake, .dark .gift { filter: brightness(.92); }
 .birthday-banner { display: none; margin: 0 0 15px; padding: 8px 14px; border-radius: 14px; color: #c83152; background-color: #ffedf0; font-size: 18px; font-weight: 700; align-items: center; }
 .dark .birthday-banner { color: #ff91a5; background-color: #552f42; }
-.birthday-banner small { font-size: 13px; font-weight: 400; }
+.birthday-banner small { font-size: 13px; font-weight: 400; margin-left: 6px; }
 /* IE10 ignores pointer-events on canvas. Leave the controls above it. */
 .birthday-banner, .settings, .github-link { position: relative; z-index: 2; }
 .birthday-banner:disabled { cursor: default; }
@@ -64,13 +66,13 @@ button { border: 0; padding: 0; background: none; }
 .unit + .unit::before { content: ""; position: absolute; top: calc(50% - 14px); transform: translateX(50%); width: 7px; height: 7px; border-radius: 50%; background: #edb7bc; box-shadow: 0 21px #edb7bc; }
 .dark .unit + .unit::before { background: #a66d80; box-shadow: 0 21px #a66d80; }
 .num, .age-values b, .age-total b { font-family:"HarmonyOS Clock Digits","HarmonyOS Sans SC",sans-serif; font-feature-settings: normal; font-weight: 400; letter-spacing: -.025em; line-height: 1.08; }
-.num { display: block; }
+.num { display: block; font-size: 60px; }
 #days { color: #e54868; }
 .dark #days { color: #ff91a5; }
 .label { display: block; margin-top: 6px; color: #7d656e; font-size: 15px; }
 .dark .label { color: #d6b9c1; }
 .journey { margin-top: 44px; }
-.journey-head { font-size: 15px; font-weight: 600; }
+.journey-head { font-size: 15px; }
 .journey-head .icon { color: #e54868; }
 .dark .journey-head .icon { color: #ff91a5; }
 .journey-summary { margin-left: auto; font-size: 14px; font-weight: 400; color: #7d656e; }
@@ -102,13 +104,13 @@ button { border: 0; padding: 0; background: none; }
 .age-total b { font-size: 22px; color: #c83152; margin: 0 3px; }
 .dark .age-total b { color: #ff91a5; }
 .age-note { color: #7d656e; font-size: 12px; margin-top: 17px; }
-.age-note .note-number { display: inline-block; padding: 0 4px; }
+.age-note .note-number { display: inline-block; padding: 0 .27em; }
 .dark .age-note { color: #d6b9c1; }
 .gift { position: absolute; right: 5%; top: 14%; width: 35%; height: auto; pointer-events: none; }
-.settings { border-color: transparent; }
+.settings, .dark .settings { border-color: transparent; }
 .reset { color: #7d656e; padding: 8px 0 8px 10px; font-size: 14px; border-radius: 8px; }
 .dark .reset { color: #d6b9c1; }
-.reset .icon { width: 16px; height: 16px; }
+.reset .icon { width: 16px; height: 16px; margin-right: 5px; }
 .controls { align-items: center; margin-top: 22px; font-size: 15px; }
 .controls label { color: #7d656e; }
 .dark .controls label { color: #d6b9c1; }
@@ -119,34 +121,24 @@ button { border: 0; padding: 0; background: none; }
 .dark .field input, .dark .field select { border: 1px solid #543e4a; background: #2b202b; }
 .field input:hover, .field select:hover { border-color: #e54868; }
 .dark .field input:hover, .dark .field select:hover { border-color: #ff91a5; }
-.time-zone select { color: transparent; min-height: 48px; height: auto; padding-right: 40px; }
+.time-zone select { color: transparent; padding-right: 40px; }
 .time-zone option { color: #462f39; }
 .dark .time-zone option { color: #fff0ee; }
-#zoneName { position: relative; align-self: center; margin: 5px 36px 5px 15px; pointer-events: none; font-size: 14px; line-height: 1.35; word-break: keep-all; }
+#zoneName { position: relative; display: block; pointer-events: none; font-size: 14px; }
 
 /* IE10–11 have no grid auto-placement or gap. */
-html { background: #fff6f3; }
-html.dark { background: #231a24; }
+html { background: #fff6f3; color-scheme: light; -webkit-text-size-adjust: 100%; }
+html.dark { background: #231a24; color-scheme: dark; }
 body { padding: 32px 24px 40px; }
 body:before { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
   background: radial-gradient(circle, rgba(207,121,117,.09) .8px, rgba(207,121,117,0) 1.3px) center center / 24px 24px; }
-.page { max-width: 960px; margin: auto; }
+.page { width: 100%; max-width: 960px; margin: auto; }
 .page-footer { position: absolute; top: 0; right: 0; height: 40px; }
-.page-footer > * { margin-left: 24px; }
+.page-footer > * + * { margin-left: 24px; }
 .footer-time, .ie-mode { white-space: nowrap; }
 .ie-mode { margin-right: 24px; }
 .ie-mode svg { display: block; margin-right: 6px; }
-@media (max-width: 870px) {
-  .page-footer { position: static; height: auto; -ms-flex-pack: center; justify-content: center; margin-top: 16px; }
-  .page-footer > * { margin: 0 8px; }
-  .ie-mode { margin-right: 16px; }
-}
-@media (max-width: 400px) {
-  .footer-time, .footer-time .clock { font-size: 12px; word-spacing: normal; }
-  .ie-mode { margin-right: 10px; }
-  .footer-time svg { width: 15px; height: 15px; margin-right: 4px; }
-}
-.site-domain svg, .github-link svg, .reset svg, .birthday-banner small { margin-right: 6px; }
+.site-domain svg, .github-link svg { margin-right: 6px; }
 .brand img, .section-title svg { margin-right: 10px; }
 .date svg, .clock svg, .journey-head svg { margin-right: 8px; }
 .github-link:hover { text-decoration: underline; }
@@ -155,16 +147,13 @@ body:before { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0
 .hero { margin-top: 22px; position: relative; background: radial-gradient(ellipse 64% 100% at 95% 6%, #ffdedb, rgba(255,222,219,0) 87%), radial-gradient(ellipse 77% 94% at 95% 97%, #fff0dc, rgba(255,240,220,0) 85%), #fffcfb; }
 .dark .hero { background: radial-gradient(ellipse 64% 100% at 95% 6%, #603040, rgba(96,48,64,0) 87%), radial-gradient(ellipse 77% 94% at 95% 97%, #543035, rgba(84,48,53,0) 85%), #322431; }
 .headline { font-size: 36px; }
-.cake-wrap { position: absolute; width: 40%; right: 1%; top: 40%; }
-.cake { width: 104%; left: 50%; }
 .countdown, .details { display: -ms-flexbox; display: flex; }
 .countdown { width: 60%; }
 .unit, .details .card { -ms-flex: 1 1 0px; flex: 1 1 0px; }
 .unit:first-child { -ms-flex: 1.22 1 0px; flex-grow: 1.22; }
 .unit + .unit { margin-left: 28px; }
 .unit + .unit:before { right: 100%; margin-right: 15px; }
-.num { font-size: 60px; position: relative; top: -2px; }
-.journey-marker { position: absolute; top: -9px; width: 28px; height: 28px; margin-left: -14px; }
+.journey-marker { position: absolute; top: -9px; width: 28px; height: 28px; margin-left: -14px; filter: drop-shadow(0 2px 3px rgba(203,48,90,.33)); }
 .details { margin-top: 22px; }
 .age { margin-right: 22px; background: radial-gradient(ellipse 56% 87% at 89% 64%, #fff0dc, rgba(255,240,220,0)), rgba(255,255,255,.93); }
 .dark .age { background: radial-gradient(ellipse 56% 87% at 89% 64%, #543035, rgba(84,48,53,0)), #342531; }
@@ -178,51 +167,194 @@ button, select, a, #zoneName, .theme-option input { outline: none; }
 .reset { margin-left: 4px; }
 .controls label { float: left; line-height: 48px; }
 .field { margin-left: 52px; }
-.time-zone { margin-top: 16px; border: 1px solid #f1e4e4; background: #fffaf9; border-radius: 13px; }
+.zone-label, .time-zone { margin-top: 16px; }
+.time-zone { border: 1px solid #f1e4e4; background: #fffaf9; border-radius: 13px; }
 .dark .time-zone { border-color: #543e4a; background: #2b202b; }
 .time-zone:hover { border-color: #e54868; }
 .time-zone select { position: absolute; top: 0; left: 0; height: 100%; width: 100%; opacity: 0; z-index: 1; }
+.time-zone .icon { right: 13px; }
 .time-zone option { background: #fffaf9; }
 .dark .time-zone option { background: #322431; }
-#zoneName { display: block; padding: 4px 35px 4px 14px; min-height: 46px; margin: 0; line-height: 19px; word-break: normal; }
-#zoneName { white-space: pre-line; }
+#zoneName { padding: 4px 35px 4px 14px; min-height: 46px; line-height: 19px; white-space: pre-line; }
 #birthday { cursor: text; padding-right: 40px; }
 #birthday::-ms-clear { display: none; }
 @media (max-width: 1000px) {
-  .num { font-size: 5.85vw; }
-  .headline { font-size: 3.6vw; }
+  .unit + .unit { margin-left: 20px; }
+  .unit + .unit::before { margin-right: 11px; }
+}
+@media (max-width: 740px) {
+  .cake-wrap { top: 66px; width: 32%; right: 2%; }
+  .hero-intro { min-height: 22vw; }
+  .unit + .unit { margin-left: 4vw; }
+  .unit + .unit::before { margin-right: calc(2vw + 1px); }
+}
+
+/* Use the homepage's tracks where available. IE10/11 keep the flex and float layout above. */
+@supports (display: grid) {
+  body { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100svh; }
+  body::before { background-image: radial-gradient(rgba(207,121,117,.16) 1.1px, transparent 1.4px);
+    mask-image: linear-gradient(115deg, #000, transparent 42%, transparent 60%, #000); }
+  .dark body::before { background-image: radial-gradient(rgba(235,177,173,.13) 1.1px, transparent 1.4px); }
+  .hero { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .journey { grid-column: 1 / -1; }
+  .cake-wrap { position: relative; grid-column: 2; grid-row: 1 / 3; width: auto; right: auto; top: auto; }
+  .cake { width: calc(100% + 52px); left: calc(50% + 20px); }
+  .countdown { width: auto; display: grid; grid-template-columns: 1.22fr repeat(3, minmax(0, 1fr));
+    --gap: clamp(20px, 2.55vw, 28px); gap: var(--gap); }
+  .unit + .unit { margin-left: 0; }
+  .unit + .unit::before { margin-right: 0; right: calc(100% + var(--gap) / 2 + 1px); }
+  .controls { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 22px; }
+  .controls label { float: none; line-height: inherit; }
+  .controls #datePicker, .time-zone, .zone-label { min-width: 0; margin: 0; }
+  /* Approximate the spacing of the native year/month/day fields without changing the editable value. */
+  #birthday { appearance: none; padding-left: 14.5px; padding-bottom: 1px; letter-spacing: .5px; }
+  /* Share a grid cell so the text inset is independent of border rounding at fractional zoom. */
+  .time-zone { display: grid; grid-template-columns: minmax(0, 1fr); border: 0; }
+  .time-zone select, #zoneName { grid-area: 1 / 1; }
+  .time-zone select { position: static; height: auto; min-height: 48px; opacity: 1; z-index: auto; appearance: none; }
+  .time-zone .icon { right: 14px; }
+  #zoneName { align-self: center; min-height: 0; margin: 5px 36px 5px 15px; padding: 0; line-height: 1.35;
+    white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+  @media (forced-colors: active) {
+    #zoneName { display: none; }
+    .time-zone select { color: ButtonText; }
+  }
+}
+@media (max-width: 1025px) {
+  .num { font-size: 5.85vw; font-size: clamp(44px, 5.85vw, 60px); }
+  .headline { font-size: 3.6vw; font-size: clamp(28px, 3.6vw, 36px); }
+}
+@media (max-width: 920px) {
+  .hero, .details { margin-top: 18px; }
   .hero { padding: 38px 34px 32px; }
   .details .card { padding: 24px; }
-  .unit + .unit { margin-left: 20px; }
-  .unit + .unit:before { margin-right: 11px; }
+  .age { margin-right: 18px; }
   .age-values b { font-size: 40px; }
-  .gift { top: 22%; right: 2%; width: 30%; }
+  .gift { right: 3%; width: 33%; top: 21%; }
+  .controls { gap: 14px; margin-top: 18px; }
+  @supports (display: grid) {
+    .cake { width: calc(100% + 36px); left: calc(50% + 14px); }
+  }
+}
+/* Make room for the extra IE badge without moving the clock to the bottom. */
+@media (min-width: 741px) and (max-width: 870px) {
+  .page-footer, .clock { font-size: 12px; }
+  .page-footer > * + * { margin-left: 12px; }
+  .ie-mode { margin-right: 12px; }
 }
 @media (min-width: 741px) and (max-height: 860px) {
   body { padding-top: 12px; padding-bottom: 12px; }
+  .page-footer { top: 3px; }
   .hero, .details { margin-top: 14px; }
   .hero { padding-top: 32px; padding-bottom: 26px; }
   .journey { margin-top: 32px; }
   .details .card { padding-top: 18px; padding-bottom: 18px; }
+  .age { margin-right: 18px; }
   .controls { margin-top: 18px; }
   .age-note { margin-top: 12px; }
 }
-@media (max-width: 740px) {
-  body { padding: 20px 16px; }
-  .page { max-width: 560px; }
-  .page-footer { -ms-flex-direction: column; flex-direction: column; }
-  .page-footer > * { margin: 3px 0; }
-  .hero, .details .card { margin-top: 16px; padding: 20px; }
-  .details { display: block; margin: 0; }
-  .age { margin: 0; }
-  .headline { font-size: 5vw; }
-  .date { font-size: 13px; word-spacing: normal; }
-  .rays { display: none; }
-  .cake-wrap { top: 66px; width: 32%; right: 2%; }
-  .hero-intro { min-height: 22vw; }
-  .countdown { width: 100%; }
-  .unit { padding: 12px 0; }
-  .num { font-size: 8vw; }
+@media (min-width: 741px) and (max-height: 740px) {
+  .hero, .details { margin-top: 12px; }
+  .date { margin-top: 8px; }
+  .countdown { margin-top: 24px; }
   .journey { margin-top: 28px; }
-  .section-title { font-size: 16px; }
+}
+@media (max-width: 740px) {
+  body { padding: 20px 16px 22px; }
+  .page { max-width: 560px; }
+  .brand { font-size: 19px; letter-spacing: .02em; }
+  .brand img { width: 34px; height: 34px; margin-right: 7px; }
+  .page-footer { position: static; height: auto; margin-top: 22px; font-size: 13px; -ms-flex-direction: column; flex-direction: column; }
+  .page-footer > * { min-height: 32px; }
+  .page-footer > * + * { margin: 6px 0 0; }
+  .page-footer .github-link { padding: 0 10px; }
+  .clock { font-size: 13px; min-height: 32px; }
+  .ie-mode { position: absolute; top: 0; right: 0; height: 34px; margin-right: 0; }
+  .hero, .details, .settings { margin-top: 16px; }
+  .card { border-radius: 23px; }
+  .hero { padding: 22px; grid-template-columns: 1fr 34%; align-items: center; }
+  .details { display: block; }
+  .details .card { padding: 20px 22px; }
+  .age { margin: 0; }
+  .headline { font-size: 5.2vw; font-size: clamp(19px, 5.2vw, 29px); white-space: nowrap; }
+  .date { font-size: 13px; word-spacing: normal; margin-top: 9px; }
+  .date .icon { width: 15px; height: 15px; margin-right: 5px; }
+  .rays { display: none; }
+  .cake-wrap { grid-row: 1; height: clamp(94px, 26vw, 150px); }
+  .cake { width: calc(100% + 36px); left: calc(50% + 4px); }
+  .countdown { width: 100%; grid-column: 1 / -1; --gap: clamp(13px, 3.9vw, 24px); margin-top: 18px; }
+  .unit { padding: 13px 1px 11px; border-radius: 15px; }
+  .num { font-size: 9vw; font-size: clamp(28px, 9vw, 54px); }
+  .label { font-size: 13px; margin-top: 5px; }
+  .unit + .unit::before { width: 5px; height: 5px; top: calc(50% - 10px); box-shadow: 0 15px #edb7bc; }
+  .dark .unit + .unit::before { box-shadow: 0 15px #a66d80; }
+  .journey { margin: 28px 0 5px; }
+  .journey-head { font-size: 14px; }
+  .journey-head .icon { width: 17px; height: 17px; margin-right: 6px; }
+  .journey-summary { font-size: 13px; }
+  #journeyText { font-size: 14px; }
+  .journey-track { height: 8px; margin-top: 11px; }
+  .journey-marker { top: -8px; width: 24px; height: 24px; margin-left: -12px; }
+  .section-title { font-size: 17px; }
+  .section-title .icon { width: 32px; height: 32px; padding: 6px; border-radius: 10px; margin-right: 8px; }
+  .age-values { margin-top: 14px; }
+  .age-values b { font-size: 38px; }
+  .age-total { margin-top: 6px; font-size: 14px; }
+  .age-note { margin-top: 13px; }
+  .gift { width: 36%; max-width: 160px; right: 4%; top: 15%; }
+  .controls { margin-top: 14px; }
+  .field input, .field select { font-size: 16px; }
+  .birthday-banner { font-size: 15px; padding: 5px 9px; margin-bottom: 10px; }
+  .birthday-banner small { font-size: 12px; }
+  @supports (display: grid) {
+    .hero-intro { position: relative; z-index: 1; min-height: 0; }
+  }
+}
+@media (max-width: 420px) {
+  body { padding-top: 14px; padding-bottom: 14px; }
+  .hero, .details, .settings { margin-top: 12px; }
+  .page-footer { margin-top: 18px; }
+  .hero { padding: 12px 18px 19px; }
+  .headline { font-size: 5.25vw; }
+  .date { font-size: 12px; }
+  .cake { width: calc(100% + 28px); left: 50%; }
+  .countdown { margin-top: 12px; }
+  .journey { margin-top: 24px; }
+  .details .card { padding: 16px 18px; }
+  .gift { right: 3%; }
+  .age-values b { font-size: 35px; }
+  .age-note { margin-top: 10px; }
+  .controls { row-gap: 12px; }
+}
+@media (max-width: 740px) and (max-height: 1024px) {
+  .hero, .details, .settings { margin-top: 12px; }
+  .page-footer { margin-top: 18px; }
+  .cake-wrap { height: clamp(80px, 23vw, 130px); }
+  .details .card { padding-top: 16px; padding-bottom: 16px; }
+}
+@media (max-width: 420px) and (max-height: 870px) {
+  .hero, .details, .settings { margin-top: 10px; }
+  .page-footer { margin-top: 16px; }
+  .details .card { padding-top: 14px; padding-bottom: 14px; }
+  .controls { margin-top: 10px; }
+}
+@media (max-width: 420px) and (max-height: 825px) {
+  .unit { padding-top: 10px; padding-bottom: 9px; }
+  .age-values { margin-top: 10px; }
+  .age-note { margin-top: 8px; }
+  .field input { height: 44px; }
+  #datePicker #openCalendar { height: 42px; }
+  .time-zone select { min-height: 44px; }
+  #zoneName { margin-top: 3px; margin-bottom: 3px; }
+}
+@media (max-width: 370px) {
+  .brand { font-size: 17px; }
+  .hero, .details .card { padding-left: 14px; padding-right: 14px; }
+  .date .icon { display: none; }
+  .date { font-size: 11px; }
+  .num { font-size: 8.7vw; }
+  .gift { right: 2%; width: 31%; top: 24%; }
+  .age-values b { font-size: 32px; }
+  .age-note { font-size: 11px; }
+  #zoneName { margin-left: 12px; margin-right: 32px; font-size: 13px; }
 }

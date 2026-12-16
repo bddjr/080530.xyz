@@ -121,6 +121,7 @@
     mask-image: linear-gradient(115deg, #000, transparent 42%, transparent 60%, #000);
   }
   h1, h2, p { margin: 0; }
+  .card h2 { font-weight: 400; }
   button, input, select { font: inherit; color: inherit; cursor: pointer; }
   option, input[type="date"]::-webkit-datetime-edit { font-family: inherit; }
   button { border: 0; padding: 0; background: none; }
@@ -295,12 +296,12 @@
     letter-spacing: -.025em;
     line-height: 1.08;
   }
-  .num { display: block; font-size: clamp(44px, 5.85vw, 60px); -webkit-text-stroke: .012em; }
+  .num { display: block; font-size: clamp(44px, 5.85vw, 60px); }
   #days { color: var(--accent); }
   .label { display: block; margin-top: 6px; color: var(--muted); font-size: 15px; }
 
   .journey { grid-column: 1 / -1; margin-top: 44px; }
-  .journey-head { gap: 8px; font-size: 15px; font-weight: 600; }
+  .journey-head { gap: 8px; font-size: 15px; }
   .journey-head .icon { color: var(--accent); }
   .journey-summary { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--muted); }
   #journeyText { color: var(--accent-text); font-size: 16px; }
@@ -339,7 +340,7 @@
   .age-values b { font-size: 46px; color: var(--text); }
   .age-values b + b { margin-left: 10px; }
   .age-total { margin-top: 8px; font-size: 15px; color: var(--muted); }
-  .age-total b { font-size: 22px; color: var(--accent-text); margin: 0 3px; -webkit-text-stroke: .018em; }
+  .age-total b { font-size: 22px; color: var(--accent-text); margin: 0 3px; }
   .age-note { color: var(--muted); font-size: 12px; margin-top: 17px; }
   .gift { position: absolute; right: 5%; top: 14%; width: 35%; height: auto; pointer-events: none; }
   .settings { border-color: transparent; }
