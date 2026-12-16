@@ -192,7 +192,7 @@ select, a, #zoneName, .theme-option input { outline: none; }
 }
 .dark .calendar-select:before { color: #d6b9c1; }
 #calendar .calendar-select select {
-  position: relative; background: transparent; padding: 0 24px 0 8px;
+  position: relative; background: transparent; padding: 0 20px 0 8px;
   appearance: none; -webkit-appearance: none; text-align: left;
 }
 #calendar .calendar-select select::-ms-expand { display: none; }
