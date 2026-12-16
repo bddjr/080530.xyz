@@ -909,12 +909,10 @@
     '#8ed9c5', '#b9a3ff', '#ff9ab8', '#ffffff'
   ];
   const confettiBase = {
-    spread: 70,
-    startVelocity: 55,
+    particleCount: 8,
+    spread: 10,
     ticks: 220,
-    gravity: 1,
     decay: .92,
-    scalar: 1.05,
     colors: burstColors,
     disableForReducedMotion: true,
     zIndex: 10
@@ -925,13 +923,31 @@
     const fire = () => {
       if (!window.confetti) return;
       const duration = 3000;
-      let start = 0;
+      let start, nextShot;
       const frame = (ts) => {
         if (reducedMotion.matches) return;
-        if (!start) start = ts;
-        window.confetti({ ...confettiBase, particleCount: 8, angle: 60,  origin: { x: 0, y: .7 } });
-        window.confetti({ ...confettiBase, particleCount: 8, angle: 120, origin: { x: 1, y: .7 } });
-        if (ts - start < duration) requestAnimationFrame(frame);
+        if (start === undefined) start = nextShot = ts;
+        if (ts - start >= duration) return;
+        requestAnimationFrame(frame);
+        if (ts < nextShot) return;
+        // 和 IE 版一样，按视口宽、高分别缩放射程和上升高度，避免宽屏中间留空。
+        const sx = document.documentElement.clientWidth / 1440;
+        const sy = document.documentElement.clientHeight / 900;
+        const scale = Math.sqrt(sx * sy);
+        // 小屏少发几束，高刷新率屏幕也不超过每秒 60 轮。
+        const rate = Math.max(20, Math.min(60, 60 * scale));
+        nextShot = Math.max(ts, nextShot + 1000 / rate);
+        for (const x of [0, 1]) {
+          // 每束彩纸在 30°–90° 之间随机瞄准，再向两侧各散开 5°。
+          const aim = (30 + Math.random() * 60) * Math.PI / 180;
+          const vx = Math.cos(aim) * sx, vy = Math.sin(aim) * sy;
+          const angle = Math.atan2(vy, vx) * 180 / Math.PI;
+          window.confetti({
+            ...confettiBase, origin: { x, y: .7 }, angle: x ? 180 - angle : angle,
+            startVelocity: 55 * Math.hypot(vx, vy), gravity: sy,
+            scalar: Math.max(.65, Math.min(1.6, 1.05 * scale))
+          });
+        }
       };
       requestAnimationFrame(frame);
     };

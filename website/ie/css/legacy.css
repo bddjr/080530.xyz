@@ -34,7 +34,9 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 #journeyText, .age-total b { color: #c83152; }
 .age-values b { color: #462f39; }
 #flag { margin: 0 6px; }
-.birthday-banner { display: none; margin-bottom: 8px; }
+/* Keep the button above the confetti in IE without CSS pointer-events. */
+.hero-intro, .birthday-banner, .page-footer { z-index: 2; }
+.birthday-banner { position: relative; display: none; margin-bottom: 8px; }
 #birthdayBanner.show { display: inline; }
 .birthday-banner small { margin-left: 5px; }
 .date, .label, .age-note, .age-total, .page-footer, .journey-summary, .controls label { color: #806570; }
@@ -75,7 +77,7 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 #openCalendar .icon { display: inline; width: 18px; height: 18px; stroke: #b93756; fill: none; stroke-width: 1.8; }
 .time-zone { margin-top: 12px; line-height: 34px; }
 #tz { width: 280px; height: 34px; vertical-align: middle; }
-.page-footer { clear: both; padding: 14px 0 0; font-size: 13px; text-align: center; }
+.page-footer { position: relative; clear: both; padding: 14px 0 0; font-size: 13px; text-align: center; }
 .footer-time, .clock { display: inline; }
 .ie-mode { position: relative; display: inline-block; line-height: 20px; padding-left: 24px; margin-right: 14px; white-space: nowrap; }
 .ie-mode .symbol { display: block; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; }

@@ -208,26 +208,8 @@
         var last = new Date(Date.UTC(y,m+1,0)).getUTCDate();
         return Date.UTC(y,m,Math.min(last,birth.getUTCDate()));
     }
-    var animation;
-    function burst() {
-        if (animation) return;
-        var box = el('hero'), pieces = [], frame = 0, j;
-        for (j=0; j<36; j++) {
-            var piece = document.createElement('span');
-            piece.style.cssText = 'position:absolute;width:6px;height:8px;font-size:1px;overflow:hidden;left:' + (j*17%98) + '%;top:0;background:' + ['#fd607d','#ffc04e','#52bfb8'][j%3];
-            pieces[j] = box.appendChild(piece);
-        }
-        animation = setInterval(function () {
-            frame++;
-            for (j=0; j<pieces.length; j++) {
-                pieces[j].style.top = (frame*(4+j%4)) + 'px';
-                if (frame == 40) box.removeChild(pieces[j]);
-            }
-            if (frame == 40) { clearInterval(animation); animation = null; }
-        },40);
-    }
     function render(date) {
-        // Use the timestamp passed by the tick. The burst animation has its own interval.
+        // Use the same timestamp for the clock and the countdown.
         var timestamp = date === undefined ? new Date() : date;
         // Shift the clock once and use UTC calendar methods throughout.
         var now = new Date(timestamp.getTime() + offset*60000);
@@ -260,7 +242,10 @@
             celebrating = today;
             el('birthdayBanner').className = today ? 'birthday-banner show' : 'birthday-banner';
             center();
-            if (today) burst();
+            if (window.birthdayConfetti) {
+                if (today) birthdayConfetti.fire();
+                else birthdayConfetti.stop();
+            }
         }
     }
     function applyTheme() {
@@ -398,7 +383,6 @@
     zone.onchange = function () { update(); };
     for (var i=0; i<radios.length; i++) radios[i].onclick = function () { theme = this.value; update(); };
     el('reset').onclick = function () { load([]); };
-    el('birthdayBanner').onclick = burst;
     var buttons = document.getElementsByTagName('button');
     for (var b=0; b<buttons.length; b++) buttons[b].hideFocus = true;
     for (var r=0; r<radios.length; r++) radios[r].hideFocus = true;
