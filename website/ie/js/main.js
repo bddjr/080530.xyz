@@ -769,7 +769,7 @@ var birthdayConfetti = (function () {
         if (started) return;
         started = true;
         // Styles and DOM are ready: reveal before rendering starts.
-        page.style.visibility = '';
+        page.style.display = '';
         start();
     }
     window.onload = boot;
