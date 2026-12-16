@@ -6,3 +6,31 @@ body, button, input, select, option, table {
 .brand, .headline, .section-title {
     font-family: 'HarmonyOS Sans SC', 'Microsoft YaHei', SimSun, Arial, sans-serif;
 }
+
+/* IE6-8: the native list is only visible while choosing a year or month. */
+#datePicker #calendar { background: transparent; border: 0; }
+#calendar .calendar-grid, #calendar .calendar-foot { position: relative; z-index: 1; zoom: 1; }
+/* Reserve the weekday header and six weeks even while the dates are changing. */
+#calendar .calendar-grid { height: 236px; }
+#calendar .calendar-grid table { height: 100%; }
+#calendar .calendar-head { position: relative; z-index: 2; width: 246px; height: 32px; margin: 0 auto 8px; }
+#datePicker #calendar button { background: transparent; font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif; }
+#datePicker #calendar .calendar-head button { position: absolute; top: 0; width: 34px; height: 32px; }
+#calendar #prevMonth { left: 0; }
+#calendar #nextMonth { right: 0; }
+#datePicker #calendar .calendar-select button { width: 88px; left: 40px; color: #462f39; }
+#datePicker #calendar #calMonthButton { width: 72px; left: 134px; }
+.dark #datePicker #calendar .calendar-select button { color: #fff0ee; }
+#datePicker #calendar select { display: none; position: absolute; top: 34px; left: 40px; width: 96px; height: 144px; z-index: 3; text-align: left; font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif; }
+#datePicker #calendar #calMonth { left: 134px; width: 84px; }
+.tight #calendar .calendar-head { width: 228px; }
+.tight #datePicker #calendar .calendar-head button { width: 28px; }
+.tight #datePicker #calendar #calYearButton { width: 84px; left: 34px; }
+.tight #datePicker #calendar #calMonthButton { width: 70px; left: 124px; }
+.tight #datePicker #calendar #calYear { left: 34px; }
+.tight #datePicker #calendar #calMonth { left: 124px; }
+#datePicker #calendar button.selected { color: white; }
+.dark #datePicker #calendar button.selected { color: #342531; }
+
+/* Keep IE6's vertical alignment; only widen the gap before its label. */
+* html #art-reset { left: 108px; }

@@ -347,7 +347,7 @@
   .settings :focus-visible { outline-width: 1px; outline-offset: -1px; }
   .reset { gap: 5px; color: var(--muted); padding: 8px 0 8px 10px; font-size: 14px; border-radius: 8px; }
   .reset:focus-visible { outline-offset: 2px; }
-  .reset .icon { width: 16px; height: 16px; }
+  .reset .icon { width: 16px; height: 16px; margin-bottom: 1px; }
   .controls {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -382,7 +382,49 @@
     text-align: left;
   }
   .field input:hover, .field select:hover { border-color: var(--accent); }
-  .field input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .62; }
+  #birthday { padding-right: 42px; }
+  #birthday::-webkit-calendar-picker-indicator { display: none; }
+  #openCalendar {
+    position: absolute; inset: 1px 1px 1px auto; width: 44px;
+    display: grid; place-items: center; border-radius: 12px; color: var(--muted);
+  }
+  #openCalendar .icon { position: static; transform: none; color: inherit; }
+  #openCalendar:hover, #openCalendar[aria-expanded="true"] { color: var(--accent); }
+  #calendar {
+    position: absolute; z-index: 5; right: 0; bottom: calc(100% + 8px);
+    width: min(306px, 100vw - 72px); max-height: calc(100vh - 24px); overflow: auto;
+    padding: 14px; background: var(--paper); color: var(--text); border: 1px solid var(--control-border);
+    border-radius: 20px; box-shadow: 0 10px 40px #6a2a5830; font-size: 14px;
+  }
+  #calendar.below { top: calc(100% + 8px); bottom: auto; }
+  #calendar.centered { position: fixed; inset: 50% auto auto 50%; transform: translate(-50%, -50%); }
+  .calendar-head, .calendar-foot { display: flex; align-items: center; gap: 6px; }
+  .calendar-head { justify-content: center; margin-bottom: 8px; }
+  #calendar button { height: 32px; border-radius: 10px; color: var(--accent-text); }
+  .calendar-head button { width: 34px; flex: none; background: var(--soft); }
+  .calendar-head label { position: relative; min-width: 0; }
+  .calendar-head label::after {
+    content: ''; position: absolute; right: 11px; top: 11px; width: 6px; height: 6px;
+    border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none;
+  }
+  #calendar select { width: 100%; height: 32px; padding: 0 24px 0 8px; font-size: 14px; border-radius: 10px; color: var(--text); }
+  #calendar table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
+  #calendar th { height: 26px; font-weight: 400; color: var(--muted); }
+  #calendar td { height: 35px; padding: 0; }
+  #calendar td button { width: min(34px, 100%); color: var(--text); }
+  #calendar button:hover, #calendar button:focus-visible, #calendar [aria-current="date"] { color: var(--accent-text); background: var(--soft); }
+  #calendar .calendar-head button:hover { background: var(--control-border); }
+  #calendar button:disabled { color: var(--muted); background: none; opacity: .45; cursor: default; }
+  #calendar button[aria-pressed="true"] { background: var(--accent-text); color: var(--paper); }
+  #calendar td button:disabled { color: var(--muted); background: none; }
+  .calendar-foot { justify-content: space-between; border-top: 1px solid var(--control-border); padding-top: 9px; margin-top: 8px; }
+  .calendar-foot button { padding-inline: 12px; }
+  #calendar #cancelDate { color: var(--muted); }
+  @media (max-width: 380px) {
+    #calendar { padding: 8px; right: -8px; width: min(274px, 100vw - 44px); }
+    .calendar-head { gap: 3px; }
+    .calendar-head button { width: 28px; }
+  }
   .field input::-webkit-date-and-time-value { text-align: left; }
   /* 保留原生下拉操作，收起时允许较长的 Windows 地区名换行。 */
   .time-zone { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -614,7 +656,26 @@
       </div>
       <div class="controls">
         <label for="birthday">生日</label>
-        <div class="field"><input type="date" id="birthday"></div>
+        <div class="field" id="datePicker">
+          <input type="date" id="birthday">
+          <button type="button" id="openCalendar" title="选择生日" aria-label="选择生日" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendar"></button>
+          <div id="calendar" role="dialog" aria-label="选择生日" hidden>
+            <div class="calendar-head">
+              <button type="button" id="prevMonth" title="上个月" aria-label="上个月">&lt;</button>
+              <label><select id="calYear" aria-label="年"></select></label>
+              <label><select id="calMonth" aria-label="月"></select></label>
+              <button type="button" id="nextMonth" title="下个月" aria-label="下个月">&gt;</button>
+            </div>
+            <table>
+              <thead><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr></thead>
+              <tbody id="calDays"></tbody>
+            </table>
+            <div class="calendar-foot">
+              <button type="button" id="todayDate">今天</button>
+              <button type="button" id="cancelDate">取消</button>
+            </div>
+          </div>
+        </div>
         <label for="tz">时区</label>
         <div class="field time-zone">
           <!-- Windows 简体中文时区列表（按显示的标准偏移排列）。实际换算使用各项的 IANA 时区。 -->
@@ -904,6 +965,136 @@
   };
   const updateBirthLabel = () => setText('birthText', formatDate(BIRTH));
 
+  /* 翻月不受年份列表限制，可选日期截至所选时区的今天。 */
+  const picker = document.getElementById('datePicker');
+  const calendar = document.getElementById('calendar');
+  const trigger = document.getElementById('openCalendar');
+  const yearList = document.getElementById('calYear');
+  const monthList = document.getElementById('calMonth');
+  const days = document.getElementById('calDays');
+  const prevMonth = document.getElementById('prevMonth');
+  const nextMonth = document.getElementById('nextMonth');
+  const dateValue = ({year, month, day}) => `${year}-${pad2(month)}-${pad2(day)}`;
+  const firstCalendarYear = 1583; // 从公历改革后的第一个完整年份开始翻月。
+  let today;
+  const allowedYear = year => year === DEFAULT_BIRTH.year ||
+    (year >= Math.max(firstCalendarYear, today.year - 200) && year <= today.year);
+  trigger.append(document.querySelector('.date .icon').cloneNode(true));
+  for (let m = 1; m <= 12; m++) monthList.add(new Option(`${m} 月`, m));
+
+  const positionCalendar = () => {
+    if (calendar.hidden) return;
+    const rect = picker.getBoundingClientRect();
+    const space = calendar.offsetHeight + 8;
+    const fitsAbove = rect.top >= space && rect.top <= innerHeight;
+    const fitsBelow = rect.bottom >= 0 && rect.bottom + space <= innerHeight;
+    calendar.className = fitsAbove ? '' : fitsBelow ? 'below' : 'centered';
+  };
+  const drawCalendar = () => {
+    const year = +yearList.value, month = +monthList.value;
+    prevMonth.disabled = year === firstCalendarYear && month === 1;
+    nextMonth.disabled = year === 9999 && month === 12;
+    const selectable = allowedYear(year) && year <= today.year;
+    const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    const count = daysInMonth(year, month);
+    const rows = document.createDocumentFragment();
+    // 固定六周，翻月时日历和按钮不跳动。
+    for (let week = 0; week < 6; week++) {
+      const row = rows.appendChild(document.createElement('tr'));
+      for (let col = 0; col < 7; col++) {
+        const day = week * 7 + col - first + 1, cell = row.insertCell();
+        if (day < 1 || day > count) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = day;
+        button.disabled = !selectable || (year === today.year &&
+          (month > today.month || (month === today.month && day > today.day)));
+        button.title = formatDate({year, month, day});
+        button.setAttribute('aria-label', button.title);
+        button.setAttribute('aria-pressed', !button.disabled && year === BIRTH.year && month === BIRTH.month && day === BIRTH.day);
+        if (year === today.year && month === today.month && day === today.day) button.setAttribute('aria-current', 'date');
+        button.addEventListener('click', () => chooseDate({year, month, day}));
+        cell.append(button);
+      }
+    }
+    days.replaceChildren(rows);
+    positionCalendar();
+  };
+  // 翻月按日历顺序走。下拉框只临时保留一个超出常规范围的浏览年份。
+  let browsingYear;
+  const showMonth = (year, month) => {
+    if (year < firstCalendarYear || year > 9999) return;
+    if (browsingYear && (+browsingYear.value !== year || allowedYear(year))) {
+      browsingYear.remove();
+      browsingYear = null;
+    }
+    if (!allowedYear(year) && !browsingYear) {
+      browsingYear = new Option(`${year} 年`, year);
+      const before = Array.from(yearList.options).find(option => +option.value > year);
+      yearList.add(browsingYear, before ?? null);
+    }
+    yearList.value = year;
+    monthList.value = month;
+    drawCalendar();
+  };
+  const syncCalendar = parts => {
+    if (today && today.year === parts.year && today.month === parts.month && today.day === parts.day) return;
+    const year = +yearList.value, month = +monthList.value;
+    if (today?.year !== parts.year) {
+      const first = Math.max(firstCalendarYear, parts.year - 200);
+      const years = Array.from({length: parts.year - first + 1}, (_, i) => first + i);
+      if (!years.includes(DEFAULT_BIRTH.year)) years.unshift(DEFAULT_BIRTH.year);
+      browsingYear = null;
+      yearList.replaceChildren(...years.map(y => new Option(`${y} 年`, y)));
+      birthdayInput.min = `${Math.min(first, DEFAULT_BIRTH.year)}-01-01`;
+    }
+    birthdayInput.max = dateValue(parts);
+    today = parts;
+    if (!calendar.hidden) showMonth(year, month);
+  };
+  const closeCalendar = (focus = false) => {
+    calendar.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (focus) trigger.focus({preventScroll: true});
+  };
+  const chooseDate = date => {
+    closeCalendar(true);
+    birthdayInput.value = dateValue(date);
+    birthdayInput.dispatchEvent(new Event('change', {bubbles: true}));
+  };
+  const openCalendar = (focusYear = false) => {
+    syncCalendar(getParts(new Date(), currentTz));
+    calendar.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    showMonth(BIRTH.year, BIRTH.month);
+    if (focusYear) yearList.focus({preventScroll: true});
+  };
+  trigger.addEventListener('click', event => {
+    if (calendar.hidden) openCalendar(event.detail === 0 && trigger.matches(':focus-visible'));
+    else closeCalendar();
+  });
+  yearList.addEventListener('change', () => showMonth(+yearList.value, +monthList.value));
+  monthList.addEventListener('change', drawCalendar);
+  const shiftMonth = delta => {
+    const month = +monthList.value - 1 + delta;
+    showMonth(+yearList.value + Math.floor(month / 12), (month + 12) % 12 + 1);
+  };
+  prevMonth.addEventListener('click', () => shiftMonth(-1));
+  nextMonth.addEventListener('click', () => shiftMonth(1));
+  document.getElementById('todayDate').addEventListener('click', () => chooseDate(getParts(new Date(), currentTz)));
+  document.getElementById('cancelDate').addEventListener('click', () => closeCalendar(true));
+  document.addEventListener('pointerdown', e => {
+    if (!calendar.hidden && !picker.contains(e.target)) closeCalendar();
+  });
+  picker.addEventListener('focusout', e => {
+    if (e.relatedTarget && !picker.contains(e.relatedTarget)) closeCalendar();
+  });
+  picker.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !calendar.hidden) { e.preventDefault(); closeCalendar(true); }
+    if (e.target === birthdayInput && e.altKey && e.key === 'ArrowDown') { e.preventDefault(); openCalendar(true); }
+  });
+  window.addEventListener('resize', positionCalendar);
+
   /* 生日快乐：canvas-confetti 两侧齐射铺满屏幕，横幅刚出现或点击时触发 */
   const burstColors = [
     '#ff6b8a', '#ff8fa3', '#ffd06b', '#ffbe3d',
@@ -976,6 +1167,7 @@
     const nowMs = date.getTime();          // 只取快照的数值，不读系统时钟
     /* 本帧唯一一次「当前时刻 → 目标时区分量」换算，后续全部复用 */
     const parts = getParts(date, currentTz);
+    syncCalendar(parts);
 
     /* 跨过目标生日时重算锚点与「下次生日」文本 */
     if (targetTs === null || nowMs >= targetTs) {
@@ -1098,13 +1290,19 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
     if (!m) return;
     const y = +m[1], mo = +m[2], d = +m[3];
-    if (!isValidDate(y, mo, d)) return;
+    if (!isValidDate(y, mo, d) || !allowedYear(y) || !birthdayInput.validity.valid) return;
     BIRTH = { year: y, month: mo, day: d };
     try {
       localStorage.setItem(BIRTH_KEY, `${BIRTH.year}-${pad2(BIRTH.month)}-${pad2(BIRTH.day)}`);
     } catch (e) {}
     updateBirthLabel();
     update(new Date());
+  });
+
+  birthdayInput.addEventListener('blur', () => {
+    if (!birthdayInput.validity.valid || !allowedYear(+birthdayInput.value.slice(0, 4))) {
+      birthdayInput.value = dateValue(BIRTH);
+    }
   });
 
   resetBtn.addEventListener('click', () => {
@@ -1128,16 +1326,6 @@
   {
     const date = new Date();
     timerId = setTimeout(tick, 1001 - date.getMilliseconds());  // 先排下一帧，初始化耗时不影响对齐
-
-    try {
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localStorage.getItem(BIRTH_KEY) || '');
-      if (m) {
-        const y = +m[1], mo = +m[2], d = +m[3];
-        if (isValidDate(y, mo, d)) BIRTH = { year: y, month: mo, day: d };
-      }
-    } catch (e) {}
-    birthdayInput.value = `${BIRTH.year}-${pad2(BIRTH.month)}-${pad2(BIRTH.day)}`;
-    updateBirthLabel();
 
     // 标注本年实行夏令时的地区；括号内仍保留 Windows 列表的标准偏移。
     // 使用时区名称而非偏移变化判断，避免将永久改时区误标为夏令时。
@@ -1163,6 +1351,16 @@
     let savedTz = DEFAULT_TZ;
     try { savedTz = localStorage.getItem(TZ_KEY) || DEFAULT_TZ; } catch (e) {}
     setTz(savedTz);
+    syncCalendar(getParts(date, currentTz));
+    try {
+      const saved = localStorage.getItem(BIRTH_KEY);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(saved) && saved <= birthdayInput.max) {
+        const [year, month, day] = saved.split('-').map(Number);
+        if (allowedYear(year) && isValidDate(year, month, day)) BIRTH = { year, month, day };
+      }
+    } catch (e) {}
+    birthdayInput.value = dateValue(BIRTH);
+    updateBirthLabel();
     invalidateAnchors();
     render(date);
   }

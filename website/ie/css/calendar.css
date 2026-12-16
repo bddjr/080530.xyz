@@ -12,19 +12,21 @@
 .calendar-head { text-align: center; white-space: nowrap; margin-bottom: 8px; }
 #calendar select, #calendar button {
   font: 14px 'HarmonyOS Sans SC','Microsoft YaHei',Arial,sans-serif;
-  border: 1px solid transparent; border-radius: 10px; vertical-align: middle; padding: 0;
+  border: 0; border-radius: 10px; vertical-align: middle; padding: 0;
   width: 34px; height: 32px; text-align: center; color: #462f39; background: transparent;
 }
-#calendar select { background: #fff; border-color: #f1dede; width: 88px; }
+#calendar select { background: #fff; border: 1px solid #f1dede; width: 88px; box-sizing: border-box; }
 #calendar #calMonth { width: 72px; }
+#calendar .calendar-head button { color: #c83152; background: #ffedf0; }
 #calendar table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
 #calendar th { height: 26px; font-weight: normal; color: #886875; }
 #calendar td { height: 35px; }
-#calendar button.today { border-color: #e54868; }
+#calendar button.today { background: #ffedf0; color: #c83152; }
 #calendar .calendar-foot { border-top: 1px solid #f1dede; padding-top: 9px; margin-top: 8px; }
 #calendar .calendar-foot button { width: 56px; color: #c83152; }
 #calendar #cancelDate { float: right; color: #7d656e; }
 #calendar button:hover, .keyboard #calendar button:focus { background: #ffedf0; color: #c83152; }
+#calendar .calendar-head button:hover, .keyboard #calendar .calendar-head button:focus { background: #ffd5dd; }
 #calendar button.selected { background: #de4566; color: white; }
 .dark #calendar, .dark #calendar select { background: #342531; color: #fff0ee; border-color: #724557; }
 .dark #calendar button { color: #fff0ee; }
@@ -32,7 +34,11 @@
 .dark #calendar .calendar-foot { border-color: #724557; }
 .dark #calendar .calendar-foot button { color: #ff91a5; }
 .dark #calendar button:hover, .dark .keyboard #calendar button:focus { background: #552f42; }
+.dark #calendar .calendar-head button, .dark #calendar button.today { background: #552f42; color: #ff91a5; }
+.dark #calendar .calendar-head button:hover, .dark .keyboard #calendar .calendar-head button:focus { background: #724557; }
 .dark #calendar button.selected { background: #ff91a5; color: #342531; }
+#calendar .calendar-head button:disabled { background: transparent; color: #a49399; cursor: default; }
+#calendar td button:disabled { background: transparent; color: #a49399; cursor: default; opacity: .65; }
 @media (max-width: 380px) {
   #calendar { width: 238px; padding: 8px; right: -8px; }
   #calendar select { width: 80px; }

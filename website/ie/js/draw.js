@@ -98,14 +98,27 @@ var legacyArt = (function () {
         out += icon('flag',a.pad,a.journeyY+2,20,20,accent);
         return out+icon('cake',a.w-a.cakeW-2,a.cakeY,a.cakeW,a.cakeH,accent);
     }
+    // VML fills cannot inherit the text's hover colour. Redraw only the affected icon.
+    function hoverIcon(control,name,size,top) {
+        var hovered = false;
+        function paint() {
+            var color = hovered ? (name === 'github' && !dark ? '#c83152' : accent) : muted;
+            control.style.color = color;
+            put('art-'+name,icon(name,0,top,size,size,color));
+        }
+        control.onmouseenter = function () { hovered = true; paint(); };
+        control.onmouseleave = function () { hovered = false; paint(); };
+        return paint;
+    }
+    // The SVG and IE8 VML arrows have different optical centres inside the same button.
+    var resetTop = vml && document.documentMode !== 8 ? -1 : 0;
+    var paintReset = hoverIcon(document.getElementById('reset'),'reset',16,resetTop);
+    var paintGithub = hoverIcon(document.getElementById('footer').getElementsByTagName('a')[0],'github',18,0);
     function settings(theme) {
         var a = layout, pad = a.side, actions = a.cardW-pad-159, field = pad+a.labelW;
         var out = card(a.cardW,205,panel)+round(pad,19,36,36,12,soft)+icon('settings',pad+7,26,22,22,accent);
         var modes = ['system','light','dark'];
         out += round(actions,19,96,36,18,control,edge);
-        // IE6-8 small text uses system fonts; lift the reset glyph to its new centre line.
-        var resetY = !document.documentMode || document.documentMode < 9 ? 28 : 29;
-        out += icon('reset',actions+110,resetY,16,16,muted);
         for (var i=0; i<modes.length; i++) {
             var x = actions+3+i*30, active = modes[i] === theme;
             if (active) out += round(x,22,30,30,15,soft);
@@ -156,7 +169,9 @@ var legacyArt = (function () {
         put('heroArt',hero());
         put('ageArt',ageCard());
         put('settingsArt',settings(theme));
-        var symbols = ['ie','clock','globe','github','rays','heart'];
+        paintReset();
+        paintGithub();
+        var symbols = ['ie','clock','globe','rays','heart'];
         for (var i=0; i<symbols.length; i++) {
             var name = symbols[i];
             n = name === 'rays' ? 32 : name === 'heart' ? 28 : 18;
@@ -278,6 +293,41 @@ var legacyArt = (function () {
         paper.innerHTML = glow(0,Math.round(height*.05),width*.67*.83,height*.8*.83,dark ? '#482537' : '#ffdfdf')+
             glow(width,Math.round(height*.98),width*.63*.79,height*.7*.79,dark ? '#40282c' : '#ffe9ce')+dots(width,height);
         lastPaper = key;
+    };
+
+    // Mount the panel only after opening. Replacing it on every turn flashes in IE6/8.
+    var calendarKey = '';
+    draw.calendar = function (calendar,art) {
+        var key = [calendar.offsetWidth,calendar.offsetHeight,dark].join('|');
+        if (key !== calendarKey) {
+            var origin = calendar.getBoundingClientRect();
+            var out = round(0,0,calendar.offsetWidth,calendar.offsetHeight,20,
+                dark ? '#342531' : '#fffcfb',dark ? '#724557' : '#f1dede');
+            var ids = ['prevMonth','calYearButton','calMonthButton','nextMonth'];
+            for (var i=0; i<ids.length; i++) {
+                var button = document.getElementById(ids[i]), rect = button.getBoundingClientRect();
+                var x = Math.round(rect.left-origin.left), y = Math.round(rect.top-origin.top);
+                var w = button.offsetWidth, h = button.offsetHeight;
+                if (i===1 || i===2) {
+                    out += round(x,y,w,h,10,control,edge)+icon('chevron',x+w-21,y+9,14,14,muted);
+                } else out += round(x,y,w,h,10,soft);
+            }
+            art.innerHTML = out;
+            calendarKey = key;
+        }
+        draw.calendarMarks(calendar);
+    };
+    draw.calendarMarks = function (calendar) {
+        var origin = calendar.getBoundingClientRect(), out = '';
+        var buttons = document.getElementById('calDays').getElementsByTagName('button');
+        for (var i=0; i<buttons.length; i++) {
+            var button = buttons[i], kind = button.className;
+            if (kind !== 'selected' && kind !== 'today') continue;
+            var rect = button.getBoundingClientRect();
+            out += round(Math.round(rect.left-origin.left),Math.round(rect.top-origin.top),
+                button.offsetWidth,button.offsetHeight,10,kind === 'selected' ? (dark ? accent : '#de4566') : soft);
+        }
+        put('calendarMarks',out);
     };
 
     // Keep both roundrects in the same coordinate system. Repaint only at pixel changes.

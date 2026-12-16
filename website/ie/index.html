@@ -115,16 +115,20 @@ v\:shape, v\:roundrect, v\:oval, v\:fill, v\:stroke { behavior: url(#default#VML
             </button>
           </div>
           <div id="calendar" role="dialog" aria-label="选择生日">
+            <!--[if lt IE 9]>
+            <div id="calendarArt" class="vector" aria-hidden="true"></div>
+            <div id="calendarMarks" class="vector" aria-hidden="true"></div>
+            <![endif]-->
             <div class="calendar-head">
               <button type="button" id="prevMonth" title="上个月">&lt;</button>
-              <select id="calYear" title="年"></select>
-              <select id="calMonth" title="月"></select>
+              <span class="calendar-select"><select id="calYear" title="年"></select></span>
+              <span class="calendar-select"><select id="calMonth" title="月"></select></span>
               <button type="button" id="nextMonth" title="下个月">&gt;</button>
             </div>
-            <table cellspacing="0" cellpadding="0">
+            <div class="calendar-grid"><table cellspacing="0" cellpadding="0">
               <thead><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr></thead>
               <tbody id="calDays"></tbody>
-            </table>
+            </table></div>
             <div class="calendar-foot">
               <button type="button" id="cancelDate">取消</button>
               <button type="button" id="todayDate">今天</button>

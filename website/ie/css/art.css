@@ -21,7 +21,8 @@
 #theme { position: absolute; left: 0; top: 0; width: 90px; height: 30px; padding: 3px; font-size: 0; }
 .theme-option, .theme-option input { float: left; width: 30px; height: 30px; margin: 0; padding: 0; overflow: hidden; cursor: pointer; }
 .theme-option input { filter: alpha(opacity=0); opacity: 0; }
-.reset { position: absolute; top: 0; right: 0; height: 36px; width: 58px; border: 0; padding: 0; background: transparent; font-size: 14px; color: #7d656e; }
+#art-reset { position: absolute; top: 10px; left: 110px; width: 16px; height: 16px; margin: 0; }
+#reset { position: absolute; z-index: 1; top: 0; right: 0; height: 36px; width: 58px; border: 0; padding: 0; background: transparent; font-size: 14px; color: #7d656e; }
 .reset span { display: block; padding-left: 28px; line-height: 20px; white-space: nowrap; }
 .controls { z-index: 2; }
 .controls label { position: absolute; left: 0; top: 0; line-height: 48px; }
@@ -31,7 +32,7 @@
 #birthdaySlot { position: absolute; left: 16px; top: 10px; height: 28px; z-index: 1; }
 #birthday { position: absolute; left: 0; top: 0; width: 100%; height: 28px; line-height: 28px; margin: 0; padding: 0; border: 0; font-size: 15px; background: #fffaf9; color: #462f39; }
 .dark #birthday { background: #2b202b; }
-.dark #birthday, .dark .reset { color: #fff0ee; }
+.dark #birthday { color: #fff0ee; }
 #datePicker #openCalendar { top: 0; right: 0; width: 48px; height: 48px; opacity: 0; filter: alpha(opacity=0); padding: 0; border: 0; }
 #zoneName { display: block; padding: 5px 40px 5px 15px; font-size: 14px; line-height: 19px; white-space: pre-line; cursor: pointer; overflow: hidden; }
 #tz { display: none; position: absolute; left: 0; width: 100%; height: 170px; }

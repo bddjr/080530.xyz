@@ -110,7 +110,9 @@ button { border: 0; padding: 0; background: none; }
 .settings, .dark .settings { border-color: transparent; }
 .reset { color: #7d656e; padding: 8px 0 8px 10px; font-size: 14px; border-radius: 8px; }
 .dark .reset { color: #d6b9c1; }
-.reset .icon { width: 16px; height: 16px; margin-right: 5px; }
+.reset .icon { width: 16px; height: 16px; margin-right: 5px; margin-bottom: 1px; }
+/* IE11's Flex alignment leaves the reset arrow visibly above the text's optical centre. */
+.ie11 .reset .icon { margin-bottom: 0; position: relative; top: .5px; }
 .controls { align-items: center; margin-top: 22px; font-size: 15px; }
 .controls label { color: #7d656e; }
 .dark .controls label { color: #d6b9c1; }
@@ -141,7 +143,8 @@ body:before { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0
 .site-domain svg, .github-link svg { margin-right: 6px; }
 .brand img, .section-title svg { margin-right: 10px; }
 .date svg, .clock svg, .journey-head svg { margin-right: 8px; }
-.github-link:hover { text-decoration: underline; }
+.github-link:hover { color: #c83152; text-decoration: underline; }
+.dark .github-link:hover { color: #ff91a5; }
 .card { background: rgba(255,255,255,.93); }
 .dark .card { background: #342531; }
 .hero { margin-top: 22px; position: relative; background: radial-gradient(ellipse 64% 100% at 95% 6%, #ffdedb, rgba(255,222,219,0) 87%), radial-gradient(ellipse 77% 94% at 95% 97%, #fff0dc, rgba(255,240,220,0) 85%), #fffcfb; }
@@ -178,6 +181,21 @@ button, select, a, #zoneName, .theme-option input { outline: none; }
 #zoneName { padding: 4px 35px 4px 14px; min-height: 46px; line-height: 19px; white-space: pre-line; }
 #birthday { cursor: text; padding-right: 40px; }
 #birthday::-ms-clear { display: none; }
+/* Keep the native select clickable over the custom arrow, including IE10/11. */
+.calendar-select { position: relative; display: inline-block; vertical-align: middle; }
+.calendar-select:before {
+  content: ''; position: absolute; right: 11px; top: 11px; width: 6px; height: 6px;
+  border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); color: #7d656e;
+}
+.dark .calendar-select:before { color: #d6b9c1; }
+#calendar .calendar-select select {
+  position: relative; background: transparent; padding: 0 24px 0 8px;
+  appearance: none; -webkit-appearance: none; text-align: left;
+}
+#calendar .calendar-select select::-ms-expand { display: none; }
+#calendar .calendar-select option { background: #fffcfb; color: #462f39; }
+.dark #calendar .calendar-select option { background: #342531; color: #fff0ee; }
+#calendar .calendar-select select:hover { border-color: #e54868; }
 @media (max-width: 1000px) {
   .unit + .unit { margin-left: 20px; }
   .unit + .unit::before { margin-right: 11px; }

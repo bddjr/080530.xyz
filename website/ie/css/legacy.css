@@ -20,7 +20,7 @@ button, input, select { font-size: 14px; }
 button, select, a, #zoneName, .theme-option input { cursor: pointer; outline: none; }
 .keyboard button:focus, .keyboard select:focus, .keyboard a:focus { outline: 2px solid #e54868; }
 button { color: #b93756; background: #ffedf0; border: 1px solid #f6cfd7; padding: 2px 5px; }
-button:hover { background: #ffd5dd; }
+.birthday-banner:hover { background: #ffd5dd; }
 a { color: #b93756; }
 svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: none; }
 #page { position: relative; margin: 0 auto; }
@@ -58,3 +58,5 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 .dark #flag, .dark #days, .dark #journeyText, .dark .age-total b, .dark a { color: #ff91a5; }
 .dark .age-values b { color: #fff0ee; }
 .dark .age-values, .dark .github-link { color: #d6b9c1; }
+.github-link:hover { color: #c83152; text-decoration: underline; }
+.dark .github-link:hover { color: #ff91a5; }

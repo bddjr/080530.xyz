@@ -13,6 +13,7 @@
     }
     var day = 86400000, zone = el('tz'), birth, celebrating = false;
     var root = document.documentElement, page = el('page');
+    if (!legacyIE && document.documentMode === 11) document.body.className += ' ie11';
     // Modern browsers centre the page and wrap zone labels in CSS, not with IE's pixel offsets.
     var gridLayout = !legacyIE && window.CSS && CSS.supports && CSS.supports('display','grid');
     var cssProgress = gridLayout && CSS.supports('left','clamp(8px, 50%, 100% - 8px)');
@@ -30,6 +31,7 @@
     if (legacyIE) {
         heart = addSymbol(fill.parentNode,'heart',true);
         addSymbol(el('nowText').parentNode,'clock');
+        addSymbol(el('reset').parentNode,'reset');
         addSymbol(el('countdownTitle'),'rays',true);
         var footer = el('footer');
         addSymbol(footer.getElementsByTagName('a')[0],'github');
@@ -100,6 +102,7 @@
             }
             if (birth) {
                 legacyArt(theme,root.className === 'dark');
+                if (calendar.style.display === 'block') positionCalendar();
                 legacyArt.background(height);
                 legacyArt.progress(fill,heart,journeyFraction);
             }
@@ -212,9 +215,9 @@
     function weekday(d) { return '星期'+'日一二三四五六'.charAt(d.getUTCDay()); }
     function parseBirth(s) {
         var a = /^(\d{4})-(\d\d?)-(\d\d?)$/.exec(s.replace(/\//g,'-'));
-        if (!a || +a[1] < 1000) return null;
+        if (!a || !allowedYear(+a[1])) return null;
         var d = new Date(Date.UTC(+a[1], a[2]-1, +a[3]));
-        return d.getUTCMonth() == a[2]-1 && d.getUTCDate() == +a[3] ? d : null;
+        return d <= todayDate() && d.getUTCMonth() == a[2]-1 && d.getUTCDate() == +a[3] ? d : null;
     }
     function anniversary(y) {
         var m = birth.getUTCMonth();
@@ -226,6 +229,9 @@
         var timestamp = date === undefined ? new Date() : date;
         // Shift the clock once and use UTC calendar methods throughout.
         var now = new Date(timestamp.getTime() + offset*60000);
+        if (calendar.style.display === 'block' && calendarToday !== dateString(now)) {
+            showMonth(+yearList.value,+monthList.value);
+        }
         var y = now.getUTCFullYear(), current = anniversary(y);
         var targetYear = current <= now ? y+1 : y;
         var next = anniversary(targetYear), prev = anniversary(targetYear-1);
@@ -270,10 +276,13 @@
         root.className = theme === 'dark' || (theme === 'system' && media && media.matches) ? 'dark' : '';
         if (legacyIE) legacyLayout();
     }
+    function zoneOffset(label) {
+        var parts = /UTC([+-])(\d\d):(\d\d)/.exec(label);
+        return parts ? (parts[1] === '-' ? -1 : 1)*(Number(parts[2])*60+Number(parts[3])) : 0;
+    }
     function update(skipFieldSync) {
         var label = zone.options[zone.selectedIndex].text;
-        var parts = /UTC([+-])(\d\d):(\d\d)/.exec(label);
-        offset = parts ? (parts[1] === '-' ? -1 : 1)*(Number(parts[2])*60+Number(parts[3])) : 0;
+        offset = zoneOffset(label);
         text('zoneName', gridLayout ? label : label.replace('重庆，香港','重庆，\n香港'));
         centerZoneName();
         text('birthYear',birth.getUTCFullYear());
@@ -286,9 +295,10 @@
         writeSettings([dateString(birth),zone.value,theme].join('|'));
     }
     function load(values) {
-        birth = parseBirth(values[0] || '') || parseBirth('2008-05-30');
         zone.value = values[1] || 'Asia/Shanghai';
         if (zone.selectedIndex < 0) zone.value = 'Asia/Shanghai';
+        offset = zoneOffset(zone.options[zone.selectedIndex].text);
+        birth = parseBirth(values[0] || '') || new Date(Date.UTC(defaultYear,4,30));
         theme = values[2] || 'system';
         for (var i=0; i<radios.length; i++) radios[i].checked = radios[i].value === theme;
         update();
@@ -298,16 +308,70 @@
     // Keep the displayed month separate from the saved birthday until a day is chosen.
     var picker = el('datePicker'), calendar = el('calendar'), trigger = el('openCalendar');
     var yearList = el('calYear'), monthList = el('calMonth'), days = el('calDays');
+    var calendarToday, lastYear, browsingYear, defaultYear = 2008, firstCalendarYear = 1583;
+    var calendarArt = el('calendarArt'), openList;
+    function closeMonthList(focus) {
+        if (!openList) return;
+        var list = openList;
+        openList = null;
+        list.style.display = 'none';
+        list.captionButton.setAttribute('aria-expanded','false');
+        if (focus) list.captionButton.focus();
+    }
+    function bindMonthList(list) {
+        var button = document.createElement('button');
+        button.id = list.id+'Button';
+        button.title = list.title;
+        button.setAttribute('aria-expanded','false');
+        button.setAttribute('aria-controls',list.id);
+        button.appendChild(document.createElement('span'));
+        list.parentNode.insertBefore(button,list);
+        list.captionButton = button;
+        list.size = 7;
+        button.onclick = function () {
+            if (openList === list) { closeMonthList(false); return; }
+            closeMonthList(false);
+            openList = list;
+            button.setAttribute('aria-expanded','true');
+            list.style.display = 'block';
+            window.setTimeout(function () { if (openList === list) list.focus(); },0);
+        };
+        list.onclick = function () { closeMonthList(true); };
+        list.onkeydown = function (event) {
+            var key = (event || window.event).keyCode;
+            if (key === 13 || key === 27) {
+                (event || window.event).cancelBubble = true;
+                closeMonthList(true);
+                return false;
+            }
+        };
+    }
+    if (calendarArt) {
+        bindMonthList(yearList);
+        bindMonthList(monthList);
+    }
+    function positionCalendar() {
+        var rect = trigger.getBoundingClientRect();
+        var side = rect.top < calendar.offsetHeight+10 && root.clientHeight-rect.bottom > rect.top ? 'below' : '';
+        if (calendar.className !== side) calendar.className = side;
+        if (calendarArt) legacyArt.calendar(calendar,calendarArt);
+    }
+    function allowedYear(year) {
+        var current = todayDate().getUTCFullYear();
+        return year === defaultYear || (year >= Math.max(firstCalendarYear,current-200) && year <= current);
+    }
     function todayDate() {
         var now = new Date(new Date().getTime() + offset*60000);
         return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     }
     function closeCalendar(restoreFocus) {
+        closeMonthList(false);
         calendar.style.display = 'none';
         trigger.setAttribute('aria-expanded','false');
         if (restoreFocus) trigger.focus();
     }
     function chooseDate(d) {
+        if (!allowedYear(d.getUTCFullYear()) || d > todayDate()) return;
         // IE6 leaves a focused input visually unchanged when .value is set.
         closeCalendar(false);
         birth = d;
@@ -322,10 +386,16 @@
         var first = new Date(Date.UTC(y,m,1)).getUTCDay();
         var count = new Date(Date.UTC(y,m+1,0)).getUTCDate();
         var today = todayDate().getTime(), row, cell, button, d, n, k;
-        el('prevMonth').disabled = y === 1000 && m === 0;
+        el('prevMonth').disabled = y === firstCalendarYear && m === 0;
         el('nextMonth').disabled = y === 9999 && m === 11;
+        var selectable = allowedYear(y);
+        if (calendarArt) {
+            yearList.captionButton.firstChild.innerText = y+' 年';
+            monthList.captionButton.firstChild.innerText = (m+1)+' 月';
+        }
         while (days.rows.length) days.deleteRow(0);
-        for (k=0; k<Math.ceil((first+count)/7)*7; k++) {
+        // Keep all six weeks in place when switching months.
+        for (k=0; k<6*7; k++) {
             if (k%7 === 0) row = days.insertRow(-1);
             cell = row.insertCell(-1);
             n = k-first+1;
@@ -334,29 +404,55 @@
             button = document.createElement('button');
             // IE6/7 expose button.value as HTML and disallow assigning type.
             button.dayNumber = n;
+            button.disabled = !selectable || d > today;
+            if (button.disabled) button.style.cursor = 'default';
             button.hideFocus = true;
             button.appendChild(document.createTextNode(String(n)));
             button.title = dateLabel(new Date(d));
-            button.className = d === birth.getTime() ? 'selected' : d === today ? 'today' : '';
+            button.className = !button.disabled && d === birth.getTime() ? 'selected' : d === today ? 'today' : '';
             button.onclick = selectDay;
             cell.appendChild(button);
         }
+        if (calendar.style.display === 'block') {
+            if (calendarArt) legacyArt.calendarMarks(calendar);
+            else positionCalendar();
+        }
     }
     function showMonth(y,m) {
-        // Offer a useful range for birthdays without creating 9000 options in old IE.
-        var start = Math.min(y-10,1900), end = Math.max(y+10,todayDate().getUTCFullYear()+1), j;
-        if (y < 1890 || y > todayDate().getUTCFullYear()+10) { start = y-100; end = y+100; }
-        yearList.options.length = 0;
-        for (j=Math.max(1000,start); j<=Math.min(9999,end); j++) {
-            yearList.options[yearList.options.length] = new Option(j+' 年',String(j));
+        if (y < firstCalendarYear || y > 9999) return;
+        var today = todayDate(), current = today.getUTCFullYear();
+        calendarToday = dateString(today);
+        if (lastYear !== current) {
+            lastYear = current;
+            browsingYear = null;
+            yearList.options.length = 0;
+            var first = Math.max(firstCalendarYear,current-200);
+            if (defaultYear < first || defaultYear > current) {
+                yearList.options[0] = new Option(defaultYear+' 年',String(defaultYear));
+            }
+            for (var j=first; j<=current; j++) {
+                yearList.options[yearList.options.length] = new Option(j+' 年',String(j));
+            }
+        }
+        // Keep only the year being browsed outside the normal list, even on long runs.
+        if (browsingYear && +browsingYear.value !== y) {
+            yearList.remove(browsingYear.index);
+            browsingYear = null;
+        }
+        if (!allowedYear(y) && !browsingYear) {
+            browsingYear = new Option(y+' 年',String(y));
+            var index = 0;
+            while (index < yearList.options.length && +yearList.options[index].value < y) index++;
+            if (index === yearList.options.length) yearList.options[index] = browsingYear;
+            else yearList.insertBefore(browsingYear,yearList.options[index]);
         }
         yearList.value = String(y);
         monthList.value = String(m);
         drawCalendar();
     }
     function shiftMonth(delta) {
-        var d = new Date(Date.UTC(+yearList.value,+monthList.value+delta,1));
-        showMonth(d.getUTCFullYear(),d.getUTCMonth());
+        var month = +monthList.value+delta;
+        showMonth(+yearList.value+Math.floor(month/12),(month+12)%12);
     }
     for (var month=0; month<12; month++) {
         monthList.options[month] = new Option((month+1)+' 月',String(month));
@@ -367,11 +463,11 @@
         showMonth(birth.getUTCFullYear(),birth.getUTCMonth());
         calendar.style.display = 'block';
         trigger.setAttribute('aria-expanded','true');
-        var rect = trigger.getBoundingClientRect();
-        calendar.className = rect.top < calendar.offsetHeight+10 && root.clientHeight-rect.bottom > rect.top ? 'below' : '';
-        if (page.className === 'page keyboard') yearList.focus();
+        positionCalendar();
+        if (page.className === 'page keyboard') (yearList.captionButton || yearList).focus();
     };
-    yearList.onchange = monthList.onchange = drawCalendar;
+    yearList.onchange = function () { showMonth(+yearList.value,+monthList.value); };
+    monthList.onchange = drawCalendar;
     el('prevMonth').onclick = function () { shiftMonth(-1); };
     el('nextMonth').onclick = function () { shiftMonth(1); };
     el('cancelDate').onclick = function () { closeCalendar(true); };
@@ -390,6 +486,7 @@
         event = event || window.event;
         if (event.type === 'mousedown') page.className = 'page';
         var target = event.target || event.srcElement;
+        if (openList && target && !openList.parentNode.contains(target)) closeMonthList(false);
         // Clicking a non-focusable element does not reliably blur a select in IE6.
         if (zoneOpen && target && !zone.parentNode.contains(target)) hideList();
         if (calendar.style.display === 'block' && !picker.contains(target)) closeCalendar(false);
