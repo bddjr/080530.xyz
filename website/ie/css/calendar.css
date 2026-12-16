@@ -15,8 +15,8 @@
   border: 0; border-radius: 10px; vertical-align: middle; padding: 0;
   width: 34px; height: 32px; line-height: 32px; text-align: center; color: #462f39; background: transparent;
 }
-#calendar select { background: #fff; border: 1px solid #f1dede; width: 88px; box-sizing: border-box; }
-#calendar #calMonth { width: 72px; }
+#calendar select { background: #fff; border: 1px solid #f1dede; width: 84px; box-sizing: border-box; }
+#calendar #calMonth { width: 68px; }
 #calendar .calendar-head .ui-button { color: #c83152; background: #ffedf0; }
 #calendar table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
 #calendar th { height: 26px; font-weight: normal; color: #886875; }

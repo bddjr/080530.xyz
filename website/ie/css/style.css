@@ -119,6 +119,9 @@ option { font-family: inherit; }
 .field { position: relative; min-width: 0; }
 .field .icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #7d656e; pointer-events: none; width: 18px; height: 18px; }
 .dark .field .icon { color: #d6b9c1; }
+/* Centre the trigger icon inside its button as on the modern homepage. */
+#openCalendar { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; -ms-flex-pack: center; justify-content: center; }
+#openCalendar .icon { position: static; transform: none; }
 .field input, .field select { display: block; width: 100%; min-width: 0; height: 48px; border: 1px solid #f1e4e4; background: #fffaf9; padding: 0 14px; border-radius: 13px; text-align: left; }
 .dark .field input, .dark .field select { border: 1px solid #543e4a; background: #2b202b; }
 .field input:hover, .field select:hover { border-color: #e54868; }
@@ -196,6 +199,8 @@ select, a, #zoneName, .theme-option input { outline: none; }
 #calendar .calendar-select option { background: #fffcfb; color: #462f39; }
 .dark #calendar .calendar-select option { background: #342531; color: #fff0ee; }
 #calendar .calendar-select select:hover { border-color: #e54868; }
+#calendar .calendar-head { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; -ms-flex-pack: center; justify-content: center; }
+#calendar .calendar-head > * + * { margin-left: 6px; }
 @media (max-width: 1000px) {
   .unit + .unit { margin-left: 20px; }
   .unit + .unit::before { margin-right: 11px; }
