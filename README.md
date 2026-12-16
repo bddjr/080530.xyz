@@ -39,102 +39,86 @@ IE 兼容版由 GPT 6.3 Astra 编写，后续的 bug 由 DeepSeek V4.1 Flash 121
 | IE 9 | 沿用旧版布局，用同一份矢量数据画 SVG |
 | IE 10–11 | 用 Flexbox、CSS 和原生 SVG，IE 10 使用 `-ms-` 前缀 |
 
-我实际测试了 Windows XP 上的 IE 6、Windows 7 上的 IE 8 和本机的 IE 11。IE 7、9、10 没有实机测试。AI 在 Chrome 里模拟各个版本的代码分支时，有些测试明明都通过了，换到真正的 IE 上，屏幕里却是另一回事。
+已实测 IE 11、IE 8 和 IE 6。以下是我遇到的 bug。
 
 #### IE 6：选了 5 月 29 日，输入框里还是 5 月 30 日
 
-用日历选完日期，倒计时变了，年龄下面那行小字也变了，唯独输入框没变。更奇怪的是，连 JavaScript 读出来的 `input.value` 都已经是新日期了。
+IE 6 中，`input.value` 已更新，输入框仍显示旧日期。项目作者提出的解决办法是在输入框外面套一层 `<span id="birthdaySlot">`，回填时通过 `#birthdaySlot` 的 `innerHTML` 重建带有新 `value` 的输入框，并重新绑定事件。
 
-解决办法是在输入框外面套一个固定的 `<span id="birthdaySlot">`。每次从日历回填日期时，直接改这个 `span` 的 `innerHTML`，让 IE 重新解析一个自带新 `value` 的输入框，再给它绑定事件。
-
-> 这个办法是项目作者提出的，不是 AI 想出来的。
-
-[日期输入和日历](website/ie/js/main.js) 只在 IE 6 和 7 里这样回填。手动输入时，只要日期有效，倒计时就会立即更新，但不会重建输入框，否则打到一半光标就跑了。
+[日期脚本](website/ie/js/main.js) 仅在 IE 6、7 回填日期时重建控件，手动输入时保留原控件，避免丢失焦点。
 
 #### 日历里的“年”字怎么少了一截？
 
-日历显示 `2008 年` 时，“年”字右边少了一截。年份框原本有 84 像素宽，扣掉边框和给下拉箭头留的空间，文字只剩 50 像素，用 14 像素的微软雅黑写这几个字却要约 51 像素。现在把[年份框](website/ie/css/calendar.css)加宽到 96 像素，窄屏用 90 像素，右内边距也从 24 减到 20 像素。年、月选择框改用 `aria-label` 标注，鼠标停上去不再弹出一个多余的“年”或“月”。
+用 14 像素的微软雅黑显示 `2008 年` 约需 51 像素，原控件的文字区域仅有 50 像素。[年份选择框](website/ie/css/calendar.css) 的宽度由 84 像素增至 96 像素（窄屏为 90 像素），右内边距由 24 像素减至 20 像素。
 
 #### 按钮一按就往下挪，松开还留一圈虚线
 
-IE 的原生 `<button>` 按下去时，里面的文字和图标会往下挪一个像素。兼容页改用 `div` 做按钮后，内容不动了，可加上 `tabindex` 让键盘能选中它，鼠标点完又多了一圈虚线。
-
-最后给[按钮](website/ie/js/main.js)设置 `hideFocus = true`，只隐藏 IE 自带的虚线框。用 Tab 键切换时，页面仍会画出实线焦点框。按钮保留 `role="button"`，按下回车或松开空格都能触发，日历里每次翻月重新生成的日期按钮也一样。
+IE 原生按钮按下时，内容会下移 1 像素。兼容版改用带 `role="button"` 和 `tabindex` 的 `div`，由[脚本](website/ie/js/main.js)处理回车键和空格键。设置 `hideFocus = true` 隐藏原生虚线框，保留键盘导航时的实线焦点提示。
 
 #### 窗口一拉窄，外观怎么直接“崩”了？
 
-这个 bug 是我特意把浏览器窗口拉窄试了试，才发现的。倒计时还在走，蛋糕和礼盒也还在，可四组数字之间的冒号没了，进度条上的爱心没了，“生日旅程”旁的小旗子和“年龄计时”旁的沙漏也没了。最显眼的是主题切换，原来的电脑、太阳和月亮三个图标，变成了一排普通的单选框。
+GPT 最初只为 IE 6–9 实现了宽屏布局。项目作者在缩窄窗口时发现，宽度小于 980 像素后，倒计时分隔符、进度条爱心和标题图标消失，主题切换控件退回原生单选框。
 
-原来 GPT 给 IE 6–9 只做了宽屏布局，根本没考虑过把浏览器窗口拉窄的情况。窗口宽度一旦小于 980 像素，这些装饰就全没了。
-
-现在[绘图脚本](website/ie/js/legacy.js)会按可用宽度重新排版，放不下并排的两张卡片时，就把“年龄计时”和“设置”改成上下排列，再按新的尺寸和位置画出卡片和图标。
+[绘图脚本](website/ie/js/legacy.js) 现根据可用宽度调整布局。空间不足时，两张卡片由并排改为上下排列，再按实际尺寸和位置重绘卡片与图标。
 
 #### 同样的进度，兼容版的爱心怎么偏右了？
 
-在 Edge 里分别打开主页和 IE 兼容版，两边“生日旅程”显示的百分比一样，切换标签页一对比，却能看出兼容版的爱心比主页的偏右一点。
+在 Edge 中对比两版时，主页使用 CSS 定位爱心，兼容版则用 JavaScript 将进度换算为像素。现在两版都用 CSS 根据同一进度值计算彩条长度和爱心位置。旧版 IE 仍使用 JavaScript 定位。
 
-原来主页用 CSS 定位爱心，兼容版则用 JavaScript 量出进度条的宽度，把进度换算成像素。现在用 Edge 打开兼容版时，和主页一样，彩条长度和爱心位置都由 [CSS](website/ie/css/style.css) 根据同一个进度值计算。老 IE 仍然用 JavaScript 定位。爱心的中心离两端至少留 8 像素，进度接近 0% 或 100% 时也不会跑到轨道外面。
+#### 页面加载时布局错乱
+
+资源加载完成前，卡片尚未绘制，文字和控件也没有排到正确的位置。我用 `display: none` 暂时隐藏 `#page`，等脚本就绪后再显示。
 
 #### IE 8：倒计时还在走，蛋糕和卡片却不见了
 
-为了不让人看到页面加载到一半的样子，兼容页一开始只显示背景。结果在 IE 8 里，加载完了也只剩背景和文字，卡片、蛋糕、图标和进度条全不见了。检查 DOM，几万个字符的 VML 代码都在，脚本也没报错。
-
-问题出在绘制顺序。IE 8 在隐藏的容器里生成 VML 后，即使容器恢复可见，图形也不一定会显示。解决办法是先清掉 `#page` 的 `display: none`，让页面参与布局，再测量卡片尺寸、绘制 VML。
+IE 8 在隐藏容器中生成的 VML 图形可能在容器恢复显示后仍不可见。渲染前先清除 `#page` 的 `display: none`，再测量卡片尺寸并绘制 VML。
 
 #### 为什么用 Edge 打开兼容版，也会闪一下？
 
-原先所有浏览器都等 `window.onload` 才显示页面。哪怕样式已经生效、倒计时也能算了，只要还有一张图片没加载完，整页就得跟着等。后来发现，老 IE 也不用等到这一步。现在所有浏览器执行到页面底部的[主脚本](website/ie/js/main.js)末尾时，就直接显示页面并调用 `start()`，不用等图片全部加载完。
+原先页面等到 `window.onload` 才显示，图片加载期间仅显示背景。现在直接在页尾的[主脚本](website/ie/js/main.js)中显示页面并调用 `start()`，无需等待图片加载完成。
 
-字体也会让页面闪一下。原来浏览器得先下载并解析 CSS，等排版时发现正文和倒计时要用这两款字体，才开始下载字体文件。这时如果已经用系统字体显示了文字，等字体换回来，数字和文字就会跳一下。
+浏览器在排版时才请求字体，替换系统字体时可能引起文字跳动。为了**并行加载资源，减少用户的等待时间**，兼容版将两款 WOFF 字体以 `data:` URL 内嵌到[独立样式表](website/ie/css/fonts-woff.css)中，供 IE 9 及以上版本和现代浏览器与布局样式并行下载。
 
-为了**并行加载资源，减少用户的等待时间**，我把两款 WOFF 字体用 `data:` URL 嵌进[一份独立的样式表](website/ie/css/fonts-woff.css)，在 HTML 的 `<head>` 里和其他样式表一起引入。这样，IE 9 及以上和现代浏览器在下载页面布局、日历样式的同时，就能把字体数据一起下载下来，不用等到排版时才开始请求。
-
-IE 6、7 不支持 `data:` URL，IE 8 的长度限制又装不下正文字体，所以 IE 6–8 仍然单独请求两个 EOT 文件。
-
-兼容页还把总是一起加载的资源按浏览器版本合并了。比如控件、礼花和时钟合成了[一个脚本](website/ie/js/main.js)，只有 IE 6–9 才需要额外下载[矢量路径和绘图代码](website/ie/js/legacy.js)。
+IE 6、7 不支持 `data:` URL，正文字体也超出了 IE 8 的 URL 长度限制。因此 IE 6–8 在 `<head>` 中通过 `@font-face` 引用两份外部 EOT 文件。
 
 #### 礼盒下面怎么多了个椭圆？
 
-那个椭圆其实是礼盒的阴影。原图用 SVG 让阴影从中心向外逐渐变透明，转成 VML 时如果只保留颜色，阴影就成了一块实心的椭圆。
-
-[转换脚本](scripts/build_vectors.py) 把它拆成多层大小不同的半透明椭圆，叠出渐隐效果。蛋糕上爱心的高光也分层画，不过要先沿着爱心轮廓裁剪。浏览器加载的 [legacy.js](website/ie/js/legacy.js) 里既有算好的路径，也有把它们画出来的代码。数字、文字和表单控件仍然是 HTML。
+SVG 阴影转换为 VML 时丢失了透明度渐变，呈现实心椭圆。[转换脚本](scripts/build_vectors.py) 通过叠加不同大小的半透明椭圆还原渐变。蛋糕上爱心的高光也采用分层绘制，并按爱心轮廓裁剪。
 
 #### 同一套字体，大数字和小字各有各的问题
 
-主页用 HarmonyOS Sans SC 的 `ss01` 字形显示等宽时钟数字，老 IE 却没法用 CSS 选中这套字形。[字体生成脚本](scripts/build_countdown_font.py) 把这十个字形单独提出来，直接映射到普通的 `0`–`9`，做成 EOT 和 WOFF 字体。这样只要照常输出数字，倒计时和年龄就能用上和主页一样的字形。
+旧版 IE 无法通过 CSS 启用 `ss01` 等宽数字。[字体生成脚本](scripts/build_countdown_font.py) 将这十个字形直接映射到 `0`–`9`，生成独立的时钟字体。
 
-小字的问题恰好相反：字体加载成功了，年龄下面那行说明在 XP 上却糊得看不清。IE 6–8 的[小字改用系统字体](website/ie/css/system-text.css)，大标题仍用鸿蒙字体。换字体后，“重置”两个字的基线也变了，旁边的 VML 图标跟着往上挪了 1 像素才对齐。
+IE 6–8 按整像素计算字宽，IE 9 标准模式才通过 DirectWrite 引入 ClearType 亚像素定位。兼容版使用的鸿蒙字体子集没有汉字微调指令（hinting），小字号下笔画不易对齐像素网格，在 Windows XP 上容易发糊。
+
+IE 6–8 的[小字改用系统字体](website/ie/css/system-text.css)，大标题保留鸿蒙字体。“重置”图标上移 1 像素以对齐文字基线。
+
+参考：
+- https://learn.microsoft.com/en-us/archive/blogs/ie/sub-pixel-fonts-in-ie9
+- https://learn.microsoft.com/en-us/typography/truetype/hinting
 
 #### 时区列表第一次点开就消失，第二次点开又关不掉
 
-IE 6 修改 `select.size` 时可能重建控件，点到空白处又不一定触发 `blur`。现在只在初始化时把列表设为 7 行，单独记录列表是否展开，点击外部就关闭。列表高度还会被 IE 6 取整到完整的选项行，所以要等展开后量出实际高度，再让它的底边贴住时区框。
-
-时区框还有一圈怎么也去不掉的虚线。收起时，获得焦点的是显示时区名称的 `span`，所以除了原生 `select`，这个 `span` 也要设置 `hideFocus`。
-
-兼容页有 142 个时区选项，但只按标注的 UTC 偏移计算，**不会自动调整夏令时**。IE 6 和 7 也没有 `localStorage`，兼容页会用有效期一年的 Cookie 保存设置。
+IE 6 修改 `select.size` 时可能重建控件，点击空白处也不一定触发 `blur`。脚本仅在初始化时将列表设为 7 行，单独记录展开状态，点击列表外部时直接关闭。展开后按实际高度定位，避免行高取整造成偏移。
 
 #### IE 8：图标明明下载成功了，标签页上怎么还是空的？
 
-我原本给全站设置了 `Cache-Control: private, no-cache`，是怕网站更新后，用户明明刷新了页面，看到的却还是旧版。我希望浏览器每次复用缓存前，都先问一下服务器，文件有没有更新。
+为避免用户刷新后仍看到旧版，全站原先设置了 `private, no-cache`。旧版 IE 需要从临时文件夹提取图标，`no-cache` 可能导致 ICO 文件下载成功却无法保存。
 
-没想到，部署后用 IE 8 打开兼容版，标签页上的生日蛋糕不见了。用 IE 8 的 User-Agent 请求[网站图标](http://080530.xyz/ie/images/favicon.ico)，服务器返回 `200 OK`，下载的文件也和仓库里的 ICO 逐字节一致。再看响应头，图标也继承了全站的 `no-cache`。
-
-按 [微软对旧版 IE 的说明](https://learn.microsoft.com/en-us/archive/blogs/jeffdav/why-doesnt-the-favicon-for-my-site-appear-in-ie7)，IE 要先把 ICO 存进 Internet 临时文件夹，再从磁盘上的文件提取图标。`no-cache` 在这些版本里可能让图标根本存不下来。难怪只检查文件能不能下载，还看不出问题。
-
-于是我把全站默认的 `no-cache` 换成了 [`max-age=0`](https://learn.microsoft.com/en-us/archive/blogs/ie/caching-improvements-in-internet-explorer-9)：
+改用 `max-age=0` 后，浏览器可保存副本，复用前通常仍需验证。重新部署后，IE 8 的图标恢复正常。
 
 ```text
 /*
   Cache-Control: private, max-age=0
 ```
 
-这样浏览器可以把文件存下来，但副本立即过期，下次复用时通常还是要向服务器确认有没有更新。重新部署后，用 IE 8 打开兼容版，标签页上的生日蛋糕果然回来了。
+参考：
+- https://learn.microsoft.com/en-us/archive/blogs/jeffdav/why-doesnt-the-favicon-for-my-site-appear-in-ie7
+- https://learn.microsoft.com/en-us/archive/blogs/ie/caching-improvements-in-internet-explorer-9
 
 #### IE 6：普通刷新丢字体，强制刷新又好了
 
-这个问题在本地一直没复现，部署到 Cloudflare Pages 后才遇到。按 F5，字体没了；按 Ctrl+F5，字体又回来了。
-
-在 [`website/_headers`](website/_headers) 里给两份 EOT 字体加上 `no-store` 后，再用 XP 上的 IE 6 普通刷新，字体就没再丢过。
+部署到 Cloudflare Pages 后，Windows XP 上的 IE 6 按 F5 刷新会丢失字体，按 Ctrl+F5 则恢复正常。在 [`website/_headers`](website/_headers) 中移除两份 EOT 字体继承的缓存规则，单独设置 `no-store` 后，普通刷新也能正常加载字体。
 
 ```text
 /ie/fonts/*.eot
@@ -142,11 +126,11 @@ IE 6 修改 `select.size` 时可能重建控件，点到空白处又不一定触
   Cache-Control: no-store
 ```
 
-这里的 `! Cache-Control` 先移除全站默认的缓存规则，再单独告诉浏览器不要保存这两份字体。
-
 #### IE 6：为什么地址栏里看不到网站图标？
 
-根据[微软文档](https://web.archive.org/web/20081217122653/http://msdn.microsoft.com/en-us/library/ms537656%28VS.85%29.aspx)，用户必须手动将网页加入收藏夹，IE 6 才会显示网站图标。
+用户必须手动将网页加入收藏夹，IE 6 才会显示网站图标。
+
+参考：https://web.archive.org/web/20081217122653/http://msdn.microsoft.com/en-us/library/ms537656%28VS.85%29.aspx
 
 ### 反向代理与重定向
 
