@@ -33,6 +33,9 @@ var ButtonCompat = (function () {
     function enhance(node) {
         if (!node || node.buttonCompatReady) return node;
         node.buttonCompatReady = true;
+        // IE draws its own dotted focus rectangle on tabindex elements, even after a mouse click.
+        // hideFocus suppresses only that native marker; tab focus and the CSS outline still work.
+        node.hideFocus = true;
         var action = node.onclick;
         node.onclick = function (event) {
             event = event || window.event;

@@ -355,12 +355,9 @@
         var rect = trigger.getBoundingClientRect();
         var side = rect.top < calendar.offsetHeight+10 && root.clientHeight-rect.bottom > rect.top ? 'below' : '';
         if (calendar.className !== side) calendar.className = side;
-        // Centre on the date field, but keep the popup inside a narrow viewport.
-        var field = picker.getBoundingClientRect(), viewport = root.clientWidth || document.body.clientWidth;
-        var width = calendar.offsetWidth, fieldWidth = field.right-field.left;
-        var left = Math.max(8,Math.min(field.left+(fieldWidth-width)/2,viewport-width-8));
-        calendar.style.right = 'auto';
-        calendar.style.left = (left-field.left)+'px';
+        // The date button is on the right, so anchor the popup to the field's right edge.
+        calendar.style.right = '0px';
+        calendar.style.left = 'auto';
         if (calendarArt) legacyArt.calendar(calendar,calendarArt);
     }
     function allowedYear(year) {
