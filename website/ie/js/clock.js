@@ -15,6 +15,7 @@
     var root = document.documentElement, page = el('page');
     // Modern browsers centre the page and wrap zone labels in CSS, not with IE's pixel offsets.
     var gridLayout = !legacyIE && window.CSS && CSS.supports && CSS.supports('display','grid');
+    var cssProgress = gridLayout && CSS.supports('left','clamp(8px, 50%, 100% - 8px)');
     var fill = el('fill'), marker = el('marker');
     var radios = el('theme').getElementsByTagName('input');
     var zoneName = el('zoneName'), zoneOpen = false;
@@ -115,7 +116,7 @@
         marker.style.left = Math.max(8, Math.min(width-8, width*journeyFraction))+'px';
     }
     function center() {
-        if (legacyIE) return;
+        if (legacyIE || cssProgress) return;
         if (!gridLayout) {
             var margin = (root.clientHeight - page.offsetHeight - (root.clientHeight <= 860 ? 24 : 72)) / 2;
             page.style.marginTop = (root.clientWidth <= 740 ? 0 : Math.max(0, margin)) + 'px';
@@ -242,6 +243,9 @@
         journeyFraction = percent/100;
         if (legacyIE) {
             legacyArt.progress(fill,heart,journeyFraction);
+        } else if (cssProgress) {
+            // Match the homepage: one fraction, resolved against the live track width.
+            fill.parentNode.style.setProperty('--p',journeyFraction.toFixed(4));
         } else {
             fill.style.width = percent+'%';
             positionJourneyMarker();
