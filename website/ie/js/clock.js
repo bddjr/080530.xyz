@@ -321,7 +321,7 @@
     function bindMonthList(list) {
         var button = ButtonCompat.create();
         button.id = list.id+'Button';
-        button.title = list.title;
+        button.setAttribute('aria-label',list.getAttribute('aria-label'));
         button.setAttribute('aria-expanded','false');
         button.setAttribute('aria-controls',list.id);
         button.appendChild(document.createElement('span'));
