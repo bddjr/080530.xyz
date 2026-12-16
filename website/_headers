@@ -1,7 +1,7 @@
 # Cloudflare Pages headers (consumed at deploy time; not served as an asset).
 # Default: allow browser caching only privately, and revalidate before reuse.
 /*
-  Cache-Control: private, no-cache
+  Cache-Control: private, max-age=0
 # Trial: ask IE6 not to store the EOT fonts, so reloads fetch a fresh response.
 /ie/fonts/*.eot
   ! Cache-Control
