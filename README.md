@@ -113,6 +113,23 @@ IE 6 修改 `select.size` 时可能重建控件，点到空白处又不一定触
 
 兼容页有 142 个时区选项，但只按标注的 UTC 偏移计算，**不会自动调整夏令时**。IE 6 和 7 也没有 `localStorage`，兼容页会用有效期一年的 Cookie 保存设置。
 
+#### IE 8：图标明明下载成功了，标签页上怎么还是空的？
+
+我原本给全站设置了 `Cache-Control: private, no-cache`，是怕网站更新后，用户明明刷新了页面，看到的却还是旧版。我希望浏览器每次复用缓存前，都先问一下服务器，文件有没有更新。
+
+没想到，部署后用 IE 8 打开兼容版，标签页上的生日蛋糕不见了。用 IE 8 的 User-Agent 请求[网站图标](http://080530.xyz/ie/images/favicon.ico)，服务器返回 `200 OK`，下载的文件也和仓库里的 ICO 逐字节一致。再看响应头，图标也继承了全站的 `no-cache`。
+
+按 [微软对旧版 IE 的说明](https://learn.microsoft.com/en-us/archive/blogs/jeffdav/why-doesnt-the-favicon-for-my-site-appear-in-ie7)，IE 要先把 ICO 存进 Internet 临时文件夹，再从磁盘上的文件提取图标。`no-cache` 在这些版本里可能让图标根本存不下来。难怪只检查文件能不能下载，还看不出问题。
+
+于是我把全站默认的 `no-cache` 换成了 [`max-age=0`](https://learn.microsoft.com/en-us/archive/blogs/ie/caching-improvements-in-internet-explorer-9)：
+
+```text
+/*
+  Cache-Control: private, max-age=0
+```
+
+这样浏览器可以把文件存下来，但副本立即过期，下次复用时通常还是要向服务器确认有没有更新。重新部署后，用 IE 8 打开兼容版，标签页上的生日蛋糕果然回来了。
+
 #### IE 6：普通刷新丢字体，强制刷新又好了
 
 这个问题在本地一直没复现，部署到 Cloudflare Pages 后才遇到。按 F5，字体没了；按 Ctrl+F5，字体又回来了。
@@ -121,8 +138,15 @@ IE 6 修改 `select.size` 时可能重建控件，点到空白处又不一定触
 
 ```text
 /ie/fonts/*.eot
+  ! Cache-Control
   Cache-Control: no-store
 ```
+
+这里的 `! Cache-Control` 先移除全站默认的缓存规则，再单独告诉浏览器不要保存这两份字体。
+
+#### IE 6：为什么地址栏里看不到网站图标？
+
+根据[微软文档](https://web.archive.org/web/20081217122653/http://msdn.microsoft.com/en-us/library/ms537656%28VS.85%29.aspx)，用户必须手动将网页加入收藏夹，IE 6 才会显示网站图标。
 
 ### 反向代理与重定向
 
