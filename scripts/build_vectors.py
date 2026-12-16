@@ -167,6 +167,8 @@ icons = re.findall('<svg .*?</svg>', (ROOT/'website'/'index.html').read_text(enc
 names = ['rays','calendar','flag','heart','age','settings','system','light','dark','reset','chevron','clock','globe','github']
 assert len(icons) == len(names)
 for name, markup in zip(names, icons):
+    if name == 'system':  # Only the modern homepage offers the system theme.
+        continue
     svg = ET.fromstring(markup)
     if name in ('github','heart'):
         svg.set('stroke','none')

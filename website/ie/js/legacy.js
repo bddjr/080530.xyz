@@ -395,10 +395,6 @@ var birthdayVectors = {
     ["m 70,70 c 70,84,81,95,95,95 c 109,95,120,84,120,70 c 120,56,109,45,95,45 c 81,45,70,56,70,70 x","none","currentColor",1.8,1.0],
     ["m 120,170 c 120,184,131,195,145,195 c 159,195,170,184,170,170 c 170,156,159,145,145,145 c 131,145,120,156,120,170 x","none","currentColor",1.8,1.0]
   ]],
-  "system": [[24, 24], [
-    ["m 55,40 l 185,40 c 202,40,210,48,210,65 l 210,145 c 210,162,202,170,185,170 l 55,170 c 38,170,30,162,30,145 l 30,65 c 30,48,38,40,55,40 x","none","currentColor",1.8,1.0],
-    ["m 120,170 l 120,200 m 80,200 l 160,200","none","currentColor",1.8,1.0]
-  ]],
   "light": [[24, 24], [
     ["m 80,120 c 80,142,98,160,120,160 c 142,160,160,142,160,120 c 160,98,142,80,120,80 c 98,80,80,98,80,120 x","none","currentColor",1.8,1.0],
     ["m 120,20 l 120,40 m 120,200 l 120,220 m 20,120 l 40,120 m 200,120 l 220,120 m 50,50 l 64,64 m 176,176 l 190,190 m 50,190 l 64,176 m 176,64 l 190,50","none","currentColor",1.8,1.0]
@@ -546,10 +542,10 @@ var legacyArt = (function () {
     var paintReset = hoverIcon(document.getElementById('reset'),'reset',16,resetTop);
     var paintGithub = hoverIcon(document.getElementById('footer').getElementsByTagName('a')[0],'github',18,0);
     function settings(theme) {
-        var a = layout, pad = a.side, actions = a.cardW-pad-159, field = pad+a.labelW;
+        var a = layout, pad = a.side, actions = a.cardW-pad-129, field = pad+a.labelW;
         var out = card(a.cardW,205,panel)+round(pad,19,36,36,12,soft)+icon('settings',pad+7,26,22,22,accent);
-        var modes = ['system','light','dark'];
-        out += round(actions,19,96,36,18,control,edge);
+        var modes = ['light','dark'];
+        out += round(actions,19,66,36,18,control,edge);
         for (var i=0; i<modes.length; i++) {
             var x = actions+3+i*30, active = modes[i] === theme;
             if (active) out += round(x,22,30,30,15,soft);

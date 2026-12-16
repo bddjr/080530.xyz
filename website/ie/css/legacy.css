@@ -71,11 +71,11 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 .age-total span { float: left; padding-top: 2px; }
 .age-total b { float: left; height: 26px; font-size: 22px; line-height: 26px; letter-spacing: -.025em; margin: 0 7px; }
 .age-note { top: 168px; }
-.settings-actions { top: 19px; right: 31px; height: 36px; width: 159px; }
-#theme { position: absolute; left: 0; top: 0; width: 90px; height: 30px; padding: 3px; font-size: 0; }
+.settings-actions { top: 19px; right: 31px; height: 36px; width: 129px; }
+#theme { position: absolute; left: 0; top: 0; width: 60px; height: 30px; padding: 3px; font-size: 0; }
 .theme-option, .theme-option input { float: left; width: 30px; height: 30px; margin: 0; padding: 0; overflow: hidden; cursor: pointer; }
 .theme-option input { filter: alpha(opacity=0); opacity: 0; }
-#art-reset { position: absolute; top: 10px; left: 110px; width: 16px; height: 16px; margin: 0; }
+#art-reset { position: absolute; top: 10px; left: 80px; width: 16px; height: 16px; margin: 0; }
 #reset { position: absolute; z-index: 1; top: 0; right: 0; height: 36px; width: 58px; border: 0; padding: 0; background: transparent; font-size: 14px; color: #7d656e; }
 .reset span { display: block; padding-left: 28px; padding-top: 8px; line-height: 20px; white-space: nowrap; }
 .controls { z-index: 2; }

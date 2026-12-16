@@ -352,7 +352,6 @@ var birthdayConfetti = (function () {
         // The new page height can add or remove a scrollbar without another resize event.
         if (recheck !== true && root.clientWidth && root.clientWidth !== viewport) legacyLayout(true);
     }
-    var media = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
     var theme, offset;
     function positionJourneyMarker() {
         var width = fill.parentNode.clientWidth;
@@ -513,7 +512,7 @@ var birthdayConfetti = (function () {
         }
     }
     function applyTheme() {
-        root.className = theme === 'dark' || (theme === 'system' && media && media.matches) ? 'dark' : '';
+        root.className = theme === 'dark' ? 'dark' : '';
         if (legacyIE) legacyLayout();
     }
     function zoneOffset(label) {
@@ -539,7 +538,7 @@ var birthdayConfetti = (function () {
         if (zone.selectedIndex < 0) zone.value = 'Asia/Shanghai';
         offset = zoneOffset(zone.options[zone.selectedIndex].text);
         birth = parseBirth(values[0] || '') || new Date(Date.UTC(defaultYear,4,30));
-        theme = values[2] || 'system';
+        theme = values[2] === 'dark' ? 'dark' : 'light';
         for (var i=0; i<radios.length; i++) radios[i].checked = radios[i].value === theme;
         update();
     }
@@ -756,7 +755,6 @@ var birthdayConfetti = (function () {
         render(date);
     };
     function start() {
-        if (media && media.addListener) media.addListener(applyTheme);
         window.onresize = legacyIE ? legacyLayout : center;
         load(saved ? saved.split('|') : []);
         window.onresize();

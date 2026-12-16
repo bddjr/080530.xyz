@@ -52,4 +52,4 @@ body, .ui-button, input, select, option, table {
 .dark #datePicker #calendar .ui-button.selected { color: #342531; }
 
 /* Keep IE6's vertical alignment; only widen the gap before its label. */
-* html #art-reset { left: 108px; }
+* html #art-reset { left: 78px; }
