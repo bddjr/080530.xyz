@@ -7,7 +7,7 @@
 
 - 只做 IE 兼容时，不改现代主页。`website/ie/` 的运行资源应能独立部署，脚本地址不加查询参数。
 - IE 6–9 共用旧版布局，IE 6–8 绘制 VML，IE 9 绘制 SVG，IE 10–11 使用 `style.css`。所有分支在页面底部的 `main.js` 末尾直接启动，先清除 `#page` 的内联 `display: none`，再调用 `start()` 测量布局和绘图。
-- `legacyInputIE` 只在 `lt IE 8` 分支定义。日期回填保留固定 `#birthdaySlot`，直接写入带日期的 `innerHTML`，用 `firstChild` 取新控件并重新绑定事件。实时输入用 `update(true)` 跳过回填，避免丢失焦点。
+- 兼容页脚本共用 `ieVersion`（非 IE 为 `null`），优先使用文档模式，再从 User-Agent 读取大版本。IE 6、7 日期回填保留固定 `#birthdaySlot`，直接写入带日期的 `innerHTML`，用 `firstChild` 取新控件并重新绑定事件。实时输入用 `update(true)` 跳过回填，避免丢失焦点。
 - 修改插画时同步 `website/ie/images/` 下的对应 SVG。主页内联图标按顺序与 `scripts/build_vectors.py` 的 `names` 对应。修改图形后运行 `python scripts/build_vectors.py`，它会更新 `website/ie/js/legacy.js` 里的 `birthdayVectors` 区块，不要手改该区块。
 - 兼容页按 HTML 分支合并资源：`legacy.css` 合并旧版布局与绘图样式，IE 6–8 的 EOT 字体声明内联在 `website/ie/index.html` 的 `<head>` 中，`system-text.css` 保留系统字体和控件样式，`legacy.js` 合并路径数据与绘图器，`main.js` 合并控件、礼花和时钟脚本。修改时不要把已合并的文件重新拆开引用。
 

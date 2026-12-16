@@ -427,7 +427,7 @@ var birthdayVectors = {
 
 // Conditional comments load this renderer for IE6–9. IE9 uses SVG.
 var legacyArt = (function () {
-    var vml = !!document.getElementById('vmlStyle'), lastKey = '', gradientId = 0;
+    var vml = ieVersion < 9, lastKey = '', gradientId = 0;
     var muted, accent, edge, panel, tile, soft, control, dark;
     if (vml && document.namespaces && !document.namespaces.v) {
         document.namespaces.add('v', 'urn:schemas-microsoft-com:vml');
@@ -538,7 +538,7 @@ var legacyArt = (function () {
         return paint;
     }
     // The SVG and IE8 VML arrows have different optical centres inside the same button.
-    var resetTop = vml && document.documentMode !== 8 ? -1 : 0;
+    var resetTop = ieVersion < 8 ? -1 : 0;
     var paintReset = hoverIcon(document.getElementById('reset'),'reset',16,resetTop);
     var paintGithub = hoverIcon(document.getElementById('footer').getElementsByTagName('a')[0],'github',18,0);
     function settings(theme) {

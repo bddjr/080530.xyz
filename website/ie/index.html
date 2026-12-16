@@ -14,22 +14,13 @@
 <link rel="stylesheet" href="css/calendar.css">
 <!--[if lt IE 9]>
 <style type="text/css">
-@font-face {
-  font-family: 'HarmonyOS Sans SC';
-  src: url('fonts/harmony.eot');
-}
-@font-face {
-  font-family: 'HarmonyOS Clock Digits';
-  src: url('fonts/countdown.eot');
-}
-</style>
-<link rel="stylesheet" href="css/system-text.css">
-<style type="text/css" id="vmlStyle">
+@font-face { font-family: 'HarmonyOS Sans SC'; src: url('fonts/harmony.eot') }
+@font-face { font-family: 'HarmonyOS Clock Digits'; src: url('fonts/countdown.eot') }
 /* IE8 Standards does not match the v\:* wildcard. */
 v\:shape, v\:roundrect, v\:oval, v\:fill, v\:stroke { behavior: url(#default#VML); display: inline-block; }
 </style>
+<link rel="stylesheet" href="css/system-text.css">
 <![endif]-->
-<!--[if lt IE 8]><script>var legacyInputIE = true;</script><![endif]-->
 </head>
 <body>
 <!--[if lt IE 10]><div id="paper" aria-hidden="true"></div><![endif]-->
@@ -322,9 +313,8 @@ v\:shape, v\:roundrect, v\:oval, v\:fill, v\:stroke { behavior: url(#default#VML
     </a>
   </div>
 </div>
-<!--[if lt IE 10]>
-  <script src="js/legacy.js"></script>
-<![endif]-->
+<script>var ieVersion = document.documentMode || ((ieVersion = /MSIE (\d+)/.exec(navigator.userAgent)) && +ieVersion[1]);</script>
+<!--[if lt IE 10]><script src="js/legacy.js"></script><![endif]-->
 <script src="js/main.js"></script>
 </body>
 </html>

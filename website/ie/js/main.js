@@ -97,7 +97,7 @@ var birthdayConfetti = (function () {
     var colors = ['#ff6b8a','#ff8fa3','#ffd06b','#ffbe3d','#8ed9c5','#b9a3ff','#ff9ab8','#ffffff'];
     var root = document.documentElement, hero = document.getElementById('hero');
     var banner = document.getElementById('birthdayBanner');
-    var vml = !!document.getElementById('vmlStyle');
+    var vml = !!ieVersion && ieVersion < 9;
     var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     var layer, ctx, timer, nextShot, until, width, height, pieces = [];
     var interval = vml ? 40 : 1000/60;
@@ -217,7 +217,7 @@ var birthdayConfetti = (function () {
         layer.setAttribute('aria-hidden','true');
         layer.style.cssText = 'position:'+(vml ? 'absolute' : 'fixed')+';left:0;top:0;overflow:hidden;pointer-events:none;';
         // Before IE11 the controls must sit above the layer to remain clickable.
-        layer.style.zIndex = vml || document.documentMode < 11 ? 1 : 10;
+        layer.style.zIndex = ieVersion && ieVersion < 11 ? 1 : 10;
         hero.appendChild(layer);
         if (!vml) {
             ctx = layer.getContext && layer.getContext('2d');
@@ -253,7 +253,7 @@ var birthdayConfetti = (function () {
     }
     var day = 86400000, zone = el('tz'), birth, celebrating = false;
     var root = document.documentElement, page = el('page');
-    if (!legacyIE && document.documentMode === 11) document.body.className += ' ie11';
+    if (ieVersion === 11) document.body.className += ' ie11';
     // Modern browsers centre the page and wrap zone labels in CSS, not with IE's pixel offsets.
     var gridLayout = !legacyIE && window.CSS && CSS.supports && CSS.supports('display','grid');
     var cssProgress = gridLayout && CSS.supports('left','clamp(8px, 50%, 100% - 8px)');
@@ -413,7 +413,7 @@ var birthdayConfetti = (function () {
         var value = dateString(birth);
         var field = el('birthday');
         if (!field) return;
-        if (window.legacyInputIE) {
+        if (legacyIE && ieVersion < 8) {
             // IE6/7 leave created inputs blank when populated through the DOM API.
             // Replace the contents of its fixed wrapper directly using the HTML parser.
             var slot = el('birthdaySlot');
@@ -760,7 +760,7 @@ var birthdayConfetti = (function () {
         window.onresize();
         centerZoneName();
         // IE may restore an empty form value after the first render on refresh.
-        if (el('vmlStyle') && !window.legacyInputIE) syncBirthdayField();
+        if (ieVersion === 8) syncBirthdayField();
         if (document.addEventListener) document.addEventListener('visibilitychange', tick, false);
         tick();
     }
