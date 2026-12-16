@@ -1,7 +1,7 @@
 (function () {
     var legacyIE = typeof legacyArt === 'function';
     function el(id) { return document.getElementById(id); }
-    var wide = false;
+    var layoutBusy = false, journeyFraction = 0;
     function text(id, value) {
         var node = el(id);
         var prop = typeof node.textContent === 'string' ? 'textContent' : 'innerText';
@@ -36,14 +36,12 @@
         for (var s=0; s<spans.length; s++) {
             if (spans[s].className === 'site-domain') { addSymbol(spans[s],'globe'); break; }
         }
-        for (var r=0; r<radios.length; r++) {
-            var label = radios[r].parentNode;
-            label.appendChild(document.createTextNode(label.title+' '));
-        }
-        // IE6 can recreate the native select when size changes. Set it in legacyLayout,
-        // and never use the resulting blur event to decide whether the list is open.
+        // Changing size can recreate the native select in IE6. Set it just once.
+        zone.size = 7;
+        zoneName.tabIndex = 0;
+        zoneName.setAttribute('aria-hidden','false');
+        hideList();
         zoneName.onclick = function () {
-            if (!wide) return;
             if (zoneOpen) { hideList(); return; }
             closeCalendar(false);
             zoneOpen = true;
@@ -78,39 +76,51 @@
     function hideList() {
         zoneOpen = false;
         zoneName.setAttribute('aria-expanded','false');
-        zone.style.display = wide ? 'none' : '';
+        zone.style.display = 'none';
         zone.style.top = '';
         zone.parentNode.style.zIndex = '';
     }
-    function legacyLayout() {
-        var useArt = root.clientWidth >= 980;
-        if (wide !== useArt) {
-            wide = useArt;
-            document.body.className = wide ? 'wide' : '';
-            hideList();
-            zone.size = wide ? 7 : 1;
-            zoneName.tabIndex = wide ? 0 : -1;
-            zoneName.setAttribute('aria-hidden',wide ? 'false' : 'true');
-            if (birth) { applyTheme(); render(); }
+    function legacyLayout(recheck) {
+        var viewport = root.clientWidth || document.body.clientWidth;
+        if (layoutBusy || !viewport) return;
+        layoutBusy = true;
+        try {
+            legacyArt.layout(viewport,celebrating);
+            if (zoneOpen) zone.style.top = -zone.offsetHeight+'px';
+            centerZoneName();
+            // Keep the wallpaper at the viewport origin and centre the content with padding.
+            var contentHeight = page.offsetHeight;
+            var height = Math.max(root.clientHeight,contentHeight+24);
+            var padding = Math.floor((height-contentHeight)/2)+'px';
+            var bodyStyle = document.body.style;
+            if (bodyStyle.paddingTop !== padding) {
+                bodyStyle.paddingTop = padding;
+                bodyStyle.paddingBottom = padding;
+            }
+            if (birth) {
+                legacyArt(theme,root.className === 'dark');
+                legacyArt.background(height);
+                legacyArt.progress(fill,heart,journeyFraction);
+            }
+        } finally {
+            layoutBusy = false;
         }
-        // Keep the wallpaper at the viewport origin and centre the content with padding.
-        var contentHeight = page.offsetHeight;
-        var height = Math.max(root.clientHeight,contentHeight+24);
-        var padding = Math.floor((height-contentHeight)/2)+'px';
-        var bodyStyle = document.body.style;
-        if (bodyStyle.paddingTop !== padding) {
-            bodyStyle.paddingTop = padding;
-            bodyStyle.paddingBottom = padding;
-        }
-        if (birth) legacyArt.background(height);
-        centerZoneName();
+        // The new page height can add or remove a scrollbar without another resize event.
+        if (recheck !== true && root.clientWidth && root.clientWidth !== viewport) legacyLayout(true);
     }
     var media = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
     var theme, offset;
+    function positionJourneyMarker() {
+        var width = fill.parentNode.clientWidth;
+        marker.style.left = Math.max(8, Math.min(width-8, width*journeyFraction))+'px';
+    }
     function center() {
-        if (legacyIE || gridLayout) return;
-        var margin = (root.clientHeight - page.offsetHeight - (root.clientHeight <= 860 ? 24 : 72)) / 2;
-        page.style.marginTop = (root.clientWidth <= 740 ? 0 : Math.max(0, margin)) + 'px';
+        if (legacyIE) return;
+        if (!gridLayout) {
+            var margin = (root.clientHeight - page.offsetHeight - (root.clientHeight <= 860 ? 24 : 72)) / 2;
+            page.style.marginTop = (root.clientWidth <= 740 ? 0 : Math.max(0, margin)) + 'px';
+        }
+        positionJourneyMarker();
     }
     function dateString(d) {
         return d.getUTCFullYear()+'/'+pad(d.getUTCMonth()+1)+'/'+pad(d.getUTCDate());
@@ -149,7 +159,7 @@
         zoneName.style.paddingBottom = '0';
         zoneName.style.lineHeight = '19px';
         var lines = Math.max(1,Math.round(zoneName.offsetHeight/19));
-        var height = wide ? 48 : 46;
+        var height = legacyIE ? 48 : 46;
         var lineHeight = Math.min(19,Math.floor(height/lines));
         var spare = Math.max(0,height-lines*lineHeight);
         zoneName.style.lineHeight = lineHeight+'px';
@@ -229,11 +239,12 @@
         text('seconds',pad(left%60));
         var percent = 100*(now-prev)/(next-prev);
         text('journeyText',Math.floor(percent)+'%');
+        journeyFraction = percent/100;
         if (legacyIE) {
-            legacyArt.progress(fill,heart,percent/100,wide);
+            legacyArt.progress(fill,heart,journeyFraction);
         } else {
             fill.style.width = percent+'%';
-            marker.style.left = Math.max(8, Math.min(fill.parentNode.clientWidth-8, fill.offsetWidth))+'px';
+            positionJourneyMarker();
         }
         text('ageYears',Math.max(0,age));
         text('ageDays',now < birth ? 0 : Math.floor((now-prev)/day));
@@ -243,7 +254,8 @@
         if (today !== celebrating) {
             celebrating = today;
             el('birthdayBanner').className = today ? 'birthday-banner show' : 'birthday-banner';
-            center();
+            if (legacyIE) legacyLayout();
+            else center();
             if (window.birthdayConfetti) {
                 if (today) birthdayConfetti.fire();
                 else birthdayConfetti.stop();
@@ -252,11 +264,7 @@
     }
     function applyTheme() {
         root.className = theme === 'dark' || (theme === 'system' && media && media.matches) ? 'dark' : '';
-        if (legacyIE) {
-            var night = root.className === 'dark';
-            legacyArt(wide,theme,night);
-            legacyArt.background(Math.max(root.clientHeight,page.offsetHeight+24));
-        }
+        if (legacyIE) legacyLayout();
     }
     function update(skipFieldSync) {
         var label = zone.options[zone.selectedIndex].text;
@@ -407,7 +415,6 @@
     function start() {
         if (media && media.addListener) media.addListener(applyTheme);
         window.onresize = legacyIE ? legacyLayout : center;
-        if (legacyIE) legacyLayout();
         load(saved ? saved.split('|') : []);
         window.onresize();
         centerZoneName();

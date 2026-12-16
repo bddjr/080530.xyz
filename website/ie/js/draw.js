@@ -67,39 +67,72 @@ var legacyArt = (function () {
     function card(w,h,fill) {
         return round(0,0,w,h,28,fill,dark ? '#513947' : '#ffffff');
     }
+    // Use the same pixel boxes for the live HTML and its VML/SVG backing.
+    var layout, layoutKey;
+    function place(node,x,y,w,h) {
+        var style = node.style;
+        style.left = x+'px';
+        style.top = y+'px';
+        style.width = w+'px';
+        style.height = h+'px';
+    }
     function hero() {
-        var out = card(960,365,dark ? [0,'#322431','#352431','#603040'] : [0,'#fffcfb','#fffafa','#ffe2db']);
-        var x = 47, i, width, colon = dark ? '#a66d80' : '#edb7bc';
+        var a = layout;
+        var out = card(a.w,a.h,dark ? [0,'#322431','#352431','#603040'] : [0,'#fffcfb','#fffafa','#ffe2db']);
+        var colon = dark ? '#a66d80' : '#edb7bc';
+        var radius = a.stacked ? 15 : 20;
+        var dot = a.stacked ? 5 : 7;
+        var middle = a.tileY + Math.round(a.tileH/2);
+        var x, width, i;
         for (i=0; i<4; i++) {
-            width = i ? 103 : 126;
-            if (i) out += round(x-17,184,7,7,3.5,colon)+round(x-17,205,7,7,3.5,colon);
-            out += round(x+1,140,width-2,127,20,dark ? '#241823' : '#fbe6e3');
-            out += round(x,134,width,127,20,tile,edge);
-            x += width+28;
+            x = a.pad+a.tiles[i].left;
+            width = a.tiles[i].width;
+            if (i) {
+                var dotX = x-Math.floor((a.gap+dot)/2);
+                out += round(dotX,middle-2*dot,dot,dot,dot/2,colon)+round(dotX,middle+dot,dot,dot,dot/2,colon);
+            }
+            out += round(x+1,a.tileY+6,width-2,a.tileH,radius,dark ? '#241823' : '#fbe6e3');
+            out += round(x,a.tileY,width,a.tileH,radius,tile,edge);
         }
-        out += icon('calendar',47,90,18,18,accent)+icon('flag',47,292,20,20,accent);
-        return out+icon('cake',560,-7,398,308,accent);
+        if (a.w >= 370) out += icon('calendar',a.pad,a.dateY+2,18,18,accent);
+        out += icon('flag',a.pad,a.journeyY+2,20,20,accent);
+        return out+icon('cake',a.w-a.cakeW-2,a.cakeY,a.cakeW,a.cakeH,accent);
     }
     function settings(theme) {
-        var out = card(471,205,panel)+round(31,19,36,36,12,soft)+icon('settings',38,26,22,22,accent);
+        var a = layout, pad = a.side, actions = a.cardW-pad-159, field = pad+a.labelW;
+        var out = card(a.cardW,205,panel)+round(pad,19,36,36,12,soft)+icon('settings',pad+7,26,22,22,accent);
         var modes = ['system','light','dark'];
-        out += round(281,19,96,36,18,control,edge);
+        out += round(actions,19,96,36,18,control,edge);
         // IE6-8 small text uses system fonts; lift the reset glyph to its new centre line.
         var resetY = !document.documentMode || document.documentMode < 9 ? 28 : 29;
-        out += icon('reset',391,resetY,16,16,muted);
+        out += icon('reset',actions+110,resetY,16,16,muted);
         for (var i=0; i<modes.length; i++) {
-            var x = 284+i*30, active = modes[i] === theme;
+            var x = actions+3+i*30, active = modes[i] === theme;
             if (active) out += round(x,22,30,30,15,soft);
             out += icon(modes[i],x+6,28,17,17,active ? accent : muted);
         }
-        out += round(83,74,357,48,13,control,edge)+round(83,138,357,48,13,control,edge);
-        return out+icon('calendar',408,90,16,16,muted)+icon('chevron',408,153,18,18,muted);
+        out += round(field,74,a.fieldW,48,13,control,edge)+round(field,138,a.fieldW,48,13,control,edge);
+        return out+icon('calendar',a.cardW-pad-32,90,16,16,muted)+icon('chevron',a.cardW-pad-32,153,18,18,muted);
     }
-    function draw(wide,theme,night) {
+    function ageCard() {
+        var a = layout, pad = a.side, w = a.cardW;
+        var giftW = Math.min(164, Math.round(w*.35)), giftH = Math.round(giftW*.9);
+        return card(w,205,dark ? [0,panel,panel,'#543035'] : [0,panel,panel,'#fff0dc'])+
+            round(pad,19,36,36,12,dark ? '#543834' : '#fff2df')+icon('age',pad+7,26,22,22,dark ? '#ffba78' : '#e88a39')+
+            icon('gift',w-pad-giftW+6,103-Math.round(giftH/2),giftW,giftH,accent);
+    }
+    function draw(theme,night) {
         var heroBox = document.getElementById('hero');
         var age = document.getElementById('ageArt').parentNode;
         var settingsBox = document.getElementById('settingsArt').parentNode;
-        var key = [wide,theme,night,heroBox.offsetHeight].join('|');
+        var page = document.getElementById('page'), shadowBox = document.getElementById('shadowArt');
+        var viewport = document.documentElement.clientWidth || document.body.clientWidth;
+        var inset = Math.min(36, Math.max(0, Math.floor((viewport-page.offsetWidth)/2)));
+        // Give soft shadows room to spread without adding to the scrollable area.
+        shadowBox.style.left = -inset+'px';
+        shadowBox.style.width = page.offsetWidth+inset*2+'px';
+        shadowBox.style.height = page.offsetHeight+Math.min(48,parseInt(document.body.style.paddingBottom,10) || 0)+'px';
+        var key = [layoutKey,theme,night,inset].join('|');
         if (lastKey === key) return;
         lastKey = key;
         dark = night;
@@ -111,19 +144,18 @@ var legacyArt = (function () {
         tile = dark ? '#48313e' : '#ffffff';
         control = dark ? '#2b202b' : '#fffaf9';
         // Paint all shadows first so adjacent cards never cast a veil over the controls.
-        var shadows = '', cards = [heroBox,age,settingsBox];
+        var shadows = '', cards = [heroBox,age,settingsBox], pageRect = page.getBoundingClientRect();
         for (var c=0; c<cards.length; c++) {
-            var boxNode = cards[c];
-            shadows += shadow(boxNode.offsetLeft,boxNode.offsetTop,boxNode.offsetWidth,boxNode.offsetHeight);
+            var boxNode = cards[c], rect = boxNode.getBoundingClientRect();
+            shadows += shadow(Math.round(rect.left-pageRect.left)+inset,
+                Math.round(rect.top-pageRect.top),boxNode.offsetWidth,boxNode.offsetHeight);
         }
-        put('shadowArt', shadows);
-        var n = wide ? 40 : 34;
+        shadowBox.innerHTML = shadows;
+        var n = layout.stacked ? 34 : 40;
         put('brandArt',icon('brand',0,0,n,n,accent));
-        put('heroArt',wide ? hero() : card(740,heroBox.offsetHeight,panel)+icon('cake',460,8,266,206,accent));
-        put('ageArt',wide ? card(471,205,dark ? [0,panel,panel,'#543035'] : [0,panel,panel,'#fff0dc'])+
-            round(31,19,36,36,12,dark ? '#543834' : '#fff2df')+icon('age',38,26,22,22,dark ? '#ffba78' : '#e88a39')+
-            icon('gift',282,29,164,148,accent) : card(362,178,panel)+icon('gift',235,22,116,104,accent));
-        put('settingsArt',wide ? settings(theme) : card(362,178,panel));
+        put('heroArt',hero());
+        put('ageArt',ageCard());
+        put('settingsArt',settings(theme));
         var symbols = ['ie','clock','globe','github','rays','heart'];
         for (var i=0; i<symbols.length; i++) {
             var name = symbols[i];
@@ -131,6 +163,72 @@ var legacyArt = (function () {
             put('art-'+name,icon(name,0,0,n,n,name === 'rays' ? '#fba542' : muted));
         }
     }
+    draw.layout = function (viewport,birthday) {
+        var stacked = viewport <= 740;
+        var w = Math.min(stacked ? 560 : 960, Math.max(270, viewport-20));
+        var key = w+'|'+birthday;
+        if (key === layoutKey) return;
+        var cardW = stacked ? w : Math.floor((w-18)/2);
+        var side = cardW >= 420 ? 31 : cardW >= 330 ? 18 : 12;
+        var pad = stacked ? 16 : w >= 900 ? 47 : 30;
+        var labelW = cardW >= 420 ? 52 : 42;
+        var fieldW = cardW-side*2-labelW;
+        var rowW = Math.round((w-2*pad)*(stacked ? 1 : .6));
+        var gap = Math.min(28,Math.round(rowW*.054));
+        var unitW = Math.round((rowW-gap*3)/4.22);
+        var fontSize = Math.min(60,Math.round(unitW*.58));
+        var tileH = stacked ? fontSize+57 : 127;
+        var extra = birthday ? 42 : 0;
+        var cakeW = stacked ? Math.min(175,Math.round(w*.37)) : Math.round(w*.415);
+        var cakeH = Math.round(cakeW*340/440);
+        var tileY = (stacked ? Math.max(110,cakeH+24) : 134)+extra;
+        var journeyY = tileY+tileH+(stacked ? 24 : 29);
+        var h = journeyY+(stacked ? 70 : 75);
+        var dateY = (stacked ? Math.round((tileY-extra)/2)+6 : 88)+extra;
+        var cakeY = Math.round(((stacked ? tileY : 294+extra)-cakeH)/2);
+        var tiles = [], i, x = 0;
+        var page = document.getElementById('page'), heroBox = document.getElementById('hero');
+        var age = document.getElementById('ageArt').parentNode;
+        var settingsBox = document.getElementById('settingsArt').parentNode;
+        var countdown = document.getElementById('days').parentNode.parentNode;
+        var nodes = countdown.getElementsByTagName('div');
+        var heading = document.getElementById('countdownTitle');
+        var date = document.getElementById('nextDate').parentNode;
+        var picker = document.getElementById('datePicker'), zoneBox = document.getElementById('tz').parentNode;
+        document.body.className = (stacked ? 'stacked' : w < 810 ? 'medium' : 'wide')+
+            (cardW < 420 ? ' small' : '')+(cardW < 330 ? ' tight' : '');
+        page.style.width = w+'px';
+        heroBox.style.height = h+'px';
+        document.getElementById('birthdayBanner').style.left = pad+'px';
+        heading.style.left = pad+'px';
+        heading.style.top = (stacked ? dateY-34 : 33+extra)+'px';
+        heading.style.fontSize = (stacked ? Math.min(28,Math.floor(w*.057)) : Math.min(36,Math.round(w*.038)))+'px';
+        var dateX = w < 370 ? pad : pad+26;
+        place(date,dateX,dateY,w-dateX,22);
+        place(countdown,pad,tileY,rowW,tileH);
+        for (i=0; i<4; i++) {
+            var itemW = i ? unitW : rowW-3*(gap+unitW);
+            tiles.push({left:x,width:itemW});
+            place(nodes[i],x,Math.round((tileH-fontSize-33)/2),itemW,fontSize+33);
+            nodes[i].firstChild.style.fontSize = fontSize+'px';
+            nodes[i].firstChild.style.lineHeight = (fontSize+5)+'px';
+            x += itemW+gap;
+        }
+        place(document.getElementById('journey'),pad,journeyY,w-2*pad,48);
+        age.parentNode.style.height = (stacked ? 422 : 205)+'px';
+        place(age,0,0,cardW,205);
+        place(settingsBox,w-cardW,stacked ? 217 : 0,cardW,205);
+        document.getElementById('birthText').parentNode.style.width = (cardW-2*side)+'px';
+        place(picker.parentNode,side,74,cardW-2*side,112);
+        place(picker,labelW,0,fieldW,48);
+        place(zoneBox,labelW,64,fieldW,48);
+        document.getElementById('birthdaySlot').style.width = (fieldW-66)+'px';
+        document.getElementById('zoneName').style.width = (fieldW-55)+'px';
+        layout = {w:w,h:h,stacked:stacked,pad:pad,tiles:tiles,gap:gap,tileY:tileY,tileH:tileH,
+            dateY:dateY,cakeW:cakeW,cakeH:cakeH,cakeY:cakeY,journeyY:journeyY,
+            cardW:cardW,side:side,labelW:labelW,fieldW:fieldW};
+        layoutKey = key;
+    };
     // Match the two corner glows without stretching a fixed-size wallpaper.
     function glow(cx,cy,rx,ry,color) {
         var out = '', steps = 40;
@@ -184,7 +282,7 @@ var legacyArt = (function () {
 
     // Keep both roundrects in the same coordinate system. Repaint only at pixel changes.
     var lastProgress = '';
-    draw.progress = function (fill, heart, fraction, wide) {
+    draw.progress = function (fill, heart, fraction) {
         var track = fill.parentNode, w = track.clientWidth, h = track.clientHeight;
         if (!w || !h) return;
         var end = Math.round(fraction*w);
@@ -196,7 +294,7 @@ var legacyArt = (function () {
             bars += round(0,0,end,h,Math.min(h,end)/2,[0,'#ffb79d','#ff8996','#fa6083']);
         }
         fill.innerHTML = bars;
-        if (wide) heart.style.left = Math.max(8, Math.min(w-8,end))+'px';
+        heart.style.left = Math.max(8, Math.min(w-8,end))+'px';
     };
     return draw;
 }());

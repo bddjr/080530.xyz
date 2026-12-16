@@ -50,7 +50,7 @@ button { border: 0; padding: 0; background: none; }
 .date .icon { color: #e54868; }
 .dark .date .icon { color: #ff91a5; }
 .cake-wrap { position: absolute; width: 40%; right: 1%; top: 40%; pointer-events: none; }
-.cake { display: block; position: absolute; width: 104%; height: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.cake { display: block; position: absolute; width: 104%; height: auto; top: 50%; left: -2%; transform: translateY(-50%); }
 .dark .cake, .dark .gift { filter: brightness(.92); }
 .birthday-banner { display: none; margin: 0 0 15px; padding: 8px 14px; border-radius: 14px; color: #c83152; background-color: #ffedf0; font-size: 18px; font-weight: 700; align-items: center; }
 .dark .birthday-banner { color: #ff91a5; background-color: #552f42; }
@@ -184,6 +184,7 @@ button, select, a, #zoneName, .theme-option input { outline: none; }
 }
 @media (max-width: 740px) {
   .cake-wrap { top: 66px; width: 32%; right: 2%; }
+  .cake { width: calc(100% + 36px); left: -14px; }
   .hero-intro { min-height: 22vw; }
   .unit + .unit { margin-left: 4vw; }
   .unit + .unit::before { margin-right: calc(2vw + 1px); }
@@ -198,7 +199,7 @@ button, select, a, #zoneName, .theme-option input { outline: none; }
   .hero { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   .journey { grid-column: 1 / -1; }
   .cake-wrap { position: relative; grid-column: 2; grid-row: 1 / 3; width: auto; right: auto; top: auto; }
-  .cake { width: calc(100% + 52px); left: calc(50% + 20px); }
+  .cake { width: calc(100% + 52px); left: calc(50% + 20px); transform: translate(-50%, -50%); }
   .countdown { width: auto; display: grid; grid-template-columns: 1.22fr repeat(3, minmax(0, 1fr));
     --gap: clamp(20px, 2.55vw, 28px); gap: var(--gap); }
   .unit + .unit { margin-left: 0; }
@@ -281,7 +282,6 @@ button, select, a, #zoneName, .theme-option input { outline: none; }
   .date .icon { width: 15px; height: 15px; margin-right: 5px; }
   .rays { display: none; }
   .cake-wrap { grid-row: 1; height: clamp(94px, 26vw, 150px); }
-  .cake { width: calc(100% + 36px); left: calc(50% + 4px); }
   .countdown { width: 100%; grid-column: 1 / -1; --gap: clamp(13px, 3.9vw, 24px); margin-top: 18px; }
   .unit { padding: 13px 1px 11px; border-radius: 15px; }
   .num { font-size: 9vw; font-size: clamp(28px, 9vw, 54px); }
@@ -308,6 +308,7 @@ button, select, a, #zoneName, .theme-option input { outline: none; }
   .birthday-banner small { font-size: 12px; }
   @supports (display: grid) {
     .hero-intro { position: relative; z-index: 1; min-height: 0; }
+    .cake { width: calc(100% + 36px); left: calc(50% + 4px); }
   }
 }
 @media (max-width: 420px) {
@@ -317,7 +318,10 @@ button, select, a, #zoneName, .theme-option input { outline: none; }
   .hero { padding: 12px 18px 19px; }
   .headline { font-size: 5.25vw; }
   .date { font-size: 12px; }
-  .cake { width: calc(100% + 28px); left: 50%; }
+  .cake { width: calc(100% + 28px); }
+  @supports (display: grid) {
+    .cake { left: 50%; }
+  }
   .countdown { margin-top: 12px; }
   .journey { margin-top: 24px; }
   .details .card { padding: 16px 18px; }
