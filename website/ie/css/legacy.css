@@ -13,13 +13,13 @@
 .vector svg, .symbol svg { display: block; }
 .brand img, .cake-wrap, .gift { display: none; }
 body { margin: 0; padding: 12px 0; background: #fff6f3; color: #462f39; font-size: 15px; line-height: 1.5; }
-body, button, input, select, option, table { font-family: 'HarmonyOS Sans SC', 'Microsoft YaHei', Arial, SimSun, sans-serif; }
+body, .ui-button, input, select, option, table { font-family: 'HarmonyOS Sans SC', 'Microsoft YaHei', Arial, SimSun, sans-serif; }
 h1, h2, p { margin: 0; }
 .card h2 { font-weight: 400; }
-button, input, select { font-size: 14px; }
-button, select, a, #zoneName, .theme-option input { cursor: pointer; outline: none; }
-.keyboard button:focus, .keyboard select:focus, .keyboard a:focus { outline: 2px solid #e54868; }
-button { color: #b93756; background: #ffedf0; border: 1px solid #f6cfd7; padding: 2px 5px; }
+.ui-button, input, select { font-size: 14px; }
+.ui-button { display: inline-block; *display: inline; *zoom: 1; cursor: pointer; color: #b93756; background: #ffedf0; border: 1px solid #f6cfd7; padding: 2px 5px; }
+select, a, #zoneName, .theme-option input { cursor: pointer; outline: none; }
+.keyboard .ui-button:focus, .keyboard select:focus, .keyboard a:focus { outline: 2px solid #e54868; }
 .birthday-banner:hover { background: #ffd5dd; }
 a { color: #b93756; }
 svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: none; }

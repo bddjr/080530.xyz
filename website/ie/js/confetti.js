@@ -133,7 +133,7 @@ var birthdayConfetti = (function () {
         frame();
     }
     function syncMotion() {
-        banner.disabled = motion.matches;
+        ButtonCompat.setDisabled(banner,motion.matches);
         if (motion.matches) stop();
     }
     if (motion) {

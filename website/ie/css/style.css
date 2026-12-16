@@ -7,9 +7,9 @@ body { margin: 0; min-height: 100vh; color: #462f39; font: 16px/1.5 "HarmonyOS S
 .dark body { color: #fff0ee; background: radial-gradient(ellipse 67% 80% at 0 5%, #482537, transparent 83%), radial-gradient(ellipse 63% 70% at 100% 98%, #40282c, transparent 79%); }
 h1, h2, p { margin: 0; }
 .card h2 { font-weight: 400; }
-button, input, select { font: inherit; color: inherit; cursor: pointer; }
+.ui-button, input, select { font: inherit; color: inherit; cursor: pointer; }
 option { font-family: inherit; }
-button { border: 0; padding: 0; background: none; }
+.ui-button { display: inline-block; border: 0; padding: 0; background: none; }
 .icon { -ms-flex: none; flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .page { position: relative; }
 /* IE10 uses the 2012 Flexbox syntax. Keep the unprefixed declarations for IE11+. */
@@ -57,8 +57,8 @@ button { border: 0; padding: 0; background: none; }
 .birthday-banner small { font-size: 13px; font-weight: 400; margin-left: 6px; }
 /* IE10 ignores pointer-events on canvas. Leave the controls above it. */
 .birthday-banner, .settings, .github-link { position: relative; z-index: 2; }
-.birthday-banner:disabled { cursor: default; }
-.birthday-banner:disabled small { display: none; }
+.birthday-banner.is-disabled { cursor: default; }
+.birthday-banner.is-disabled small { display: none; }
 :root[data-mood="soon"] .hero, :root[data-mood="birthday"] .hero { box-shadow: 0 12px 52px rgba(255,123,156,0.208), 0 0 0 2px rgba(255,158,154,0.400); }
 .countdown { margin-top: 30px; }
 .unit { min-width: 0; position: relative; padding: 17px 2px 15px; text-align: center; border: 1px solid #f1e4e4; background: #fff; box-shadow: 0 6px 0 -1px #fbe6e3, 0 12px 22px -7px rgba(200,119,117,0.188); border-radius: 20px; }
@@ -164,8 +164,8 @@ body:before { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0
 #ageDays { margin-left: 17px; }
 .theme-option input { top: 0; left: 0; z-index: 1; }
 /* IE lacks :focus-visible. Keep a solid focus ring for keyboard navigation. */
-button, select, a, #zoneName, .theme-option input { outline: none; }
-.keyboard button:focus, .keyboard select:focus, .keyboard a:focus,
+select, a, #zoneName, .theme-option input { outline: none; }
+.keyboard .ui-button:focus, .keyboard select:focus, .keyboard a:focus,
 .keyboard .theme-option input:focus + span { outline: 2px solid #e54868; }
 .reset { margin-left: 4px; }
 .controls label { float: left; line-height: 48px; }

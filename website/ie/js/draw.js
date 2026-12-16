@@ -319,13 +319,14 @@ var legacyArt = (function () {
     };
     draw.calendarMarks = function (calendar) {
         var origin = calendar.getBoundingClientRect(), out = '';
-        var buttons = document.getElementById('calDays').getElementsByTagName('button');
+        var buttons = document.getElementById('calDays').getElementsByTagName('div');
         for (var i=0; i<buttons.length; i++) {
-            var button = buttons[i], kind = button.className;
-            if (kind !== 'selected' && kind !== 'today') continue;
+            var button = buttons[i], classes = ' '+button.className+' ';
+            var selected = classes.indexOf(' selected ') !== -1;
+            if (!selected && classes.indexOf(' today ') === -1) continue;
             var rect = button.getBoundingClientRect();
             out += round(Math.round(rect.left-origin.left),Math.round(rect.top-origin.top),
-                button.offsetWidth,button.offsetHeight,10,kind === 'selected' ? (dark ? accent : '#de4566') : soft);
+                button.offsetWidth,button.offsetHeight,10,selected ? (dark ? accent : '#de4566') : soft);
         }
         put('calendarMarks',out);
     };

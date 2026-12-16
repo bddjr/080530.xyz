@@ -319,7 +319,7 @@
         if (focus) list.captionButton.focus();
     }
     function bindMonthList(list) {
-        var button = document.createElement('button');
+        var button = ButtonCompat.create();
         button.id = list.id+'Button';
         button.title = list.title;
         button.setAttribute('aria-expanded','false');
@@ -336,6 +336,7 @@
             list.style.display = 'block';
             window.setTimeout(function () { if (openList === list) list.focus(); },0);
         };
+        ButtonCompat.enhance(button);
         list.onclick = function () { closeMonthList(true); };
         list.onkeydown = function (event) {
             var key = (event || window.event).keyCode;
@@ -354,6 +355,12 @@
         var rect = trigger.getBoundingClientRect();
         var side = rect.top < calendar.offsetHeight+10 && root.clientHeight-rect.bottom > rect.top ? 'below' : '';
         if (calendar.className !== side) calendar.className = side;
+        // Centre on the date field, but keep the popup inside a narrow viewport.
+        var field = picker.getBoundingClientRect(), viewport = root.clientWidth || document.body.clientWidth;
+        var width = calendar.offsetWidth, fieldWidth = field.right-field.left;
+        var left = Math.max(8,Math.min(field.left+(fieldWidth-width)/2,viewport-width-8));
+        calendar.style.right = 'auto';
+        calendar.style.left = (left-field.left)+'px';
         if (calendarArt) legacyArt.calendar(calendar,calendarArt);
     }
     function allowedYear(year) {
@@ -386,8 +393,8 @@
         var first = new Date(Date.UTC(y,m,1)).getUTCDay();
         var count = new Date(Date.UTC(y,m+1,0)).getUTCDate();
         var today = todayDate().getTime(), row, cell, button, d, n, k;
-        el('prevMonth').disabled = y === firstCalendarYear && m === 0;
-        el('nextMonth').disabled = y === 9999 && m === 11;
+        ButtonCompat.setDisabled(el('prevMonth'),y === firstCalendarYear && m === 0);
+        ButtonCompat.setDisabled(el('nextMonth'),y === 9999 && m === 11);
         var selectable = allowedYear(y);
         if (calendarArt) {
             yearList.captionButton.firstChild.innerText = y+' 年';
@@ -401,16 +408,15 @@
             n = k-first+1;
             if (n < 1 || n > count) continue;
             d = Date.UTC(y,m,n);
-            button = document.createElement('button');
-            // IE6/7 expose button.value as HTML and disallow assigning type.
+            button = ButtonCompat.create();
             button.dayNumber = n;
-            button.disabled = !selectable || d > today;
-            if (button.disabled) button.style.cursor = 'default';
-            button.hideFocus = true;
             button.appendChild(document.createTextNode(String(n)));
             button.title = dateLabel(new Date(d));
-            button.className = !button.disabled && d === birth.getTime() ? 'selected' : d === today ? 'today' : '';
+            var disabled = !selectable || d > today;
+            button.className = 'ui-button'+(!disabled && d === birth.getTime() ? ' selected' : d === today ? ' today' : '');
             button.onclick = selectDay;
+            ButtonCompat.enhance(button);
+            ButtonCompat.setDisabled(button,disabled);
             cell.appendChild(button);
         }
         if (calendar.style.display === 'block') {
@@ -494,8 +500,7 @@
     zone.onchange = function () { update(); };
     for (var i=0; i<radios.length; i++) radios[i].onclick = function () { theme = this.value; update(); };
     el('reset').onclick = function () { load([]); };
-    var buttons = document.getElementsByTagName('button');
-    for (var b=0; b<buttons.length; b++) buttons[b].hideFocus = true;
+    ButtonCompat.enhanceAll(document);
     for (var r=0; r<radios.length; r++) radios[r].hideFocus = true;
     var selects = document.getElementsByTagName('select');
     for (var d=0; d<selects.length; d++) selects[d].hideFocus = true;

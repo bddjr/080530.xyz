@@ -23,7 +23,7 @@
 .theme-option input { filter: alpha(opacity=0); opacity: 0; }
 #art-reset { position: absolute; top: 10px; left: 110px; width: 16px; height: 16px; margin: 0; }
 #reset { position: absolute; z-index: 1; top: 0; right: 0; height: 36px; width: 58px; border: 0; padding: 0; background: transparent; font-size: 14px; color: #7d656e; }
-.reset span { display: block; padding-left: 28px; line-height: 20px; white-space: nowrap; }
+.reset span { display: block; padding-left: 28px; padding-top: 8px; line-height: 20px; white-space: nowrap; }
 .controls { z-index: 2; }
 .controls label { position: absolute; left: 0; top: 0; line-height: 48px; }
 .controls .zone-label { top: 64px; }
@@ -37,8 +37,8 @@
 #zoneName { display: block; padding: 5px 40px 5px 15px; font-size: 14px; line-height: 19px; white-space: pre-line; cursor: pointer; overflow: hidden; }
 #tz { display: none; position: absolute; left: 0; width: 100%; height: 170px; }
 .tight #calendar { width: 238px; padding: 8px; right: 0; }
-.tight #calendar td button { width: 28px; }
-.tight #calendar .calendar-head button { width: 26px; }
+.tight #calendar td .ui-button { width: 28px; }
+.tight #calendar .calendar-head .ui-button { width: 26px; }
 
 .page-footer { position: absolute; top: 0; right: 0; width: 497px; height: 40px; font-size: 14px; z-index: 2; }
 .ie-mode, .clock, .site-domain, .github-link { position: absolute; top: 0; height: 40px; line-height: 40px; padding-left: 24px; white-space: nowrap; }

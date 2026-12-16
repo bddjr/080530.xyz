@@ -1,5 +1,5 @@
 /* IE6-8: use native, hinted system fonts for small UI text. */
-body, button, input, select, option, table {
+body, .ui-button, input, select, option, table {
     font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif;
 }
 /* Keep the large headings on HarmonyOS Sans SC. Clock digits keep their own font. */
@@ -14,23 +14,23 @@ body, button, input, select, option, table {
 #calendar .calendar-grid { height: 236px; }
 #calendar .calendar-grid table { height: 100%; }
 #calendar .calendar-head { position: relative; z-index: 2; width: 246px; height: 32px; margin: 0 auto 8px; }
-#datePicker #calendar button { background: transparent; font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif; }
-#datePicker #calendar .calendar-head button { position: absolute; top: 0; width: 34px; height: 32px; }
+#datePicker #calendar .ui-button { background: transparent; font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif; }
+#datePicker #calendar .calendar-head .ui-button { position: absolute; top: 0; width: 34px; height: 32px; }
 #calendar #prevMonth { left: 0; }
 #calendar #nextMonth { right: 0; }
-#datePicker #calendar .calendar-select button { width: 88px; left: 40px; color: #462f39; }
+#datePicker #calendar .calendar-select .ui-button { width: 88px; left: 40px; color: #462f39; }
 #datePicker #calendar #calMonthButton { width: 72px; left: 134px; }
-.dark #datePicker #calendar .calendar-select button { color: #fff0ee; }
+.dark #datePicker #calendar .calendar-select .ui-button { color: #fff0ee; }
 #datePicker #calendar select { display: none; position: absolute; top: 34px; left: 40px; width: 96px; height: 144px; z-index: 3; text-align: left; font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif; }
 #datePicker #calendar #calMonth { left: 134px; width: 84px; }
 .tight #calendar .calendar-head { width: 228px; }
-.tight #datePicker #calendar .calendar-head button { width: 28px; }
+.tight #datePicker #calendar .calendar-head .ui-button { width: 28px; }
 .tight #datePicker #calendar #calYearButton { width: 84px; left: 34px; }
 .tight #datePicker #calendar #calMonthButton { width: 70px; left: 124px; }
 .tight #datePicker #calendar #calYear { left: 34px; }
 .tight #datePicker #calendar #calMonth { left: 124px; }
-#datePicker #calendar button.selected { color: white; }
-.dark #datePicker #calendar button.selected { color: #342531; }
+#datePicker #calendar .ui-button.selected { color: white; }
+.dark #datePicker #calendar .ui-button.selected { color: #342531; }
 
 /* Keep IE6's vertical alignment; only widen the gap before its label. */
 * html #art-reset { left: 108px; }
