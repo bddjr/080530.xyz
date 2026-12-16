@@ -764,15 +764,7 @@ var birthdayConfetti = (function () {
         if (document.addEventListener) document.addEventListener('visibilitychange', tick, false);
         tick();
     }
-    var started = false;
-    function boot() {
-        if (started) return;
-        started = true;
-        // Styles and DOM are ready: reveal before rendering starts.
-        page.style.display = '';
-        start();
-    }
-    window.onload = boot;
-    // This bottom-of-body script already has the DOM and styles; old IE falls back to window.onload.
-    if (!legacyIE) boot();
+    // Reveal the page before measuring the layout and drawing VML.
+    page.style.display = '';
+    start();
 }());
