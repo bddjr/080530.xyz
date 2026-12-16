@@ -56,9 +56,14 @@ https://deertools.cn/tools/ttf-to-woff2
    先按上面步骤更新 HarmonyOS_Sans_SC_Regular-subset.woff2，再执行
      python scripts/build_fonts.py
      python scripts/build_countdown_font.py
-   前者生成旧版 IE 的正文字体，后者把 ss01 的 0–9 提取为普通数字并生成
-     website/ie/fonts/countdown.woff、website/ie/fonts/countdown.eot
+   前者生成旧版 IE 的正文字体 website/ie/fonts/harmony.eot，后者把 ss01 的
+   0–9 提取为普通数字并生成 website/ie/fonts/countdown.eot。
    仅供 website/ie/index.html 使用；不要修改 website/index.html 的鸿蒙 ss01 字体设置。
+   两个脚本都会在内存中生成 WOFF，并同步重写 website/ie/css/fonts-woff.css，
+   把两份 WOFF 内嵌为 base64 data URL，不再另存独立的 .woff 文件；WOFF
+   供 IE9 及以上版本和现代浏览器使用；小于 IE9 的浏览器
+   只加载 website/ie/css/system-text.css，其中的 @font-face 引用上面的外部 EOT 文件。
+   verify_fonts.py 会从 CSS 解码内嵌 WOFF 进行校验，不再依赖独立 WOFF 文件。
 
    图标或矢量数据需要重建时执行（另需 skia-pathops）：
      python scripts/build_vectors.py

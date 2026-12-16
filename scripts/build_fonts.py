@@ -1,4 +1,5 @@
-"""Build the two IE formats from the project's current WOFF2 subset (fontTools, brotli)."""
+"""Build the IE fonts and the inline-WOFF stylesheet from the current WOFF2 subset."""
+from base64 import b64encode
 from io import BytesIO
 from pathlib import Path
 import struct
@@ -9,6 +10,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SOURCE = ROOT / 'website' / 'fonts' / 'HarmonyOS_Sans_SC_Regular-subset.woff2'
 OUTPUT = ROOT / 'website' / 'ie' / 'fonts'
+WOFF_CSS = ROOT / 'website' / 'ie' / 'css' / 'fonts-woff.css'
+IE_FAMILIES = ('HarmonyOS Sans SC', 'HarmonyOS Clock Digits')
 
 
 def eot(ttf):
@@ -31,12 +34,39 @@ def eot(ttf):
     return header + ttf
 
 
-if __name__ == '__main__':
+def write_woff_css(harmony_woff, countdown_woff):
+    parts = ['/* Compatibility page: WOFF fonts for IE 9+ and modern browsers. */']
+    for family, data in zip(IE_FAMILIES, (harmony_woff, countdown_woff)):
+        encoded = b64encode(data).decode('ascii')
+        parts.append(
+            "@font-face {\n"
+            "  font-family: '%s';\n"
+            "  font-style: normal;\n"
+            "  font-weight: 400;\n"
+            "  font-display: swap;\n"
+            "  src: url(data:font/woff;base64,%s) format('woff');\n"
+            "}\n" % (family, encoded)
+        )
+    WOFF_CSS.parent.mkdir(parents=True, exist_ok=True)
+    WOFF_CSS.write_text('\n'.join(parts), encoding='utf-8', newline='\n')
+
+
+def make_harmony_font():
     f = TTFont(SOURCE, recalcTimestamp=False)
     f.flavor = None
     data = BytesIO()
     f.save(data)
-    OUTPUT.mkdir(parents=True,exist_ok=True)
-    (OUTPUT/'harmony.eot').write_bytes(eot(data.getvalue()))
+    embedded = eot(data.getvalue())
     f.flavor = 'woff'
-    f.save(OUTPUT/'harmony.woff')
+    woff = BytesIO()
+    f.save(woff)
+    return embedded, woff.getvalue()
+
+
+if __name__ == '__main__':
+    embedded, harmony_woff = make_harmony_font()
+    OUTPUT.mkdir(parents=True,exist_ok=True)
+    (OUTPUT/'harmony.eot').write_bytes(embedded)
+    from build_countdown_font import make_countdown_font
+    _, countdown_woff = make_countdown_font()
+    write_woff_css(harmony_woff, countdown_woff)

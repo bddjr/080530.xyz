@@ -1,14 +1,4 @@
 /* IE6–9: keep content-box widths and ordinary floats independent of flexbox. */
-@font-face {
-  font-family: 'HarmonyOS Sans SC';
-  src: url('../fonts/harmony.eot');
-  src: url('../fonts/harmony.eot?#iefix') format('embedded-opentype'), url('../fonts/harmony.woff') format('woff');
-}
-@font-face {
-  font-family: 'HarmonyOS Clock Digits';
-  src: url('../fonts/countdown.eot');
-  src: url('../fonts/countdown.eot?#iefix') format('embedded-opentype'), url('../fonts/countdown.woff') format('woff');
-}
 .vector { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; z-index: 0; font-size: 0; line-height: 0; }
 .vector svg, .symbol svg { display: block; }
 .brand img, .cake-wrap, .gift { display: none; }
@@ -60,3 +50,89 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 .dark .age-values, .dark .github-link { color: #d6b9c1; }
 .github-link:hover { color: #c83152; text-decoration: underline; }
 .dark .github-link:hover { color: #ff91a5; }
+
+/* Artwork and paper layout. */
+/* IE6–9: draw.layout sizes the live controls and the artwork together. */
+#paper { position: absolute; top: 0; left: 0; z-index: 0; overflow: hidden; }
+#page { z-index: 1; }
+#paper svg { display: block; }
+#shadowArt { overflow: hidden; }
+.brand { position: relative; height: 40px; line-height: 40px; padding-left: 50px; letter-spacing: 1px; font-size: 22px; }
+#brandArt { width: 40px; height: 40px; }
+.headline, .date, .countdown, .journey, .section-title, .age-values, .age-total,
+.age-note, .settings-actions, .controls { position: absolute; z-index: 1; }
+.headline { line-height: 47px; white-space: nowrap; letter-spacing: 1px; }
+.section-title { left: 77px; top: 19px; }
+.age-values, .age-total, .age-note { left: 31px; }
+.age-values { top: 73px; height: 50px; width: 260px; font-size: 16px; }
+.age-values b { float: left; height: 50px; font-size: 46px; line-height: 50px; letter-spacing: -.025em; }
+.age-unit { float: left; width: 33px; padding: 23px 0 0 7px; line-height: 24px; }
+.age-total { top: 130px; width: 240px; height: 26px; line-height: 26px; }
+.age-total span { float: left; padding-top: 2px; }
+.age-total b { float: left; height: 26px; font-size: 22px; line-height: 26px; letter-spacing: -.025em; margin: 0 7px; }
+.age-note { top: 168px; }
+.settings-actions { top: 19px; right: 31px; height: 36px; width: 159px; }
+#theme { position: absolute; left: 0; top: 0; width: 90px; height: 30px; padding: 3px; font-size: 0; }
+.theme-option, .theme-option input { float: left; width: 30px; height: 30px; margin: 0; padding: 0; overflow: hidden; cursor: pointer; }
+.theme-option input { filter: alpha(opacity=0); opacity: 0; }
+#art-reset { position: absolute; top: 10px; left: 110px; width: 16px; height: 16px; margin: 0; }
+#reset { position: absolute; z-index: 1; top: 0; right: 0; height: 36px; width: 58px; border: 0; padding: 0; background: transparent; font-size: 14px; color: #7d656e; }
+.reset span { display: block; padding-left: 28px; padding-top: 8px; line-height: 20px; white-space: nowrap; }
+.controls { z-index: 2; }
+.controls label { position: absolute; left: 0; top: 0; line-height: 48px; }
+.controls .zone-label { top: 64px; }
+.controls #datePicker, .time-zone { position: absolute; margin: 0; }
+#datePicker .field { position: relative; height: 48px; }
+#birthdaySlot { position: absolute; left: 16px; top: 10px; height: 28px; z-index: 1; }
+#birthday { position: absolute; left: 0; top: 0; width: 100%; height: 28px; line-height: 28px; margin: 0; padding: 0; border: 0; font-size: 15px; background: #fffaf9; color: #462f39; }
+.dark #birthday { background: #2b202b; }
+.dark #birthday { color: #fff0ee; }
+#datePicker #openCalendar { top: 0; right: 0; width: 48px; height: 48px; opacity: 0; filter: alpha(opacity=0); padding: 0; border: 0; }
+#zoneName { display: block; padding: 5px 40px 5px 15px; font-size: 14px; line-height: 19px; white-space: pre-line; cursor: pointer; overflow: hidden; }
+#tz { display: none; position: absolute; left: 0; width: 100%; height: 170px; }
+.tight #calendar { width: 238px; padding: 8px; right: 0; }
+.tight #calendar td .ui-button { width: 28px; }
+.tight #calendar .calendar-head .ui-button { width: 26px; }
+
+.page-footer { position: absolute; top: 0; right: 0; width: 497px; height: 40px; font-size: 14px; z-index: 2; }
+.ie-mode, .clock, .site-domain, .github-link { position: absolute; top: 0; height: 40px; line-height: 40px; padding-left: 24px; white-space: nowrap; }
+.ie-mode { right: 100%; margin-right: 24px; }
+.clock { left: 0; padding-left: 26px; word-spacing: 2px; }
+.site-domain { left: 235px; letter-spacing: .5px; }
+.github-link { right: 2px; }
+.symbol { position: relative; display: inline-block; width: 18px; height: 18px; margin-right: 5px; vertical-align: middle; }
+.page-footer .symbol { position: absolute; left: 0; top: 11px; margin: 0; }
+.headline .symbol { width: 32px; height: 32px; vertical-align: top; margin: -3px 0 0 5px; }
+.journey-track .symbol { position: absolute; top: -9px; margin: 0 0 0 -14px; width: 28px; height: 28px; }
+
+.medium .page-footer { width: 430px; font-size: 12px; }
+.medium .site-domain { left: 204px; }
+.medium .ie-mode { margin-right: 12px; }
+.small .section-title { left: 64px; font-size: 17px; }
+.small .settings-actions { right: 18px; }
+.small .age-values, .small .age-total, .small .age-note { left: 18px; }
+.small .age-values b { font-size: 36px; }
+.small .age-unit { width: 24px; padding: 20px 0 0 5px; }
+.tight .section-title { left: 58px; }
+.tight .settings-actions { right: 12px; }
+.tight .age-values, .tight .age-total, .tight .age-note { left: 12px; }
+.tight .age-values b { font-size: 32px; }
+.tight .age-note .note-number { padding: 0 2px; }
+.tight #zoneName { font-size: 12px; }
+
+.stacked .brand { height: 34px; padding-left: 41px; line-height: 34px; font-size: 18px; }
+.stacked #brandArt { width: 34px; height: 34px; }
+.stacked .headline { line-height: 30px; letter-spacing: 0; }
+.stacked .headline .symbol { display: none; }
+.stacked .date { font-size: 12px; word-spacing: 0; }
+.stacked .label { font-size: 13px; }
+.stacked .page-footer { position: static; width: auto; height: auto; padding-top: 18px; text-align: center; font-size: 13px; }
+.stacked .ie-mode { right: 0; margin: 0; height: 34px; line-height: 34px; }
+.stacked .ie-mode .symbol { top: 7px; }
+/* Each row centres the icon and text together, even when IE6 gives it the full width. */
+.stacked .clock, .stacked .site-domain, .stacked .github-link {
+    display: block; position: static; height: 32px; line-height: 32px; padding-left: 0;
+}
+.stacked .site-domain, .stacked .github-link { margin-top: 6px; }
+.stacked #art-clock, .stacked #art-globe, .stacked #art-github { position: relative; top: 0; margin-right: 5px; }
+.stacked #nowText { vertical-align: middle; }

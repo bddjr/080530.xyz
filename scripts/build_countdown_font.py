@@ -5,7 +5,7 @@ from pathlib import Path
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
-from build_fonts import eot
+from build_fonts import eot, make_harmony_font, write_woff_css
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -13,7 +13,7 @@ SOURCE = ROOT / 'website' / 'fonts' / 'HarmonyOS_Sans_SC_Regular-subset.woff2'
 OUTPUT = ROOT / 'website' / 'ie' / 'fonts'
 
 
-def build():
+def make_countdown_font():
     font = TTFont(SOURCE, recalcTimestamp=False)
     gsub = font['GSUB'].table
     feature = next(record.Feature for record in gsub.FeatureList.FeatureRecord
@@ -55,10 +55,19 @@ def build():
     font.flavor = None
     raw = BytesIO()
     font.save(raw)
-    OUTPUT.mkdir(parents=True,exist_ok=True)
-    (OUTPUT / 'countdown.eot').write_bytes(eot(raw.getvalue()))
+    embedded = eot(raw.getvalue())
     font.flavor = 'woff'
-    font.save(OUTPUT / 'countdown.woff')
+    woff = BytesIO()
+    font.save(woff)
+    return embedded, woff.getvalue()
+
+
+def build():
+    embedded, countdown_woff = make_countdown_font()
+    OUTPUT.mkdir(parents=True,exist_ok=True)
+    (OUTPUT / 'countdown.eot').write_bytes(embedded)
+    _, harmony_woff = make_harmony_font()
+    write_woff_css(harmony_woff, countdown_woff)
 
 
 if __name__ == '__main__':
