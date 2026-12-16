@@ -1,22 +1,3 @@
-/* Compatibility page: external EOT fonts for IE 6-8. */
-@font-face {
-  font-family: 'HarmonyOS Sans SC';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/harmony.eot');
-  src: url('../fonts/harmony.eot?#iefix') format('embedded-opentype');
-}
-
-@font-face {
-  font-family: 'HarmonyOS Clock Digits';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/countdown.eot');
-  src: url('../fonts/countdown.eot?#iefix') format('embedded-opentype');
-}
-
 /* IE6-8: use native, hinted system fonts for small UI text. */
 body, .ui-button, input, select, option, table {
     font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif;

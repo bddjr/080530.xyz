@@ -49,9 +49,12 @@ def main():
         check(set(font.getBestCmap()) == expected_digits, 'IE clock font must contain only 0-9')
 
     check(not list(fonts_dir.glob('*.woff')), 'standalone WOFF files should not be kept; WOFF is embedded in fonts-woff.css')
-    eot_css = (css_dir / 'system-text.css').read_text(encoding='utf-8')
-    check('base64' not in eot_css and all(('../fonts/' + name) in eot_css for name in ('harmony.eot', 'countdown.eot')),
-          'system-text.css must reference the external EOT files')
+    head = (ROOT / 'website' / 'ie' / 'index.html').read_text(encoding='utf-8').split('</head>', 1)[0]
+    legacy = '\n'.join(re.findall(r'<!--\[if lt IE 9\]>(.*?)<!\[endif\]-->', head, re.S))
+    faces = re.findall(r'@font-face\s*\{([^}]*)\}', legacy)
+    for family, filename in [('HarmonyOS Sans SC', 'harmony.eot'), ('HarmonyOS Clock Digits', 'countdown.eot')]:
+        check(any(f"'{family}'" in face and f"url('fonts/{filename}')" in face for face in faces),
+              f'IE < 9 must declare {family} using fonts/{filename} in the document head')
     print('Fonts OK: main and IE body cover %d characters; ss01, IE clock digits and inline WOFF CSS verified.' % len(required))
 
 

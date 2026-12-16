@@ -62,7 +62,8 @@ https://deertools.cn/tools/ttf-to-woff2
    两个脚本都会在内存中生成 WOFF，并同步重写 website/ie/css/fonts-woff.css，
    把两份 WOFF 内嵌为 base64 data URL，不再另存独立的 .woff 文件；WOFF
    供 IE9 及以上版本和现代浏览器使用；小于 IE9 的浏览器
-   只加载 website/ie/css/system-text.css，其中的 @font-face 引用上面的外部 EOT 文件。
+   在 website/ie/index.html 的 <head> 中通过 lt IE 9 条件注释内联 @font-face，
+   直接引用上面的两个外部 EOT 文件。
    verify_fonts.py 会从 CSS 解码内嵌 WOFF 进行校验，不再依赖独立 WOFF 文件。
 
    图标或矢量数据需要重建时执行（另需 skia-pathops）：
