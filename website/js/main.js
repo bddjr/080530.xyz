@@ -133,13 +133,32 @@
   trigger.append(document.querySelector('.date .icon').cloneNode(true));
   for (let m = 1; m <= 12; m++) monthList.add(new Option(`${m} 月`, m));
 
+  const calendarGap = 8;
   const positionCalendar = () => {
     if (calendar.hidden) return;
     const rect = picker.getBoundingClientRect();
-    const space = calendar.offsetHeight + 8;
-    const fitsAbove = rect.top >= space && rect.top <= innerHeight;
-    const fitsBelow = rect.bottom >= 0 && rect.bottom + space <= innerHeight;
-    calendar.className = fitsAbove ? '' : fitsBelow ? 'below' : 'centered';
+    const scrollTop = calendar.scrollTop;
+    // 换算成文档坐标，按页面高度而不是窗口高度判断放不放得下。
+    const fieldTop = rect.top + scrollY;
+    const fieldBottom = rect.bottom + scrollY;
+    const pageHeight = document.body.getBoundingClientRect().bottom + scrollY;
+    // 先清掉上一次的限制，量出日历完整高度。
+    calendar.style.maxHeight = '';
+    const height = calendar.offsetHeight;
+    const above = fieldTop - calendarGap * 2;
+    const below = pageHeight - fieldBottom - calendarGap * 2;
+    if (pageHeight >= height + calendarGap * 2) {
+      // 页面放得下整张日历时只做上下翻转，高度交给页面滚动，不在日历内部出现滚动条。
+      calendar.className = above >= height ? '' : 'below';
+      calendar.style.maxHeight = '';
+    } else {
+      // 页面自身也放不下完整日历，才在空间更大的一侧改为日历内部滚动。
+      const placeBelow = above < height && (below >= height || below > above);
+      calendar.className = placeBelow ? 'below' : '';
+      calendar.style.maxHeight = Math.max(0, Math.floor(placeBelow ? below : above)) + 'px';
+    }
+    calendar.scrollTop = Math.min(scrollTop,
+      Math.max(0, calendar.scrollHeight - calendar.clientHeight));
   };
   const drawCalendar = () => {
     const year = +yearList.value, month = +monthList.value;
@@ -245,6 +264,7 @@
     if (e.target === birthdayInput && e.altKey && e.key === 'ArrowDown') { e.preventDefault(); openCalendar(true); }
   });
   window.addEventListener('resize', positionCalendar);
+  window.addEventListener('scroll', positionCalendar, {passive: true});
 
   /* 生日快乐：canvas-confetti 两侧齐射铺满屏幕，横幅刚出现或点击时触发 */
   const burstColors = [

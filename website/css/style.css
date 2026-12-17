@@ -360,12 +360,11 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 #openCalendar:hover, #openCalendar[aria-expanded="true"] { color: var(--accent); }
 #calendar {
   position: absolute; z-index: 5; right: 0; bottom: calc(100% + 8px);
-  width: min(306px, 100vw - 72px); max-height: calc(100vh - 24px); overflow: auto;
+  width: min(306px, 100vw - 72px); overflow: auto;
   padding: 14px; background: var(--paper); color: var(--text); border: 1px solid var(--control-border);
   border-radius: 20px; box-shadow: 0 10px 40px #6a2a5830; font-size: 14px;
 }
 #calendar.below { top: calc(100% + 8px); bottom: auto; }
-#calendar.centered { position: fixed; inset: 50% auto auto 50%; transform: translate(-50%, -50%); }
 .calendar-head, .calendar-foot { display: flex; align-items: center; gap: 6px; }
 .calendar-head { justify-content: center; margin-bottom: 8px; }
 #calendar button { height: 32px; border-radius: 10px; color: var(--accent-text); }
