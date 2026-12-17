@@ -4,7 +4,7 @@ body, .ui-button, input, select, option, table {
 }
 /* Keep the large headings on HarmonyOS Sans SC. Clock digits keep their own font. */
 .brand, .headline, .section-title {
-    font-family: 'HarmonyOS Sans SC', 'Microsoft YaHei', SimSun, Arial, sans-serif;
+    font-family: 'HarmonyOS Sans SC';
 }
 
 /* IE6-8: the native list is only visible while choosing a year or month. */

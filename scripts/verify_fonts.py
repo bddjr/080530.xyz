@@ -73,13 +73,17 @@ def main():
               f'IE < 9 must declare {family} using fonts/{filename} in the document head')
     legacy_css = (css_dir / 'legacy.css').read_text(encoding='utf-8')
     style_css = (css_dir / 'style.css').read_text(encoding='utf-8')
+    compat_css = {path.name: path.read_text(encoding='utf-8') for path in css_dir.glob('*.css')}
     check("font-family: 'HarmonyOS Clock Digits'" in legacy_css,
           'IE 6-9 legacy layout must use the separate clock-digit font')
     check('"HarmonyOS Clock Digits"' in style_css, 'Compatibility IE 10+ style must use the separate clock-digit font')
-    check('font-feature-settings: normal' in style_css,
-          'Compatibility page must not enable ss01 through font-feature-settings')
     check('ss01' not in style_css and 'ss01' not in legacy_css,
           'Compatibility CSS must not depend on ss01')
+    for name, css in compat_css.items():
+        check('font-feature-settings' not in css, f'{name} must not use font-feature-settings')
+        for declaration in re.findall(r'(?:font-family|font)\s*:\s*([^;}]+)', css):
+            if 'HarmonyOS' in declaration:
+                check(',' not in declaration, f'{name} must not add fallbacks to bundled fonts: {declaration.strip()}')
     print('Fonts OK: trimmed modern WOFF2 and unified compatibility WOFF/EOT fonts verified.')
 
 

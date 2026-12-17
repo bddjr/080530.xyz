@@ -3,7 +3,7 @@
 .vector svg, .symbol svg { display: block; }
 .brand img, .cake-wrap, .gift { display: none; }
 body { margin: 0; padding: 12px 0; background: #fff6f3; color: #462f39; font-size: 15px; line-height: 1.5; }
-body, .ui-button, input, select, option, table { font-family: 'HarmonyOS Sans SC', 'Microsoft YaHei', Arial, SimSun, sans-serif; }
+body, .ui-button, input, select, option, table { font-family: 'HarmonyOS Sans SC'; }
 h1, h2, p { margin: 0; }
 .card h2 { font-weight: 400; }
 .ui-button, input, select { font-size: 14px; }
@@ -25,7 +25,7 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 .date, .label, .age-note, .age-total, .page-footer, .journey-summary, .controls label { color: #806570; }
 .date { line-height: 22px; word-spacing: 3px; white-space: nowrap; }
 .unit { position: absolute; text-align: center; }
-.num, .age-values b, .age-total b { font-family: 'HarmonyOS Clock Digits','HarmonyOS Sans SC', sans-serif; font-feature-settings: normal; font-weight: normal; }
+.num, .age-values b, .age-total b { font-family: 'HarmonyOS Clock Digits'; font-weight: normal; }
 .num { display: block; letter-spacing: -.025em; }
 .label { display: block; font-size: 15px; line-height: 22px; margin-top: 6px; }
 .journey-head { padding-left: 28px; line-height: 24px; }
