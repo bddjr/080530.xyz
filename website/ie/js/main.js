@@ -901,6 +901,28 @@ var birthdayConfetti = (function () {
         yearList.onfocus = monthList.onfocus = function () { this.parentNode.className = 'calendar-select focused'; };
         yearList.onblur = monthList.onblur = function () { this.parentNode.className = 'calendar-select'; };
     }
+    if (legacyIE) {
+        var birthdayField = el('birthdaySlot').parentNode, timezoneField = zone.parentNode;
+        function hoverKind(node) {
+            while (node) {
+                if (node === trigger) return 'calendar';
+                if (node === birthdayField) return 'date';
+                if (node === timezoneField) return 'zone';
+                node = node.parentNode;
+            }
+            return '';
+        }
+        function hoverEnter(event) {
+            event = event || window.event;
+            legacyArt.hover(hoverKind(event.target || event.srcElement));
+        }
+        function hoverLeave(event) {
+            event = event || window.event;
+            legacyArt.hover(hoverKind(event.toElement || event.relatedTarget));
+        }
+        birthdayField.onmouseover = timezoneField.onmouseover = hoverEnter;
+        birthdayField.onmouseout = timezoneField.onmouseout = hoverLeave;
+    }
     function positionCalendar() {
         var rect = trigger.getBoundingClientRect();
         if (!legacyIE) {

@@ -878,6 +878,25 @@ var birthdayVectors = {
     }
     var themeInputs = document.getElementById('theme').getElementsByTagName('input');
     var paintThemeIcons = [themeIcon(themeInputs[0]),themeIcon(themeInputs[1])];
+    var fieldHover = '', hoverMarkup = null;
+    function paintFieldHover() {
+        var host = document.getElementById('settingsHoverArt');
+        if (!host || !layout) return;
+        var a = layout, pad = a.side, field = pad+a.labelW, y = a.fieldY, out = '';
+        if (fieldHover === 'date') out = round(field,y,a.fieldW,a.inputH,13,'none',accent);
+        else if (fieldHover === 'zone') out = round(field,y+a.inputH+16,a.fieldW,a.zoneH,13,'none',accent);
+        else if (fieldHover === 'calendar') out = icon('calendar',a.cardW-pad-32,y+a.inputH/2-9,18,18,accent);
+        if (hoverMarkup !== out) {
+            host.innerHTML = out;
+            hoverMarkup = out;
+        }
+    }
+    draw.hover = function (kind) {
+        kind = kind || '';
+        if (fieldHover === kind) return;
+        fieldHover = kind;
+        paintFieldHover();
+    };
     function settings(theme) {
         var a = layout, pad = a.side, actions = a.cardW-pad-129, field = pad+a.labelW;
         var y = a.top, size = a.iconSize, fieldY = a.fieldY, iconY = y+(36-size)/2;
@@ -944,6 +963,7 @@ var birthdayVectors = {
             var n = name === 'rays' ? layout.rays : name === 'heart' ? (layout.stacked ? 24 : 28) : 18;
             paintSymbol(name,0,n,name === 'rays' ? '#fba542' : muted);
         }
+        paintFieldHover();
     }
     draw.layout = function (viewport,birthday) {
         var stacked = viewport <= 740;
