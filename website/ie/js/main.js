@@ -541,14 +541,15 @@ var birthdayConfetti = (function () {
             if (zoneOpen) zone.style.top = -zone.offsetHeight+'px';
             centerZoneName();
             // Keep the wallpaper at the viewport origin and centre the content with padding.
-            var contentHeight = page.offsetHeight;
-            var height = Math.max(root.clientHeight,contentHeight+24);
-            var padding = Math.floor((height-contentHeight)/2)+'px';
+            var contentHeight = page.offsetHeight, stacked = viewport <= 740;
+            var compact = root.clientHeight <= 860;
+            var top = stacked ? (viewport<=420 ? 14 : 20) : compact ? 12 : 32;
+            var bottom = stacked ? (viewport<=420 ? 15 : 22) : compact ? 12 : 40;
+            var height = Math.max(root.clientHeight,contentHeight+top+bottom);
+            if (!stacked) top += (height-contentHeight-top-bottom)/2;
             var bodyStyle = document.body.style;
-            if (bodyStyle.paddingTop !== padding) {
-                bodyStyle.paddingTop = padding;
-                bodyStyle.paddingBottom = padding;
-            }
+            if (bodyStyle.paddingTop !== top+'px') bodyStyle.paddingTop = top+'px';
+            if (bodyStyle.paddingBottom !== bottom+'px') bodyStyle.paddingBottom = bottom+'px';
             if (birth) {
                 legacyArt(theme,root.className === 'dark');
                 if (calendar.style.display === 'block') positionCalendar();
@@ -639,7 +640,7 @@ var birthdayConfetti = (function () {
         zoneName.style.paddingBottom = '0';
         zoneName.style.lineHeight = '19px';
         var lines = Math.max(1,Math.round(zoneName.offsetHeight/19));
-        var height = legacyIE ? 48 : 46;
+        var height = legacyIE ? (zoneName.parentNode.offsetHeight || 48) : 46;
         var lineHeight = Math.min(19,Math.floor(height/lines));
         var spare = Math.max(0,height-lines*lineHeight);
         zoneName.style.lineHeight = lineHeight+'px';
@@ -770,8 +771,13 @@ var birthdayConfetti = (function () {
         }
     }
     function applyTheme() {
-        root.className = theme === 'dark' ? 'dark' : '';
+        var className = theme === 'dark' ? 'dark' : '';
+        if (root.className === className) return;
+        root.className = className;
         if (legacyIE) legacyLayout();
+    }
+    function saveSettings() {
+        writeSettings([dateString(birth),zone.value,theme].join('|'));
     }
     function update(skipFieldSync) {
         zoneId = zone.value || 'Asia/Shanghai';
@@ -785,7 +791,7 @@ var birthdayConfetti = (function () {
         if (!skipFieldSync) syncBirthdayField();
         render();
         center();
-        writeSettings([dateString(birth),zone.value,theme].join('|'));
+        saveSettings();
     }
     function load(values) {
         zone.value = values[1] || 'Asia/Shanghai';
@@ -920,24 +926,30 @@ var birthdayConfetti = (function () {
             yearList.parentNode.setAttribute('data-caption',yearList.options[yearList.selectedIndex].text);
             monthList.parentNode.setAttribute('data-caption',monthList.options[monthList.selectedIndex].text);
         }
-        while (days.rows.length) days.deleteRow(0);
-        // Keep all six weeks in place when switching months.
+        // Reuse the six weeks and their event handlers instead of rebuilding the table on every click.
         for (k=0; k<6*7; k++) {
-            if (k%7 === 0) row = days.insertRow(-1);
-            cell = row.insertCell(-1);
+            if (k%7 === 0) row = days.rows[k/7] || days.insertRow(-1);
+            cell = row.cells[k%7] || row.insertCell(-1);
+            button = cell.firstChild;
             n = k-first+1;
-            if (n < 1 || n > count) continue;
+            if (n < 1 || n > count) {
+                if (button) cell.removeChild(button);
+                continue;
+            }
             d = Date.UTC(y,m,n);
-            button = ButtonCompat.create();
+            if (!button) {
+                button = ButtonCompat.create();
+                button.onclick = selectDay;
+                ButtonCompat.enhance(button);
+                button.appendChild(document.createTextNode(String(n)));
+                cell.appendChild(button);
+            } else if (button.dayNumber !== n) button.firstChild.nodeValue = String(n);
             button.dayNumber = n;
-            button.appendChild(document.createTextNode(String(n)));
             button.title = dateLabel(new Date(d));
             var disabled = !selectable || d > today;
-            button.className = 'ui-button'+(!disabled && d === birth.getTime() ? ' selected' : d === today ? ' today' : '');
-            button.onclick = selectDay;
-            ButtonCompat.enhance(button);
-            ButtonCompat.setDisabled(button,disabled);
-            cell.appendChild(button);
+            var state = disabled ? ' is-disabled' : d === birth.getTime() ? ' selected' : d === today ? ' today' : '';
+            if (button.className !== 'ui-button'+state) button.className = 'ui-button'+state;
+            if (button.getAttribute('aria-disabled') !== String(disabled)) ButtonCompat.setDisabled(button,disabled);
         }
         if (calendar.style.display === 'block') {
             if (calendarArt) legacyArt.calendarMarks(calendar);
@@ -1014,7 +1026,7 @@ var birthdayConfetti = (function () {
     };
     document.onmousedown = document.onfocusin = function (event) {
         event = event || window.event;
-        if (event.type === 'mousedown') page.className = 'page';
+        if (event.type === 'mousedown' && page.className !== 'page') page.className = 'page';
         var target = event.target || event.srcElement;
         if (openList && target && !openList.parentNode.contains(target)) closeMonthList(false);
         // Clicking a non-focusable element does not reliably blur a select in IE6.
@@ -1022,7 +1034,12 @@ var birthdayConfetti = (function () {
         if (calendar.style.display === 'block' && !picker.contains(target)) closeCalendar(false);
     };
     zone.onchange = function () { update(); };
-    for (var i=0; i<radios.length; i++) radios[i].onclick = function () { theme = this.value; update(); };
+    for (var i=0; i<radios.length; i++) radios[i].onclick = function () {
+        if (theme === this.value) return;
+        theme = this.value;
+        applyTheme();
+        saveSettings();
+    };
     el('reset').onclick = function () { load([]); };
     ButtonCompat.enhanceAll(document);
     for (var r=0; r<radios.length; r++) radios[r].hideFocus = true;

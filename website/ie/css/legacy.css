@@ -19,15 +19,17 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 #journeyText, .age-total b { color: #c83152; }
 .age-values b { color: #462f39; }
 #flag { margin: 0 .2em; }
-.birthday-banner { position: absolute; display: none; top: 14px; padding: 6px; z-index: 2; white-space: nowrap; }
+.birthday-banner { position: absolute; display: none; padding: 8px 14px; border: 0; font-size: 18px; font-weight: bold; border-radius: 14px; z-index: 2; white-space: nowrap; }
 #birthdayBanner.show { display: inline; }
-.birthday-banner small { margin-left: 5px; }
+.birthday-banner small { margin-left: 6px; font-size: 13px; font-weight: normal; }
+.stacked .birthday-banner { font-size: 15px; padding: 5px 9px; }
+.dark .birthday-banner { background: #552f42; color: #ff91a5; }
 .date, .label, .age-note, .age-total, .page-footer, .journey-summary, .controls label { color: #806570; }
-.date { line-height: 22px; word-spacing: 3px; white-space: nowrap; }
+.date { line-height: 1.5; word-spacing: .2em; white-space: nowrap; }
 .unit { position: absolute; text-align: center; }
 .num, .age-values b, .age-total b { font-family: 'HarmonyOS Clock Digits'; font-weight: normal; }
 .num { display: block; letter-spacing: -.025em; }
-.label { display: block; font-size: 15px; line-height: 22px; margin-top: 6px; }
+.label { display: block; font-size: 15px; line-height: 1.5; margin-top: 6px; }
 .journey-head { padding-left: 28px; line-height: 24px; }
 .journey-summary { position: absolute; right: 0; top: 0; font-size: 14px; }
 #journeyText { font-size: 16px; }
@@ -38,8 +40,8 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 .details .card { position: absolute; }
 .settings { z-index: 2; }
 .section-title { font-size: 19px; line-height: 36px; }
-.age-note { font-size: 12px; line-height: 16px; }
-.age-note .note-number { padding: 0 4px; }
+.age-note { font-size: 12px; line-height: 18px; }
+.age-note .note-number { padding: 0 .27em; }
 .settings-actions { white-space: nowrap; }
 .page-footer, .age-values { color: #7d656e; }
 .github-link { color: #7d656e; text-decoration: none; }
@@ -61,17 +63,13 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 #brandArt { width: 40px; height: 40px; }
 .headline, .date, .countdown, .journey, .section-title, .age-values, .age-total,
 .age-note, .settings-actions, .controls { position: absolute; z-index: 1; }
-.headline { line-height: 47px; white-space: nowrap; letter-spacing: 1px; }
-.section-title { left: 77px; top: 19px; }
-.age-values, .age-total, .age-note { left: 31px; }
-.age-values { top: 73px; height: 50px; width: 260px; font-size: 16px; }
-.age-values b { float: left; height: 50px; font-size: 46px; line-height: 50px; letter-spacing: -.025em; }
-.age-unit { float: left; width: 33px; padding: 23px 0 0 7px; line-height: 24px; }
-.age-total { top: 130px; width: 240px; height: 26px; line-height: 26px; }
+.headline { line-height: 1.3; white-space: nowrap; letter-spacing: .02em; }
+.age-values b { float: left; letter-spacing: -.025em; }
+.age-unit { float: left; width: 33px; padding: 25px 0 0 7px; font-size: 16px; line-height: 24px; }
+.age-total { line-height: 26px; }
 .age-total span { float: left; padding-top: 2px; }
 .age-total b { float: left; height: 26px; font-size: 22px; line-height: 26px; letter-spacing: -.025em; margin: 0 7px; }
-.age-note { top: 168px; }
-.settings-actions { top: 19px; right: 31px; height: 36px; width: 129px; }
+.settings-actions { height: 36px; width: 129px; }
 #theme { position: absolute; left: 0; top: 0; width: 60px; height: 30px; padding: 3px; font-size: 0; }
 .theme-option, .theme-option input { float: left; width: 30px; height: 30px; margin: 0; padding: 0; overflow: hidden; cursor: pointer; }
 .theme-option input { filter: alpha(opacity=0); opacity: 0; }
@@ -96,6 +94,19 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 
 /* Only IE9 supports media queries in the legacy branch. */
 @media (min-width: 0px) {
+  /* Use the same SVG files and native box shadows as IE10/11. */
+  .brand img, .cake, .gift { display: block; position: absolute; }
+  .cake-wrap { display: block; }
+  .brand img { left: 0; top: 0; }
+  .stacked .brand img { width: 34px; height: 34px; }
+  .card { border-radius: 28px; box-shadow: 0 14px 44px rgba(170,95,101,.071), 0 3px 10px rgba(152,67,49,.024); }
+  .stacked .card { border-radius: 23px; }
+  .dark .card { box-shadow: 0 14px 46px rgba(22,9,18,.259); }
+  .unit { box-sizing: border-box; padding: 0 2px; border: 1px solid #f1e4e4; background: white; border-radius: 20px;
+    box-shadow: 0 6px 0 -1px #fbe6e3, 0 12px 22px -7px rgba(200,119,117,.188); }
+  .stacked .unit { border-radius: 15px; padding: 0 1px; }
+  .dark .unit { border-color: #543e4a; background: #48313e;
+    box-shadow: 0 6px 0 -1px rgba(36,24,35,.522), 0 12px 22px -7px rgba(28,12,22,.231); }
   /* Without a painted surface, IE9 sends clicks outside the text to the SVG below. */
   #zoneName:before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #fff; opacity: 0; }
   #datePicker #calendar { z-index: 2; }
@@ -113,45 +124,54 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
   .calendar-select:hover, .keyboard .calendar-select.focused { border-color: #e54868; }
 }
 
-.page-footer { position: absolute; top: 0; right: 0; width: 497px; height: 40px; font-size: 14px; z-index: 2; }
+.page-footer { position: absolute; top: 0; right: 0; width: 602px; height: 40px; font-size: 14px; z-index: 2; }
 .ie-mode, .clock, .site-domain, .github-link { position: absolute; top: 0; height: 40px; line-height: 40px; padding-left: 24px; white-space: nowrap; }
-.ie-mode { right: 100%; margin-right: 24px; }
-.clock { left: 0; padding-left: 26px; word-spacing: 2px; }
-.site-domain { left: 235px; letter-spacing: .5px; }
+.ie-mode { left: 0; }
+.clock { left: 105px; padding-left: 26px; word-spacing: 2px; }
+.site-domain { left: 339px; letter-spacing: .5px; }
 .github-link { right: 2px; }
 .symbol { position: relative; display: inline-block; width: 18px; height: 18px; margin-right: 5px; vertical-align: middle; }
 .page-footer .symbol { position: absolute; left: 0; top: 11px; margin: 0; }
-.headline .symbol { width: 32px; height: 32px; vertical-align: top; margin: -3px 0 0 5px; }
+.headline .symbol { width: .9em; height: .9em; vertical-align: top; margin: -.075em 0 0 .18em; }
 .journey-track .symbol { position: absolute; top: -9px; margin: 0 0 0 -14px; width: 28px; height: 28px; }
 
-.medium .page-footer { width: 430px; font-size: 12px; }
-.medium .site-domain { left: 204px; }
-.medium .ie-mode { margin-right: 12px; }
-.small .section-title { left: 64px; font-size: 17px; }
-.small .settings-actions { right: 18px; }
-.small .age-values, .small .age-total, .small .age-note { left: 18px; }
-.small .age-values b { font-size: 36px; }
-.small .age-unit { width: 24px; padding: 20px 0 0 5px; }
-.tight .section-title { left: 58px; }
-.tight .settings-actions { right: 12px; }
-.tight .age-values, .tight .age-total, .tight .age-note { left: 12px; }
-.tight .age-values b { font-size: 32px; }
+.medium .page-footer { width: 505px; font-size: 12px; }
+.medium .clock { left: 86px; }
+.medium .site-domain { left: 281px; }
+.small .age-unit { padding-top: 19px; }
+.stacked .age-unit { padding-top: 17px; }
+.tight .age-unit { padding-top: 13px; }
+.tight .age-note { font-size: 11px; }
 .tight .age-note .note-number { padding: 0 2px; }
 .tight #zoneName { font-size: 12px; }
 
-.stacked .brand { height: 34px; padding-left: 41px; line-height: 34px; font-size: 18px; }
+.stacked .brand { height: 34px; padding-left: 41px; line-height: 34px; font-size: 19px; letter-spacing: .02em; }
+.tight .brand { font-size: 17px; }
 .stacked #brandArt { width: 34px; height: 34px; }
-.stacked .headline { line-height: 30px; letter-spacing: 0; }
 .stacked .headline .symbol { display: none; }
 .stacked .date { font-size: 12px; word-spacing: 0; }
-.stacked .label { font-size: 13px; }
-.stacked .page-footer { position: static; width: auto; height: auto; padding-top: 18px; text-align: center; font-size: 13px; }
-.stacked .ie-mode { right: 0; margin: 0; height: 34px; line-height: 34px; }
+.stacked .label { font-size: 13px; margin-top: 5px; }
+.tiny #datePicker .field, .tiny #datePicker #openCalendar { height: 44px; }
+.tiny #birthdaySlot { top: 8px; }
+.tiny .controls .zone-label { top: 60px; line-height: 54px; }
+.stacked .journey-head { font-size: 14px; line-height: 21px; }
+.stacked .journey-track { margin-top: 11px; height: 8px; }
+.stacked .journey-track .symbol { top: -8px; margin-left: -12px; width: 24px; height: 24px; }
+.stacked .journey-summary { font-size: 13px; }
+.stacked #journeyText { font-size: 14px; }
+.stacked .section-title { font-size: 17px; }
+.stacked .age-total { font-size: 14px; }
+.stacked #birthday { font-size: 16px; }
+.stacked .age .section-title { line-height: 32px; }
+.stacked .page-footer { position: static; width: auto; height: auto; text-align: center; font-size: 13px; }
+.stacked .ie-mode { left: auto; right: 0; margin: 0; height: 34px; line-height: 34px; }
 .stacked .ie-mode .symbol { top: 7px; }
 /* Each row centres the icon and text together, even when IE6 gives it the full width. */
 .stacked .clock, .stacked .site-domain, .stacked .github-link {
-    display: block; position: static; height: 32px; line-height: 32px; padding-left: 0;
+    display: block; position: static; height: 32px; line-height: 18px; padding-left: 0;
 }
 .stacked .site-domain, .stacked .github-link { margin-top: 6px; }
 .stacked #art-clock, .stacked #art-globe, .stacked #art-github { position: relative; top: 0; margin-right: 5px; }
-.stacked #nowText { vertical-align: middle; }
+.stacked .clock { font-size: 0; word-spacing: normal; }
+.stacked #art-clock { margin-right: 8px; vertical-align: top; }
+.stacked #nowText { display: inline-block; vertical-align: top; font-size: 13px; word-spacing: .15em; }

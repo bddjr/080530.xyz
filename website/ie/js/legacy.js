@@ -491,8 +491,21 @@ var birthdayVectors = {
         }
         return out+round(x-3,y,w+6,h+6,31,color,null,dark ? .028 : .012);
     }
-    function card(w,h,fill) {
-        return round(0,0,w,h,28,fill,dark ? '#513947' : '#ffffff');
+    // IE9 has SVG radial gradients but no CSS gradients. Express the same ellipses
+    // as style.css in the unit square, then paint them inside the rounded card.
+    function card(w,h,fill,kind) {
+        var radius = layout.stacked ? 23 : 28, border = dark ? '#513947' : '#ffffff';
+        if (vml || !kind) return round(0,0,w,h,radius,fill,border);
+        var rect = '<rect x=".5" y=".5" width="'+(w-1)+'" height="'+(h-1)+'" rx="'+radius+'"';
+        function wash(x,y,rx,ry,color) {
+            var id = 'wash'+(++gradientId);
+            return '<defs><radialGradient id="'+id+'" cx="0" cy="0" r="1" gradientTransform="translate('+x+' '+y+') scale('+rx+' '+ry+')">'+
+                '<stop stop-color="'+color+'"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></radialGradient></defs>'+
+                rect+' fill="url(#'+id+')"/>';
+        }
+        var layers = kind === 'hero' ? wash(.95,.97,.77*.85,.94*.85,dark ? '#543035' : '#fff0dc')+
+            wash(.95,.06,.64*.87,.87,dark ? '#603040' : '#ffdedb') : wash(.89,.64,.56,.87,dark ? '#543035' : '#fff0dc');
+        return '<svg style="'+box(0,0,w,h)+'">'+rect+' fill="'+fill[1]+'"/>'+layers+rect+' fill="none" stroke="'+border+'"/></svg>';
     }
     // Use the same pixel boxes for the live HTML and its VML/SVG backing.
     var layout, layoutKey;
@@ -505,25 +518,45 @@ var birthdayVectors = {
     }
     function hero() {
         var a = layout;
-        var out = card(a.w,a.h,dark ? [0,'#322431','#352431','#603040'] : [0,'#fffcfb','#fffafa','#ffe2db']);
+        var out = card(a.w,a.h,dark ? [0,'#322431','#352431','#603040'] : [0,'#fffcfb','#fffafa','#ffe2db'],'hero');
         var colon = dark ? '#a66d80' : '#edb7bc';
         var radius = a.stacked ? 15 : 20;
         var dot = a.stacked ? 5 : 7;
-        var middle = a.tileY + Math.round(a.tileH/2);
+        var middle = a.tileY+a.tileH/2;
         var x, width, i;
         for (i=0; i<4; i++) {
             x = a.pad+a.tiles[i].left;
             width = a.tiles[i].width;
             if (i) {
-                var dotX = x-Math.floor((a.gap+dot)/2);
+                var dotX = x-a.gap/2-dot;
                 out += round(dotX,middle-2*dot,dot,dot,dot/2,colon)+round(dotX,middle+dot,dot,dot,dot/2,colon);
             }
-            out += round(x+1,a.tileY+6,width-2,a.tileH,radius,dark ? '#241823' : '#fbe6e3');
-            out += round(x,a.tileY,width,a.tileH,radius,tile,edge);
+            if (vml) {
+                out += round(x+1,a.tileY+6,width-2,a.tileH,radius,dark ? '#241823' : '#fbe6e3');
+                out += round(x,a.tileY,width,a.tileH,radius,tile,edge);
+            }
         }
-        if (a.w >= 370) out += icon('calendar',a.pad,a.dateY+2,18,18,accent);
-        out += icon('flag',a.pad,a.journeyY+2,20,20,accent);
-        return out+icon('cake',a.w-a.cakeW-2,a.cakeY,a.cakeW,a.cakeH,accent);
+        var dateIcon = a.stacked ? 15 : 18;
+        if (a.showDateIcon) out += icon('calendar',a.pad,a.dateY+2,dateIcon,dateIcon,accent);
+        out += icon('flag',a.pad,a.journeyY+(a.stacked ? 1 : 2),20,20,accent);
+        return out;
+    }
+    // The illustrations have fixed colours. Keep their hundreds of paths alive across theme changes.
+    function illustration(parent,name,x,y,w,h) {
+        var layer = document.getElementById(name+'Art');
+        if (!layer) {
+            layer = document.createElement('div');
+            layer.id = name+'Art';
+            layer.className = 'vector';
+            layer.setAttribute('aria-hidden','true');
+            parent.appendChild(layer);
+        }
+        layer.style.left = x+'px';
+        layer.style.top = y+'px';
+        if (layer.artWidth !== w) {
+            layer.innerHTML = icon(name,0,0,w,h,accent);
+            layer.artWidth = w;
+        }
     }
     // VML fills cannot inherit the text's hover colour. Redraw only the affected icon.
     function hoverIcon(control,name,size,top) {
@@ -543,35 +576,43 @@ var birthdayVectors = {
     var paintGithub = hoverIcon(document.getElementById('footer').getElementsByTagName('a')[0],'github',18,0);
     function settings(theme) {
         var a = layout, pad = a.side, actions = a.cardW-pad-129, field = pad+a.labelW;
-        var out = card(a.cardW,205,panel)+round(pad,19,36,36,12,soft)+icon('settings',pad+7,26,22,22,accent);
+        var y = a.top, size = a.iconSize, fieldY = a.fieldY, iconY = y+(36-size)/2;
+        var out = round(0,0,a.cardW,a.settingsH,a.stacked ? 23 : 28,panel)+round(pad,iconY,size,size,12,soft)+
+            icon('settings',pad+a.iconPad,iconY+a.iconPad,a.iconW,a.iconW,accent);
         var modes = ['light','dark'];
-        out += round(actions,19,66,36,18,control,edge);
+        out += round(actions,y,66,36,18,control,edge);
         for (var i=0; i<modes.length; i++) {
             var x = actions+3+i*30, active = modes[i] === theme;
-            if (active) out += round(x,22,30,30,15,soft);
-            out += icon(modes[i],x+6,28,17,17,active ? accent : muted);
+            if (active) out += round(x,y+3,30,30,15,soft);
+            out += icon(modes[i],x+6,y+9,17,17,active ? accent : muted);
         }
-        out += round(field,74,a.fieldW,48,13,control,edge)+round(field,138,a.fieldW,48,13,control,edge);
-        return out+icon('calendar',a.cardW-pad-32,90,16,16,muted)+icon('chevron',a.cardW-pad-32,153,18,18,muted);
+        var zoneY = fieldY+a.inputH+16;
+        out += round(field,fieldY,a.fieldW,a.inputH,13,control,edge)+round(field,zoneY,a.fieldW,a.zoneH,13,control,edge);
+        return out+icon('calendar',a.cardW-pad-32,fieldY+a.inputH/2-9,18,18,muted)+
+            icon('chevron',a.cardW-pad-32,zoneY+a.zoneH/2-9,18,18,muted);
     }
     function ageCard() {
         var a = layout, pad = a.side, w = a.cardW;
-        var giftW = Math.min(164, Math.round(w*.35)), giftH = Math.round(giftW*.9);
-        return card(w,205,dark ? [0,panel,panel,'#543035'] : [0,panel,panel,'#fff0dc'])+
-            round(pad,19,36,36,12,dark ? '#543834' : '#fff2df')+icon('age',pad+7,26,22,22,dark ? '#ffba78' : '#e88a39')+
-            icon('gift',w-pad-giftW+6,103-Math.round(giftH/2),giftW,giftH,accent);
+        var size = a.iconSize;
+        return card(w,a.ageH,dark ? [0,panel,panel,'#543035'] : [0,panel,panel,'#fff0dc'],'age')+
+            round(pad,a.top,size,size,12,dark ? '#543834' : '#fff2df')+
+            icon('age',pad+a.iconPad,a.top+a.iconPad,a.iconW,a.iconW,dark ? '#ffba78' : '#e88a39');
     }
     function draw(theme,night) {
         var heroBox = document.getElementById('hero');
         var age = document.getElementById('ageArt').parentNode;
         var settingsBox = document.getElementById('settingsArt').parentNode;
-        var page = document.getElementById('page'), shadowBox = document.getElementById('shadowArt');
+        var page = document.getElementById('page');
         var viewport = document.documentElement.clientWidth || document.body.clientWidth;
         var inset = Math.min(36, Math.max(0, Math.floor((viewport-page.offsetWidth)/2)));
-        // Give soft shadows room to spread without adding to the scrollable area.
-        shadowBox.style.left = -inset+'px';
-        shadowBox.style.width = page.offsetWidth+inset*2+'px';
-        shadowBox.style.height = page.offsetHeight+Math.min(48,parseInt(document.body.style.paddingBottom,10) || 0)+'px';
+        if (vml) {
+            // Give soft shadows room to spread without adding to the scrollable area.
+            var shadowBox = document.getElementById('shadowArt');
+            var below = document.documentElement.clientHeight-page.offsetTop-page.offsetHeight;
+            shadowBox.style.left = -inset+'px';
+            shadowBox.style.width = page.offsetWidth+inset*2+'px';
+            shadowBox.style.height = page.offsetHeight+Math.min(48,Math.max(below,parseInt(document.body.style.paddingBottom,10) || 0))+'px';
+        }
         var key = [layoutKey,theme,night,inset].join('|');
         if (lastKey === key) return;
         lastKey = key;
@@ -584,15 +625,15 @@ var birthdayVectors = {
         tile = dark ? '#48313e' : '#ffffff';
         control = dark ? '#2b202b' : '#fffaf9';
         // Paint all shadows first so adjacent cards never cast a veil over the controls.
-        var shadows = '', cards = [heroBox,age,settingsBox], pageRect = page.getBoundingClientRect();
-        for (var c=0; c<cards.length; c++) {
-            var boxNode = cards[c], rect = boxNode.getBoundingClientRect();
-            shadows += shadow(Math.round(rect.left-pageRect.left)+inset,
-                Math.round(rect.top-pageRect.top),boxNode.offsetWidth,boxNode.offsetHeight);
+        if (vml) {
+            var shadows = '', cards = [heroBox,age,settingsBox], pageRect = page.getBoundingClientRect();
+            for (var c=0; c<cards.length; c++) {
+                var boxNode = cards[c], rect = boxNode.getBoundingClientRect();
+                shadows += shadow(Math.round(rect.left-pageRect.left)+inset,
+                    Math.round(rect.top-pageRect.top),boxNode.offsetWidth,boxNode.offsetHeight);
+            }
+            shadowBox.innerHTML = shadows;
         }
-        shadowBox.innerHTML = shadows;
-        var n = layout.stacked ? 34 : 40;
-        put('brandArt',icon('brand',0,0,n,n,accent));
         put('heroArt',hero());
         put('ageArt',ageCard());
         put('settingsArt',settings(theme));
@@ -601,33 +642,72 @@ var birthdayVectors = {
         var symbols = ['ie','clock','globe','rays','heart'];
         for (var i=0; i<symbols.length; i++) {
             var name = symbols[i];
-            n = name === 'rays' ? 32 : name === 'heart' ? 28 : 18;
+            var n = name === 'rays' ? layout.rays : name === 'heart' ? (layout.stacked ? 24 : 28) : 18;
             put('art-'+name,icon(name,0,0,n,n,name === 'rays' ? '#fba542' : muted));
         }
     }
     draw.layout = function (viewport,birthday) {
         var stacked = viewport <= 740;
-        var w = Math.min(stacked ? 560 : 960, Math.max(270, viewport-20));
-        var key = w+'|'+birthday;
+        var height = document.documentElement.clientHeight || document.body.clientHeight;
+        var compact = !stacked && height <= 860, medium = viewport <= 920;
+        var phone = viewport <= 420, shortPhone = phone && height <= 870, tiny = phone && height <= 825;
+        var vw = (window.innerWidth || viewport)/100;
+        var w = Math.min(stacked ? 560 : 960, Math.max(270, viewport-(stacked ? 32 : 48)));
+        // Match the desktop, short-window and stacked padding in style.css. Both the
+        // painted controls and their HTML hit boxes use these same coordinates.
+        var gapY = compact ? (height<=740 ? 12 : 14) : medium ? 18 : 22;
+        var cardW = stacked ? w : (w-(compact || medium ? 18 : 22))/2;
+        var side = medium ? 25 : 31, top = compact ? 19 : medium ? 25 : 27;
+        var controlsGap = compact || medium ? 18 : 22, noteGap = compact ? 12 : 17;
+        var ageSize = medium ? 40 : 46;
+        if (stacked) {
+            gapY = shortPhone ? 10 : phone || height<=1024 ? 12 : 16;
+            side = viewport<=370 ? 15 : phone ? 19 : 23;
+            top = gapY+5;
+            controlsGap = shortPhone ? 10 : 14;
+            noteGap = tiny ? 8 : phone ? 10 : 13;
+            ageSize = viewport<=370 ? 32 : phone ? 35 : 38;
+        }
+        var key = [Math.min(viewport,1026),Math.min(vw,10.26),birthday,gapY,top,tiny].join('|');
         if (key === layoutKey) return;
-        var cardW = stacked ? w : Math.floor((w-18)/2);
-        var side = cardW >= 420 ? 31 : cardW >= 330 ? 18 : 12;
-        var pad = stacked ? 16 : w >= 900 ? 47 : 30;
-        var labelW = cardW >= 420 ? 52 : 42;
+        var iconSize = stacked ? 32 : 36, iconPad = stacked ? 6 : 7;
+        var fieldY = top+37+controlsGap, bottom = top+(medium || compact ? 0 : 2);
+        var inputH = tiny ? 44 : 48, zoneH = tiny ? 54 : 48;
+        var settingsH = fieldY+inputH+16+zoneH+bottom;
+        var valuesY = top+iconSize+(stacked ? (tiny ? 10 : 14) : 18);
+        var ageLine = ageSize*1.08;
+        var totalY = valuesY+ageLine+(stacked ? 6 : 8);
+        var noteY = totalY+(stacked ? 26.1 : 25.9)+noteGap;
+        var ageH = noteY+(viewport<=370 ? 16.5 : 18)+bottom;
+        if (!stacked) ageH = settingsH = Math.max(ageH,settingsH);
+        var pad = stacked ? side : medium ? 35 : 47;
+        var labelW = cardW >= 300 ? 52 : 42;
         var fieldW = cardW-side*2-labelW;
-        var rowW = Math.round((w-2*pad)*(stacked ? 1 : .6));
-        var gap = Math.min(28,Math.round(rowW*.054));
-        var unitW = Math.round((rowW-gap*3)/4.22);
-        var fontSize = Math.min(60,Math.round(unitW*.58));
-        var tileH = stacked ? fontSize+57 : 127;
-        var extra = birthday ? 42 : 0;
-        var cakeW = stacked ? Math.min(175,Math.round(w*.37)) : Math.round(w*.415);
-        var cakeH = Math.round(cakeW*340/440);
-        var tileY = (stacked ? Math.max(110,cakeH+24) : 134)+extra;
-        var journeyY = tileY+tileH+(stacked ? 24 : 29);
-        var h = journeyY+(stacked ? 70 : 75);
-        var dateY = (stacked ? Math.round((tileY-extra)/2)+6 : 88)+extra;
-        var cakeY = Math.round(((stacked ? tileY : 294+extra)-cakeH)/2);
+        var rowW = (w-2*pad)*(stacked ? 1 : .6);
+        var gap = stacked ? 4*vw : viewport<=1000 ? 20 : 28;
+        // Flex distributes only the content width; each tile also has two borders and padding.
+        var inset = stacked ? 2 : 3;
+        var unitW = (rowW-gap*3-inset*8)/4.22+2*inset;
+        var fontSize = stacked ? vw*(viewport<=370 ? 8.7 : 9) : viewport<=1025 ? 5.85*vw : 60;
+        var numLine = fontSize*1.08, tileTop = stacked ? (tiny ? 11 : 14) : 18;
+        var tileH = tileTop+numLine+(stacked ? (tiny ? 34.5 : 36.5) : 44.5);
+        var titleSize = stacked ? (phone ? 5.25 : 5.2)*vw : viewport<=1025 ? 3.6*vw : 36;
+        var titleY = stacked ? (phone ? 13 : 23) : compact ? 33 : medium ? 39 : 47;
+        var extra = birthday ? (stacked ? 42.5 : 58) : 0;
+        var dateSize = stacked ? (viewport<=370 ? 11 : phone ? 12 : 13) : 15;
+        var dateY = titleY+extra+titleSize*1.3+(stacked ? 9 : height<=740 ? 8 : 12);
+        var introEnd = dateY+dateSize*1.5;
+        if (stacked) introEnd = Math.max(introEnd,titleY+22*vw);
+        var tileY = introEnd+(stacked ? (phone ? 12 : 18) : height<=740 ? 24 : 30);
+        // Match the journey margin and bottom padding at the same breakpoints as IE10/11.
+        var journeyGap = stacked ? (phone ? 24 : 28) : compact ? (height<=740 ? 28 : 32) : 44;
+        var journeyY = tileY+tileH+journeyGap;
+        var journeyBottom = stacked ? (phone ? 25 : 28) : compact ? 27 : medium ? 33 : 37;
+        var journeyH = stacked ? 40 : 48, h = journeyY+journeyH+journeyBottom;
+        var cakeW = stacked ? (w-2)*.32+(phone ? 28 : 36) : (w-2)*.416;
+        var cakeH = cakeW*340/440;
+        var cakeX = 1+(w-2)*(stacked ? .66 : .582)-(stacked ? 14 : 0);
+        var cakeY = (stacked ? 67 : 1+(h-2)*.4)-cakeH/2;
         var tiles = [], i, x = 0;
         var page = document.getElementById('page'), heroBox = document.getElementById('hero');
         var age = document.getElementById('ageArt').parentNode;
@@ -637,38 +717,76 @@ var birthdayVectors = {
         var heading = document.getElementById('countdownTitle');
         var date = document.getElementById('nextDate').parentNode;
         var picker = document.getElementById('datePicker'), zoneBox = document.getElementById('tz').parentNode;
-        document.body.className = (stacked ? 'stacked' : w < 810 ? 'medium' : 'wide')+
-            (cardW < 420 ? ' small' : '')+(cardW < 330 ? ' tight' : '');
+        document.body.className = (stacked ? 'stacked' : viewport<=870 ? 'medium' : 'wide')+
+            (medium ? ' small' : '')+(viewport<=370 ? ' tight' : '')+(tiny ? ' tiny' : '');
         page.style.width = w+'px';
+        var footer = document.getElementById('footer');
+        footer.style.top = compact ? '3px' : '0';
+        footer.style.marginTop = (stacked ? (shortPhone ? 16 : phone ? 18 : 22) : 0)+'px';
+        heroBox.style.marginTop = gapY+'px';
         heroBox.style.height = h+'px';
         document.getElementById('birthdayBanner').style.left = pad+'px';
+        document.getElementById('birthdayBanner').style.top = titleY+'px';
         heading.style.left = pad+'px';
-        heading.style.top = (stacked ? dateY-34 : 33+extra)+'px';
-        heading.style.fontSize = (stacked ? Math.min(28,Math.floor(w*.057)) : Math.min(36,Math.round(w*.038)))+'px';
-        var dateX = w < 370 ? pad : pad+26;
-        place(date,dateX,dateY,w-dateX,22);
+        heading.style.top = (titleY+extra)+'px';
+        heading.style.fontSize = titleSize+'px';
+        var dateX = pad+(viewport<=370 ? 0 : stacked ? 20 : 26);
+        date.style.fontSize = dateSize+'px';
+        place(date,dateX,dateY,w-dateX,dateSize*1.5);
         place(countdown,pad,tileY,rowW,tileH);
         for (i=0; i<4; i++) {
             var itemW = i ? unitW : rowW-3*(gap+unitW);
             tiles.push({left:x,width:itemW});
-            place(nodes[i],x,Math.round((tileH-fontSize-33)/2),itemW,fontSize+33);
+            place(nodes[i],x,0,itemW,tileH);
+            nodes[i].style.paddingTop = (tileTop-(vml ? 0 : 1))+'px';
+            if (vml) nodes[i].style.height = (tileH-tileTop)+'px';
             nodes[i].firstChild.style.fontSize = fontSize+'px';
-            nodes[i].firstChild.style.lineHeight = (fontSize+5)+'px';
+            nodes[i].firstChild.style.lineHeight = numLine+'px';
             x += itemW+gap;
         }
-        place(document.getElementById('journey'),pad,journeyY,w-2*pad,48);
-        age.parentNode.style.height = (stacked ? 422 : 205)+'px';
-        place(age,0,0,cardW,205);
-        place(settingsBox,w-cardW,stacked ? 217 : 0,cardW,205);
-        document.getElementById('birthText').parentNode.style.width = (cardW-2*side)+'px';
-        place(picker.parentNode,side,74,cardW-2*side,112);
-        place(picker,labelW,0,fieldW,48);
-        place(zoneBox,labelW,64,fieldW,48);
+        place(document.getElementById('journey'),pad,journeyY,w-2*pad,journeyH);
+        var settingsY = stacked ? ageH+gapY : 0;
+        age.parentNode.style.marginTop = gapY+'px';
+        age.parentNode.style.height = (settingsY+settingsH)+'px';
+        place(age,0,0,cardW,ageH);
+        place(settingsBox,w-cardW,settingsY,cardW,settingsH);
+        var giftW = (cardW-2)*(stacked ? (viewport<=370 ? .31 : .36) : medium ? .33 : .35);
+        if (stacked) giftW = Math.min(giftW,160);
+        var giftRight = stacked ? (viewport<=370 ? .02 : phone ? .03 : .04) : medium ? .03 : .05;
+        var giftX = cardW-1-(cardW-2)*giftRight-giftW;
+        var giftY = 1+(ageH-2)*(stacked ? (viewport<=370 ? .24 : .15) : medium ? .21 : .14);
+        if (vml) {
+            var brandSize = stacked ? 34 : 40;
+            put('brandArt',icon('brand',0,0,brandSize,brandSize,accent));
+            illustration(heroBox,'cake',cakeX,cakeY,cakeW,cakeH);
+            illustration(age,'gift',giftX,giftY,giftW,giftW*.9);
+        } else {
+            // IE9 sometimes derives a different intrinsic ratio from an SVG viewBox.
+            place(heroBox.getElementsByTagName('img')[0],cakeX,cakeY,cakeW,cakeH);
+            place(age.getElementsByTagName('img')[0],giftX,giftY,giftW,giftW*.9);
+        }
+        var titleX = side+iconSize+(stacked ? 8 : 10);
+        place(age.getElementsByTagName('h2')[0],titleX,top,100,iconSize);
+        place(settingsBox.getElementsByTagName('h2')[0],titleX,top,48,36);
+        var actions = document.getElementById('theme').parentNode;
+        actions.style.top = top+'px';
+        actions.style.right = side+'px';
+        var values = document.getElementById('ageYears').parentNode;
+        place(values,side,valuesY,cardW-2*side,ageLine);
+        values.style.fontSize = ageSize+'px';
+        values.style.lineHeight = ageLine+'px';
+        place(document.getElementById('ageTotalDays').parentNode,side,totalY,cardW-2*side,26);
+        place(document.getElementById('birthText').parentNode,side,noteY,cardW-2*side,18);
+        place(picker.parentNode,side,fieldY,cardW-2*side,inputH+16+zoneH);
+        place(picker,labelW,0,fieldW,inputH);
+        place(zoneBox,labelW,inputH+16,fieldW,zoneH);
         document.getElementById('birthdaySlot').style.width = (fieldW-66)+'px';
         document.getElementById('zoneName').style.width = (fieldW-55)+'px';
         layout = {w:w,h:h,stacked:stacked,pad:pad,tiles:tiles,gap:gap,tileY:tileY,tileH:tileH,
-            dateY:dateY,cakeW:cakeW,cakeH:cakeH,cakeY:cakeY,journeyY:journeyY,
-            cardW:cardW,side:side,labelW:labelW,fieldW:fieldW};
+            dateY:dateY,showDateIcon:viewport>370,journeyY:journeyY,rays:titleSize*.9,
+            inputH:inputH,zoneH:zoneH,
+            cardW:cardW,side:side,labelW:labelW,fieldW:fieldW,top:top,fieldY:fieldY,ageH:ageH,settingsH:settingsH,
+            iconSize:iconSize,iconPad:iconPad,iconW:iconSize-2*iconPad};
         layoutKey = key;
     };
     // SVG can interpolate directly; compositing dozens of faint rings rounds each layer in IE9.
