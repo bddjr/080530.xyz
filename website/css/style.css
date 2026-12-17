@@ -258,7 +258,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   box-shadow: 0 21px var(--colon);
 }
 .num, .age-values b, .age-total b {
-  /* 本地 HarmonyOS Sans 的 ss01 是等宽时钟字形，避免跳秒时抖动。 */
+  /* HarmonyOS Sans 的 ss01 是时钟字形。 */
   font-feature-settings: "ss01" 1;
   font-weight: 400;
   letter-spacing: -.025em;
