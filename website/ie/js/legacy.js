@@ -853,20 +853,37 @@ var birthdayVectors = {
     var resetTop = ieVersion < 8 ? -1 : 0;
     var paintReset = hoverIcon(document.getElementById('reset'),'reset',16,resetTop);
     var paintGithub = hoverIcon(document.getElementById('footer').getElementsByTagName('a')[0],'github',18,0);
+    var optionSize = 30, glyphSize = vml ? 18 : 17;
+    function themeIcon(input) {
+        var label = input.parentNode, art = document.createElement('span');
+        var name = input.value, hovered = false, selected;
+        var inset = (optionSize-glyphSize)/2;
+        art.className = 'vector theme-art';
+        art.setAttribute('aria-hidden','true');
+        label.appendChild(art);
+        function paint() {
+            var color = selected || hovered ? accent : muted;
+            showThemeArt(art,glyphSize,function () {
+                return icon(name,inset,inset,glyphSize,glyphSize,color);
+            },color);
+        }
+        label.onmouseenter = function () { hovered = true; paint(); };
+        label.onmouseleave = function () { hovered = false; paint(); };
+        return function (theme) {
+            selected = theme === name;
+            paint();
+        };
+    }
+    var themeInputs = document.getElementById('theme').getElementsByTagName('input');
+    var paintThemeIcons = [themeIcon(themeInputs[0]),themeIcon(themeInputs[1])];
     function settings(theme) {
         var a = layout, pad = a.side, actions = a.cardW-pad-129, field = pad+a.labelW;
         var y = a.top, size = a.iconSize, fieldY = a.fieldY, iconY = y+(36-size)/2;
         var out = round(0,0,a.cardW,a.settingsH,a.stacked ? 23 : 28,panel)+round(pad,iconY,size,size,12,soft)+
             icon('settings',pad+a.iconPad,iconY+a.iconPad,a.iconW,a.iconW,accent);
-        var modes = ['light','dark'];
-        var optionSize = 30, glyphSize = vml ? 18 : 17;
-        var glyphInset = (optionSize-glyphSize)/2;
         out += round(actions,y,66,36,18,control,edge);
-        for (var i=0; i<modes.length; i++) {
-            var x = actions+3+i*optionSize, active = modes[i] === theme;
-            if (active) out += round(x,y+3,optionSize,optionSize,optionSize/2,soft);
-            out += icon(modes[i],x+glyphInset,y+3+glyphInset,glyphSize,glyphSize,active ? accent : muted);
-        }
+        var activeX = actions+3+(theme === 'dark' ? optionSize : 0);
+        out += round(activeX,y+3,optionSize,optionSize,optionSize/2,soft);
         var zoneY = fieldY+a.inputH+16;
         out += round(field,fieldY,a.fieldW,a.inputH,13,control,edge)+round(field,zoneY,a.fieldW,a.zoneH,13,control,edge);
         return out+icon('calendar',a.cardW-pad-32,fieldY+a.inputH/2-9,18,18,muted)+
@@ -915,6 +932,8 @@ var birthdayVectors = {
         showThemeArt(document.getElementById('heroArt'),heroKey,hero);
         showThemeArt(document.getElementById('ageArt'),ageKey,ageCard);
         showThemeArt(document.getElementById('settingsArt'),settingsKey,function () { return settings(theme); });
+        paintThemeIcons[0](theme);
+        paintThemeIcons[1](theme);
         paintReset();
         paintGithub();
         var symbols = ['ie','clock','globe','rays','heart'];
