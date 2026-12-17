@@ -1,6 +1,7 @@
 # 080530.xyz 项目说明
 
 - 本网站主要通过 Cloudflare Pages 部署，发布根目录是 `website/`。`README.md` 面向读者，只写项目介绍、开发动机、实际遇到的问题和最终解法；给 AI 的维护要求放在本文件。
+- README 的 IE 兼容版问题记录追加在“反向代理与重定向”之前的问题列表末尾，用 `####` 小标题按“问题现象、发现或原因、最终解法”叙述；不要把维护步骤或实现说明插进前面的方案段落。
 - 未经用户明确批准，不得擅自暂存或提交任何更改。
 
 ## 兼容页
@@ -9,12 +10,14 @@
 - IE 6–9 共用旧版布局，IE 6–8 绘制 VML，IE 9 绘制 SVG，IE 10–11 使用 `style.css`。所有分支在页面底部的 `main.js` 末尾直接启动，先清除 `#page` 的内联 `display: none`，再调用 `start()` 测量布局和绘图。
 - 兼容页脚本共用 `ieVersion`（非 IE 为 `null`），优先使用文档模式，再从 User-Agent 读取大版本。IE 6、7 日期回填保留固定 `#birthdaySlot`，直接写入带日期的 `innerHTML`，用 `firstChild` 取新控件并重新绑定事件。实时输入用 `update(true)` 跳过回填，避免丢失焦点。
 - 修改插画时同步 `website/ie/images/` 下的对应 SVG。主页内联图标按顺序与 `scripts/build_vectors.py` 的 `names` 对应。修改图形后运行 `python scripts/build_vectors.py`，它会更新 `website/ie/js/legacy.js` 里的 `birthdayVectors` 区块，不要手改该区块。
-- 兼容页按 HTML 分支合并资源：`legacy.css` 合并旧版布局与绘图样式，IE 6–8 的 EOT 字体声明内联在 `website/ie/index.html` 的 `<head>` 中，`system-text.css` 保留系统字体和控件样式，`legacy.js` 合并路径数据与绘图器，`main.js` 合并控件、礼花和时钟脚本。修改时不要把已合并的文件重新拆开引用。
+- 兼容页按 HTML 分支合并资源：`legacy.css` 合并旧版布局与绘图样式，IE 6–8 的 EOT 字体声明内联在 `website/ie/index.html` 的 `<head>` 中，`system-text.css` 保留系统字体和控件样式，`legacy.js` 合并路径数据与绘图器，`main.js` 合并控件、礼花、时钟脚本和时区规则。修改时不要把已合并的文件重新拆开引用。
+- 兼容版时区规则由 `scripts/build_timezones.py` 从 IANA `tzdata` 生成，写入 `main.js` 的 `BEGIN GENERATED TIME ZONE DATA` 与 `END GENERATED TIME ZONE DATA` 之间，不要手改该区块。增删 `website/ie/index.html` 的时区选项或更新 `tzdata` 后，先安装 `tzdata`，再运行 `python scripts/build_timezones.py`；脚本以页面选项为准重写区块并自检。
+- 兼容版不能依赖 `Intl`，也不能从时区选项文字读取固定偏移。含夏令时的偏移统一用 `ieTimeZones.offset(zoneId, 实际时间戳)` 获取；周年零点和倒计时用真实 UTC 时间戳，生日当天按当地日历日期判断，不能按固定 24 小时窗口。
 
 ## 字体与验证
 
 - 修改网页内容后，必须按照 [字体生成说明](fonts/生成字体.txt) 重新生成字体子集，更新 `fonts/chars.txt` 和 `website/fonts/HarmonyOS_Sans_SC_Regular-subset.woff2`，并校验字符覆盖及 `ss01` 时钟字形。
 - 更新字体后，`website/index.html` 中的 `preload` 和 `@font-face` 应引用相同的字体文件路径，不添加 URL 参数。
 - 字符清单包含动态、隐藏文本和时区选项。依次运行 `scripts/` 下的 `build_subset_font.py`、`build_fonts.py`、`build_countdown_font.py`、`verify_fonts.py`，并在浏览器中检查主页 `ss01` 与 IE 数字字体。
-- 修改布局或绘图后检查宽窄屏和明暗主题。Chrome 模拟条件分支不能代替目标 IE 的 VML、原生控件或字体实测。需要刷新或操作虚拟机时，说明步骤请作者操作，再核对新画面；报告结果时区分实测与模拟。
+- 修改布局或绘图后检查宽窄屏和明暗主题。Chrome 模拟条件分支不能代替目标 IE 的 VML、原生控件或字体实测。需要刷新或操作虚拟机时，说明步骤请作者操作，再核对新画面；报告结果时区分实测与模拟。修改时区规则或相关日期计算后，对照现代版检查夏令时切换前后和 23/25 小时生日边界。
 - IE 6 字体缓存问题需在部署后对比普通刷新与强制刷新。本地 Python 静态服务器不应用 `website/_headers`；移动 EOT 时同步更新 `no-store` 的匹配路径。
