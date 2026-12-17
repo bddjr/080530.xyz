@@ -313,7 +313,13 @@ v\:shape, v\:roundrect, v\:oval, v\:fill, v\:stroke { behavior: url(#default#VML
     </a>
   </div>
 </div>
-<script>var ieVersion = document.documentMode || ((ieVersion = /MSIE (\d+)/.exec(navigator.userAgent)) && +ieVersion[1]);</script>
+<script>
+/**
+ * IE major browser version, or null outside IE. Always a positive integer when it is a number.
+ * @type {number | null}
+ */
+var ieVersion = document.documentMode || ((ieVersion = /MSIE (\d+)/.exec(navigator.userAgent)) && +ieVersion[1]);
+</script>
 <!--[if lt IE 10]><script src="js/legacy.js"></script><![endif]-->
 <script src="js/main.js"></script>
 </body>
