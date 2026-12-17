@@ -11,6 +11,7 @@
 - 兼容页脚本共用 `ieVersion`（非 IE 为 `null`），优先使用文档模式，再从 User-Agent 读取大版本。IE 6、7 日期回填保留固定 `#birthdaySlot`，直接写入带日期的 `innerHTML`，用 `firstChild` 取新控件并重新绑定事件。实时输入用 `update(true)` 跳过回填，避免丢失焦点。
 - 修改插画时同步 `website/ie/images/` 下的对应 SVG。主页内联图标按顺序与 `scripts/build_vectors.py` 的 `names` 对应。修改图形后运行 `python scripts/build_vectors.py`，它会更新 `website/ie/js/legacy.js` 里的 `birthdayVectors` 区块，不要手改该区块。
 - 兼容页按 HTML 分支合并资源：`legacy.css` 合并旧版布局与绘图样式，IE 6–8 的 EOT 字体声明内联在 `website/ie/index.html` 的 `<head>` 中，`system-text.css` 保留系统字体和控件样式，`legacy.js` 合并路径数据与绘图器，`main.js` 合并控件、礼花、时钟脚本和时区规则。修改时不要把已合并的文件重新拆开引用。
+- 兼容页字体按分支使用：IE 6–8 使用 `<head>` 里的两款 EOT；IE 9 及以上版本和现代浏览器统一加载 `fonts-woff.css`，两份字体分别是与 EOT 相同的去 `ss01` 正文，以及把 `ss01` 数字直接映射到 `0`–`9` 的时钟数字 WOFF。兼容版统一使用独立时钟字体，不依赖 `font-feature-settings`。现代主页主字体 WOFF2 只保留正常字形及实际用到的 `calt`、`kern`、`ss01`。主字体和该 WOFF 样式表由字体脚本生成，不要手改生成结果。
 - 兼容页脚本尽量收进闭包：`main.js` 整体使用文件级闭包，不向外暴露变量；`legacy.js` 只保留供 `main.js` 检测的全局 `legacyArt`，`birthdayVectors` 放在 `legacyArt` 闭包内。`ieVersion` 由页面内联脚本定义，供两份脚本共用。
 - 兼容版时区规则由 `scripts/build_timezones.py` 从 IANA `tzdata` 生成，写入 `main.js` 的 `BEGIN GENERATED TIME ZONE DATA` 与 `END GENERATED TIME ZONE DATA` 之间，不要手改该区块。增删 `website/ie/index.html` 的时区选项或更新 `tzdata` 后，先安装 `tzdata`，再运行 `python scripts/build_timezones.py`；脚本以页面选项为准重写区块并自检。
 - 兼容版不能依赖 `Intl`，也不能从时区选项文字读取固定偏移。含夏令时的偏移统一用 `ieTimeZones.offset(zoneId, 实际时间戳)` 获取；周年零点和倒计时用真实 UTC 时间戳，生日当天按当地日历日期判断，不能按固定 24 小时窗口。生日周年锚点取当地日历日的第一个有效时刻：零点被夏令时跳过时顺延到当天实际开始，重复时取第一次出现。

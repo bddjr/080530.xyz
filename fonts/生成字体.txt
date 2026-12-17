@@ -1,30 +1,14 @@
 生成 HarmonyOS Sans SC 字体子集：HarmonyOS_Sans_SC_Regular-subset.woff2
 原始字体：D:\Desktop\fonts\HarmonyOS Sans\HarmonyOS_Sans_SC\HarmonyOS_Sans_SC_Regular.ttf
 
-两种方法都必须保留「全部 OpenType 排版特性」，否则 ss01 字形会丢失，
-倒计时字体不正确。
+使用本地 fontTools 流程。必须保留 ss01 及对应替代字形，并保留页面实际用到的
+calt、kern；其余未使用的 OpenType 特性及专用替代字形会被精简。
 
-
-========== 方法一：在线工具 ==========
-
-1. 在以下网站下载原始 ttf 字体
-https://developer.huawei.com/consumer/cn/design/resource-V1/
-
-2. 使用以下提示词让 AI 生成 chars.txt ：
-我需要字体子集化，告诉我这个网页需要哪些字。
-
-3. 在以下网站把字体子集化，记得在高级选项里勾选“保留全部 OpenType 排版特性”，然后导出 ttf
-https://deertools.cn/tools/font-subset
-
-4. 在以下网站把 ttf 转成 woff2
-https://deertools.cn/tools/ttf-to-woff2
-
-
-========== 方法二：本地 fontTools（推荐，一步完成） ==========
-
-优点：可脚本化复现、直接控制 OpenType 特性、无需手动上传。
 2026-11-06 的字体用这个方法重新生成（160 字符 / 20,968 字节）。
 2026-12-13 补齐 142 个 Windows 时区选项、生日横幅和页脚用字（435 字符 / 54,448 字节）。
+
+
+========== 本地 fontTools 流程 ==========
 
 1. 安装依赖
    python -m pip install fonttools brotli
@@ -42,29 +26,34 @@ https://deertools.cn/tools/ttf-to-woff2
      python scripts/build_subset_font.py
    默认读取起始处的原始 ttf 和 fonts/chars.txt，写完字体子集后输出
    website/fonts/HarmonyOS_Sans_SC_Regular-subset.woff2。可用 --source、--chars、
-   --output 覆盖这三个路径。脚本保留全部 OpenType 排版特性，ss01 依赖它。
+   --output 覆盖这三个路径。脚本只保留实际用到的 calt、kern、ss01 特性及其字形。
 
    更新字体后，website/index.html 的 preload 和 @font-face 保持使用同一字体文件路径，不添加 URL 参数。
 
 4. 校验（缺一不可）
      python scripts/verify_fonts.py
-   脚本校验 cmap 覆盖 chars.txt 的全部字符、主字体及 IE 正文字体保留 ss01、
-   IE 数字字体只含 0–9。
+   脚本校验 cmap 覆盖 chars.txt 的全部字符、现代主页主字体只含 calt/kern/ss01
+   并保留 ss01、兼容版正文 WOFF 和 EOT 不含 ss01 及替代字形、兼容版数字字体
+   只含 0–9。
    仍需浏览器实测：ss01 下数字宽度与默认字形不同（说明特性已生效）。
 
-5. IE 兼容页的独立倒计时字体
+5. IE 兼容页的字体
    先按上面步骤更新 HarmonyOS_Sans_SC_Regular-subset.woff2，再执行
      python scripts/build_fonts.py
      python scripts/build_countdown_font.py
-   前者生成旧版 IE 的正文字体 website/ie/fonts/harmony.eot，后者把 ss01 的
-   0–9 提取为普通数字并生成 website/ie/fonts/countdown.eot。
+   前者生成 IE 6–8 的正文字体 website/ie/fonts/harmony.eot（去掉 ss01 特性及
+   替代字形），后者把 ss01 的 0–9 提取为普通数字并生成
+   website/ie/fonts/countdown.eot。
    仅供 website/ie/index.html 使用；不要修改 website/index.html 的鸿蒙 ss01 字体设置。
-   两个脚本都会在内存中生成 WOFF，并同步重写 website/ie/css/fonts-woff.css，
-   把两份 WOFF 内嵌为 base64 data URL，不再另存独立的 .woff 文件；WOFF
-   供 IE9 及以上版本和现代浏览器使用；小于 IE9 的浏览器
-   在 website/ie/index.html 的 <head> 中通过 lt IE 9 条件注释内联 @font-face，
-   直接引用上面的两个外部 EOT 文件。
-   verify_fonts.py 会从 CSS 解码内嵌 WOFF 进行校验，不再依赖独立 WOFF 文件。
+   两个脚本都会在内存中生成 WOFF，并同步重写内嵌 base64 data URL 的
+   website/ie/css/fonts-woff.css，不再另存独立的 .woff 文件。该样式表包含：
+   - 与 EOT 相同的去了 ss01 特性及替代字形的正文 WOFF；
+   - 把 ss01 数字直接映射到 0–9 的独立时钟数字 WOFF。
+   IE 9 及以上版本和现代浏览器统一加载这份样式表，并统一使用独立的时钟字体
+   显示数字，不依赖 font-feature-settings。
+   小于 IE 9 的浏览器在 website/ie/index.html 的 <head> 中通过 lt IE 9
+   条件注释内联 @font-face，直接引用上面的两个外部 EOT 文件。
+   verify_fonts.py 会从 CSS 解码内嵌 WOFF，并校验各 IE 分支的字体加载关系。
 
    图标或矢量数据需要重建时执行（另需 skia-pathops）：
      python scripts/build_vectors.py

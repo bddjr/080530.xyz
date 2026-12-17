@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCE = Path(r'D:\Desktop\fonts\HarmonyOS Sans\HarmonyOS_Sans_SC\HarmonyOS_Sans_SC_Regular.ttf')
 DEFAULT_CHARS = ROOT / 'fonts' / 'chars.txt'
 DEFAULT_OUTPUT = ROOT / 'website' / 'fonts' / 'HarmonyOS_Sans_SC_Regular-subset.woff2'
+SS01_LAYOUT_FEATURES = ('calt', 'kern', 'ss01')
 
 
 def build(source, chars, output):
@@ -19,6 +20,7 @@ def build(source, chars, output):
     options.name_languages = ['*']
     text = chars.read_text(encoding='utf-8').replace('\r', '').replace('\n', '')
     font = TTFont(str(source), recalcTimestamp=False)
+    options.layout_features = list(SS01_LAYOUT_FEATURES)
     subsetter = subset.Subsetter(options=options)
     subsetter.populate(text=text)
     subsetter.subset(font)

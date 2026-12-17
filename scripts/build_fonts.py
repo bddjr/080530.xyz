@@ -1,9 +1,10 @@
-"""Build the IE fonts and the inline-WOFF stylesheet from the current WOFF2 subset."""
+"""Build the IE fonts and inline-WOFF stylesheet from the current WOFF2 subset."""
 from base64 import b64encode
 from io import BytesIO
 from pathlib import Path
 import struct
 
+from fontTools import subset
 from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).resolve().parent
@@ -34,25 +35,44 @@ def eot(ttf):
     return header + ttf
 
 
+def font_face(family, data):
+    encoded = b64encode(data).decode('ascii')
+    return (
+        "@font-face {\n"
+        "  font-family: '%s';\n"
+        "  font-style: normal;\n"
+        "  font-weight: 400;\n"
+        "  font-display: swap;\n"
+        "  src: url(data:font/woff;base64,%s) format('woff');\n"
+        "}\n" % (family, encoded)
+    )
+
+
 def write_woff_css(harmony_woff, countdown_woff):
-    parts = ['/* Compatibility page: WOFF fonts for IE 9+ and modern browsers. */']
+    parts = ['/* Compatibility page: legacy body WOFF (no ss01) plus a mapped clock-digit WOFF. */']
     for family, data in zip(IE_FAMILIES, (harmony_woff, countdown_woff)):
-        encoded = b64encode(data).decode('ascii')
-        parts.append(
-            "@font-face {\n"
-            "  font-family: '%s';\n"
-            "  font-style: normal;\n"
-            "  font-weight: 400;\n"
-            "  font-display: swap;\n"
-            "  src: url(data:font/woff;base64,%s) format('woff');\n"
-            "}\n" % (family, encoded)
-        )
+        parts.append(font_face(family, data))
     WOFF_CSS.parent.mkdir(parents=True, exist_ok=True)
     WOFF_CSS.write_text('\n'.join(parts), encoding='utf-8', newline='\n')
 
 
+def strip_ss01(font):
+    """Remove the ss01 feature and its alternate-only glyphs from a copy of the subset."""
+    tags = [record.FeatureTag for record in font['GSUB'].table.FeatureList.FeatureRecord]
+    options = subset.Options()
+    options.layout_features = [tag for tag in tags if tag != 'ss01']
+    options.layout_closure = False
+    options.name_IDs = ['*']
+    options.name_legacy = True
+    options.name_languages = ['*']
+    subsetter = subset.Subsetter(options=options)
+    subsetter.populate(unicodes=list(font.getBestCmap()))
+    subsetter.subset(font)
+
+
 def make_harmony_font():
     f = TTFont(SOURCE, recalcTimestamp=False)
+    strip_ss01(f)
     f.flavor = None
     data = BytesIO()
     f.save(data)
