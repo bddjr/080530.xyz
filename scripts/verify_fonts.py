@@ -84,6 +84,13 @@ def main():
         for declaration in re.findall(r'(?:font-family|font)\s*:\s*([^;}]+)', css):
             if 'HarmonyOS' in declaration:
                 check(',' not in declaration, f'{name} must not add fallbacks to bundled fonts: {declaration.strip()}')
+    modern_css = (ROOT / 'website' / 'css' / 'style.css').read_text(encoding='utf-8')
+    for declaration in re.findall(r'(?:font-family|font)\s*:\s*([^;}]+)', modern_css):
+        if 'HarmonyOS' in declaration:
+            check(',' not in declaration,
+                  'Modern page must not add fallbacks to its bundled font: ' + declaration.strip())
+    check('font-feature-settings: "ss01" 1' in modern_css,
+          'Modern page must enable ss01 through font-feature-settings')
     print('Fonts OK: trimmed modern WOFF2 and unified compatibility WOFF/EOT fonts verified.')
 
 

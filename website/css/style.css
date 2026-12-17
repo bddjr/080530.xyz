@@ -75,8 +75,7 @@ body {
   place-items: center;
   grid-template-columns: minmax(0, 1fr);
   color: var(--text);
-  font: 16px/1.5 "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-        "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  font: 16px/1.5 "HarmonyOS Sans SC";
   background: radial-gradient(ellipse 67% 80% at 0 5%, var(--blush), transparent 83%),
               radial-gradient(ellipse 63% 70% at 100% 98%, var(--peach), transparent 79%);
 }
