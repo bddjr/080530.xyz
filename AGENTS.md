@@ -13,7 +13,7 @@
 - 兼容页按 HTML 分支合并资源：`legacy.css` 合并旧版布局与绘图样式，IE 6–8 的 EOT 字体声明内联在 `website/ie/index.html` 的 `<head>` 中，`system-text.css` 保留系统字体和控件样式，`legacy.js` 合并路径数据与绘图器，`main.js` 合并控件、礼花、时钟脚本和时区规则。修改时不要把已合并的文件重新拆开引用。
 - 兼容页脚本尽量收进闭包：`main.js` 整体使用文件级闭包，不向外暴露变量；`legacy.js` 只保留供 `main.js` 检测的全局 `legacyArt`，`birthdayVectors` 放在 `legacyArt` 闭包内。`ieVersion` 由页面内联脚本定义，供两份脚本共用。
 - 兼容版时区规则由 `scripts/build_timezones.py` 从 IANA `tzdata` 生成，写入 `main.js` 的 `BEGIN GENERATED TIME ZONE DATA` 与 `END GENERATED TIME ZONE DATA` 之间，不要手改该区块。增删 `website/ie/index.html` 的时区选项或更新 `tzdata` 后，先安装 `tzdata`，再运行 `python scripts/build_timezones.py`；脚本以页面选项为准重写区块并自检。
-- 兼容版不能依赖 `Intl`，也不能从时区选项文字读取固定偏移。含夏令时的偏移统一用 `ieTimeZones.offset(zoneId, 实际时间戳)` 获取；周年零点和倒计时用真实 UTC 时间戳，生日当天按当地日历日期判断，不能按固定 24 小时窗口。
+- 兼容版不能依赖 `Intl`，也不能从时区选项文字读取固定偏移。含夏令时的偏移统一用 `ieTimeZones.offset(zoneId, 实际时间戳)` 获取；周年零点和倒计时用真实 UTC 时间戳，生日当天按当地日历日期判断，不能按固定 24 小时窗口。生日周年锚点取当地日历日的第一个有效时刻：零点被夏令时跳过时顺延到当天实际开始，重复时取第一次出现。
 
 ## 字体与验证
 

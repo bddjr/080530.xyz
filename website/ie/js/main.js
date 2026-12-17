@@ -580,16 +580,30 @@ var birthdayConfetti = (function () {
     function localTime(timestamp) {
         return new Date(timestamp.getTime()+ieTimeZones.offset(zoneId,timestamp.getTime()));
     }
+    var midnightCache = {};
     function localMidnight(year, month, date) {
-        // Solve local wall-clock midnight against the real zone offset. Three
-        // passes match the modern page and settle every regular DST boundary.
-        var naive = Date.UTC(year,month,date), timestamp = naive;
-        for (var i=0; i<3; i++) {
-            var next = naive-ieTimeZones.offset(zoneId,timestamp);
-            if (next === timestamp) break;
-            timestamp = next;
+        var key = zoneId+'|'+year+'|'+month+'|'+date, naive = Date.UTC(year,month,date);
+        if (Object.prototype.hasOwnProperty.call(midnightCache,key)) return midnightCache[key];
+        // DST can skip or repeat local midnight. Collect the offsets active
+        // around the date, then choose the earliest instant on or after it.
+        var offsets = [], i, pass, candidate, best = null;
+        function addOffset(value) {
+            for (var j=0; j<offsets.length; j++) if (offsets[j] === value) return;
+            offsets.push(value);
         }
-        return timestamp;
+        for (i=-48; i<=48; i+=6) addOffset(ieTimeZones.offset(zoneId,naive+i*3600000));
+        for (pass=0; pass<3; pass++) {
+            var known = offsets.slice(0);
+            for (i=0; i<known.length; i++) addOffset(ieTimeZones.offset(zoneId,naive-known[i]));
+        }
+        for (i=0; i<offsets.length; i++) {
+            candidate = naive-offsets[i];
+            if (candidate+ieTimeZones.offset(zoneId,candidate) >= naive &&
+                (best === null || candidate < best)) best = candidate;
+        }
+        if (best === null) best = naive-ieTimeZones.offset(zoneId,naive);
+        midnightCache[key] = best;
+        return best;
     }
     var SETTINGS_KEY = 'ieSettings';
     function readSettings() {
@@ -675,11 +689,18 @@ var birthdayConfetti = (function () {
     }
 
     function weekday(d) { return '星期'+'日一二三四五六'.charAt(d.getUTCDay()); }
-    function parseBirth(s) {
+    function parseBirth(s, saved) {
         var a = /^(\d{4})-(\d\d?)-(\d\d?)$/.exec(s.replace(/\//g,'-'));
-        if (!a || !allowedYear(+a[1])) return null;
-        var d = new Date(Date.UTC(+a[1], a[2]-1, +a[3]));
-        return d <= todayDate() && d.getUTCMonth() == a[2]-1 && d.getUTCDate() == +a[3] ? d : null;
+        if (!a) return null;
+        var year = +a[1], d = new Date(Date.UTC(year, a[2]-1, +a[3]));
+        if (d.getUTCMonth() != a[2]-1 || d.getUTCDate() != +a[3]) return null;
+        var today = todayDate(), todayMs = today.getTime();
+        if (saved) {
+            // A date saved as "today" in another zone can still be tomorrow here.
+            return d <= todayMs+day && (allowedYear(year) ||
+                (year === today.getUTCFullYear()+1 && d > todayMs)) ? d : null;
+        }
+        return allowedYear(year) && d <= todayMs ? d : null;
     }
     function anniversary(y) {
         var m = birth.getUTCMonth();
@@ -713,7 +734,7 @@ var birthdayConfetti = (function () {
         text('hours',pad(Math.floor(left/3600)%24));
         text('minutes',pad(Math.floor(left/60)%60));
         text('seconds',pad(left%60));
-        var percent = 100*(nowMs-prev)/(next-prev);
+        var percent = nowMs < birthTs ? 0 : 100*(nowMs-prev)/(next-prev);
         text('journeyText',Math.floor(percent)+'%');
         journeyFraction = Math.max(0,Math.min(1,percent/100));
         if (legacyIE) {
@@ -734,10 +755,15 @@ var birthdayConfetti = (function () {
         root.setAttribute('data-mood', today ? 'birthday' : left < 8*86400 ? 'soon' : 'normal');
         if (today !== celebrating) {
             celebrating = today;
-            el('birthdayBanner').className = today ? 'birthday-banner show' : 'birthday-banner';
+            var banner = el('birthdayBanner');
+            if (today) {
+                if ((' '+banner.className+' ').indexOf(' show ') === -1) banner.className += ' show';
+            } else {
+                banner.className = (' '+banner.className+' ').replace(' show ',' ').replace(/^\s+|\s+$/g,'');
+            }
             if (legacyIE) legacyLayout();
             else center();
-            if (window.birthdayConfetti) {
+            if (birthdayConfetti) {
                 if (today) birthdayConfetti.fire();
                 else birthdayConfetti.stop();
             }
@@ -765,7 +791,7 @@ var birthdayConfetti = (function () {
         zone.value = values[1] || 'Asia/Shanghai';
         if (zone.selectedIndex < 0) zone.value = 'Asia/Shanghai';
         zoneId = zone.value;
-        birth = parseBirth(values[0] || '') || new Date(Date.UTC(defaultYear,4,30));
+        birth = parseBirth(values[0] || '', true) || new Date(Date.UTC(defaultYear,4,30));
         theme = values[2] === 'dark' ? 'dark' : 'light';
         for (var i=0; i<radios.length; i++) radios[i].checked = radios[i].value === theme;
         update();
@@ -820,8 +846,32 @@ var birthdayConfetti = (function () {
     }
     function positionCalendar() {
         var rect = trigger.getBoundingClientRect();
-        var side = rect.top < calendar.offsetHeight+10 && root.clientHeight-rect.bottom > rect.top ? 'below' : '';
-        if (calendar.className !== side) calendar.className = side;
+        if (!legacyIE) {
+            // Keep the CSS-path calendar inside the viewport. When neither side
+            // fits, scroll the calendar itself instead of moving the page.
+            var viewport = root.clientHeight || window.innerHeight;
+            var scrollTop = calendar.scrollTop;
+            calendar.style.maxHeight = '';
+            calendar.style.overflowY = '';
+            var height = calendar.offsetHeight;
+            var above = Math.max(0,rect.top-16);
+            var below = Math.max(0,viewport-rect.bottom-16);
+            var fitsAbove = above >= height, fitsBelow = below >= height;
+            var placeBelow = !fitsAbove && (fitsBelow || below > above);
+            calendar.className = placeBelow ? 'below' : '';
+            if (!fitsAbove && !fitsBelow) {
+                var cs = window.getComputedStyle ? window.getComputedStyle(calendar) : calendar.currentStyle;
+                var extra = (parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+
+                    (parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);
+                calendar.style.maxHeight = Math.max(0,Math.floor((placeBelow ? below : above)-extra))+'px';
+                calendar.style.overflowY = 'auto';
+            }
+            calendar.scrollTop = Math.min(scrollTop,
+                Math.max(0,calendar.scrollHeight-calendar.clientHeight));
+        } else {
+            var side = rect.top < calendar.offsetHeight+10 && root.clientHeight-rect.bottom > rect.top ? 'below' : '';
+            if (calendar.className !== side) calendar.className = side;
+        }
         // The date button is on the right, so anchor the popup to the field's right edge.
         calendar.style.right = '0px';
         calendar.style.left = 'auto';
@@ -927,14 +977,17 @@ var birthdayConfetti = (function () {
     for (var month=0; month<12; month++) {
         monthList.options[month] = new Option((month+1)+' 月',String(month));
     }
-    trigger.onclick = function () {
+    trigger.onclick = function (event) {
         if (zoneOpen) hideList();
         if (calendar.style.display === 'block') { closeCalendar(false); return; }
         showMonth(birth.getUTCFullYear(),birth.getUTCMonth());
         calendar.style.display = 'block';
         trigger.setAttribute('aria-expanded','true');
         positionCalendar();
-        if (page.className === 'page keyboard') (yearList.captionButton || yearList).focus();
+        if (page.className === 'page keyboard' ||
+            (event && (event.type === 'keydown' || event.type === 'keyup'))) {
+            (yearList.captionButton || yearList).focus();
+        }
     };
     yearList.onchange = function () { showMonth(+yearList.value,+monthList.value); };
     monthList.onchange = drawCalendar;
@@ -945,6 +998,7 @@ var birthdayConfetti = (function () {
     document.onkeydown = function (event) {
         var key = (event || window.event).keyCode;
         if (key === 9 || (key >= 37 && key <= 40)) page.className = 'page keyboard';
+        if (openList && key === 9) closeMonthList(true);
         if (zoneOpen && (key === 27 || key === 9)) {
             hideList();
             zoneName.focus();
@@ -982,8 +1036,20 @@ var birthdayConfetti = (function () {
         timerId = setTimeout(tick, 1001 - date.getMilliseconds());
         render(date);
     };
+    function resizePage() {
+        if (legacyIE) {
+            legacyLayout();
+        } else {
+            center();
+            centerZoneName();
+            if (calendar.style.display === 'block') positionCalendar();
+        }
+    }
     function start() {
-        window.onresize = legacyIE ? legacyLayout : center;
+        window.onresize = resizePage;
+        if (!legacyIE) window.onscroll = function () {
+            if (calendar.style.display === 'block') positionCalendar();
+        };
         load(saved ? saved.split('|') : []);
         window.onresize();
         centerZoneName();

@@ -61,21 +61,27 @@
   let targetTs = null;    // 下次生日时刻
   let targetYear = 0;     // 下次生日所在年份
 
-  /* 生日纪念日 00:00 只取决于「年份 + 生日 + 时区」，缓存后
-     每秒的 tick 不必再重复做 Intl 时区换算。 */
+  /* 生日纪念日取当地日历日的第一个时刻。零点可能被夏令时跳过或重复，
+     先把附近的偏移都列出来，再选不早于当地零点的最早候选时刻。 */
   const anniversaryCache = new Map();
   const anniversaryTs = (year, tz) => {
     const key = `${year}|${tz}`;
     if (anniversaryCache.has(key)) return anniversaryCache.get(key);
     const day = clampedDay(year, BIRTH.month, BIRTH.day);
     const naive = Date.UTC(year, BIRTH.month - 1, day);
-    let ts = naive;
-    for (let i = 0; i < 3; i++) {
-      const off = getOffsetMinutes(tz, new Date(ts));
-      const next = naive - off * 60000;
-      if (next === ts) break;
-      ts = next;
+    const offsets = new Set();
+    const learn = stamp => offsets.add(getOffsetMinutes(tz, new Date(stamp)));
+    for (let hour = -48; hour <= 48; hour += 6) learn(naive + hour * 3600000);
+    for (let pass = 0; pass < 3; pass++) {
+      for (const offset of Array.from(offsets)) learn(naive - offset * 60000);
     }
+    let ts = null;
+    for (const offset of offsets) {
+      const candidate = naive - offset * 60000;
+      if (candidate + getOffsetMinutes(tz, new Date(candidate)) * 60000 >= naive &&
+          (ts === null || candidate < ts)) ts = candidate;
+    }
+    if (ts === null) ts = naive - getOffsetMinutes(tz, new Date(naive)) * 60000;
     anniversaryCache.set(key, ts);
     return ts;
   };
@@ -138,25 +144,23 @@
     if (calendar.hidden) return;
     const rect = picker.getBoundingClientRect();
     const scrollTop = calendar.scrollTop;
-    // 换算成文档坐标，按页面高度而不是窗口高度判断放不放得下。
     const fieldTop = rect.top + scrollY;
     const fieldBottom = rect.bottom + scrollY;
     const pageHeight = document.body.getBoundingClientRect().bottom + scrollY;
+    const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
     // 先清掉上一次的限制，量出日历完整高度。
     calendar.style.maxHeight = '';
     const height = calendar.offsetHeight;
-    const above = fieldTop - calendarGap * 2;
-    const below = pageHeight - fieldBottom - calendarGap * 2;
-    if (pageHeight >= height + calendarGap * 2) {
-      // 页面放得下整张日历时只做上下翻转，高度交给页面滚动，不在日历内部出现滚动条。
-      calendar.className = above >= height ? '' : 'below';
-      calendar.style.maxHeight = '';
-    } else {
-      // 页面自身也放不下完整日历，才在空间更大的一侧改为日历内部滚动。
-      const placeBelow = above < height && (below >= height || below > above);
-      calendar.className = placeBelow ? 'below' : '';
-      calendar.style.maxHeight = Math.max(0, Math.floor(placeBelow ? below : above)) + 'px';
-    }
+    // 既不超出页面，也不超出当前视口；两侧都放不下时在空间较大的一侧内部滚动。
+    const above = Math.max(0, Math.min(rect.top - calendarGap * 2, fieldTop - calendarGap * 2));
+    const below = Math.max(0, Math.min(viewportHeight - rect.bottom - calendarGap * 2,
+      pageHeight - fieldBottom - calendarGap * 2));
+    const fitsAbove = above >= height;
+    const fitsBelow = below >= height;
+    const placeBelow = !fitsAbove && (fitsBelow || below > above);
+    calendar.className = placeBelow ? 'below' : '';
+    calendar.style.maxHeight = fitsAbove || fitsBelow ? '' :
+      Math.max(0, Math.floor(placeBelow ? below : above)) + 'px';
     calendar.scrollTop = Math.min(scrollTop,
       Math.max(0, calendar.scrollHeight - calendar.clientHeight));
   };
@@ -366,7 +370,8 @@
     /* 生日旅程：复用已缓存的锚点算进度，不额外读取系统时钟 */
     const prevTs = anniversaryTs(targetYear - 1, currentTz);
     const span = targetTs - prevTs;
-    const progress = span > 0 ? Math.min(1, Math.max(0, (nowMs - prevTs) / span)) : 0;
+    const progress = nowMs >= birthTs && span > 0
+      ? Math.min(1, Math.max(0, (nowMs - prevTs) / span)) : 0;
     journeyEl.style.setProperty('--p', progress.toFixed(4));
     setText('journeyText', `${Math.floor(progress * 100)}%`);
 
@@ -525,9 +530,15 @@
     syncCalendar(getParts(date, currentTz));
     try {
       const saved = localStorage.getItem(BIRTH_KEY);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(saved) && saved <= birthdayInput.max) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(saved)) {
         const [year, month, day] = saved.split('-').map(Number);
-        if (allowedYear(year) && isValidDate(year, month, day)) BIRTH = { year, month, day };
+        const savedDay = Date.UTC(year, month - 1, day);
+        const localToday = Date.UTC(today.year, today.month - 1, today.day);
+        const earliestYear = Math.max(firstCalendarYear, today.year - 200);
+        // A date saved as "today" in another zone can still be tomorrow here.
+        if (isValidDate(year, month, day) &&
+            (year === DEFAULT_BIRTH.year || year >= earliestYear) &&
+            savedDay <= localToday + 86400000) BIRTH = { year, month, day };
       }
     } catch (e) {}
     birthdayInput.value = dateValue(BIRTH);
