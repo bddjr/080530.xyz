@@ -508,6 +508,8 @@ var birthdayConfetti = (function () {
             // Let the opening click finish before transferring focus to the list.
             window.setTimeout(function () { if (zoneOpen) zone.focus(); }, 0);
         };
+        // Keep the click layer separate from zoneName: updating its text replaces its children.
+        if (ieVersion < 9) addHitSurface(zone.parentNode).onclick = zoneName.onclick;
         zoneName.onkeydown = function (e) {
             var key = (e || window.event).keyCode;
             if (key === 13 || key === 32) { zoneName.onclick(); return false; }
@@ -820,11 +822,12 @@ var birthdayConfetti = (function () {
     var yearList = el('calYear'), monthList = el('calMonth'), days = el('calDays');
     var calendarToday, lastYear, browsingYear, defaultYear = 2008, firstCalendarYear = 1583;
     var calendarArt = el('calendarArt'), openList, calendarHover;
-    function calendarHitSurface(node) {
+    function addHitSurface(node) {
         var hit = document.createElement('span');
-        hit.className = 'calendar-hit';
+        hit.className = 'legacy-hit';
         hit.setAttribute('aria-hidden','true');
         node.appendChild(hit);
+        return hit;
     }
     function hoverCalendarButton(button) {
         if (button === calendarHover) return;
@@ -876,9 +879,9 @@ var birthdayConfetti = (function () {
     if (calendarArt) {
         bindMonthList(yearList);
         bindMonthList(monthList);
-        calendarHitSurface(trigger.parentNode);
+        addHitSurface(trigger.parentNode);
         var buttons = ['prevMonth','calYearButton','calMonthButton','nextMonth','todayDate','cancelDate'];
-        for (var b=0; b<buttons.length; b++) calendarHitSurface(el(buttons[b]));
+        for (var b=0; b<buttons.length; b++) addHitSurface(el(buttons[b]));
         calendar.onmouseover = function (event) {
             event = event || window.event;
             var target = event.target || event.srcElement;
@@ -988,7 +991,7 @@ var birthdayConfetti = (function () {
                 button.onclick = selectDay;
                 ButtonCompat.enhance(button);
                 button.appendChild(document.createTextNode(String(n)));
-                if (calendarArt) calendarHitSurface(button);
+                if (calendarArt) addHitSurface(button);
                 cell.appendChild(button);
             } else if (button.dayNumber !== n) button.firstChild.nodeValue = String(n);
             button.dayNumber = n;

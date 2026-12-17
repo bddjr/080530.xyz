@@ -14,7 +14,9 @@ body, .ui-button, input, select, option, table {
 /* The shadow remains visible through the date field while the popup is open. */
 #datePicker.calendar-open #birthday, .dark #datePicker.calendar-open #birthday { background: transparent; }
 /* A painted, fully transparent child lets the old hit tester see empty padding. */
-.calendar-hit { position: absolute; display: block; left: 0; top: 0; width: 100%; height: 100%; background: white; filter: alpha(opacity=0); }
+.legacy-hit { position: absolute; display: block; left: 0; top: 0; width: 100%; height: 100%; background: white; filter: alpha(opacity=0); }
+.time-zone .legacy-hit { cursor: pointer; }
+.time-zone #tz { z-index: 1; }
 #datePicker #openCalendar { z-index: 2; }
 #calendar .calendar-grid, #calendar .calendar-foot { position: relative; z-index: 1; zoom: 1; }
 /* Reserve the weekday header and six weeks even while the dates are changing. */
