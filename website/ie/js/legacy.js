@@ -682,8 +682,8 @@ var birthdayVectors = {
         document.getElementById(id).innerHTML = content;
     }
     function showThemeArt(host,key,render,variant) {
-        // Build each theme when it is first shown. VML created inside a hidden
-        // element can fail to paint, so keep both layers in their original parent.
+        // On first use build the new layer before hiding the old one. VML
+        // initialized in display:none can fail to paint on the first reveal.
         if (host.artKey !== key) {
             host.innerHTML = '';
             host.artKey = key;
@@ -801,7 +801,8 @@ var birthdayVectors = {
         out += icon('flag',a.pad,a.journeyY+(a.stacked ? 1 : 2),20,20,accent);
         return out;
     }
-    // The illustrations keep their colours across themes. Rebuild paths only when resized.
+    // Moving the artwork never rebuilds it. IE7 can also shrink its existing
+    // paths; IE8 Standards can leave stale gradients after changing their boxes.
     function illustration(parent,name,x,y,w,h) {
         var layer = document.getElementById(name+'Art');
         if (!layer) {
@@ -813,10 +814,20 @@ var birthdayVectors = {
         }
         layer.style.left = x+'px';
         layer.style.top = y+'px';
-        if (layer.artWidth !== w) {
+        if (layer.artWidth === w && layer.artHeight === h) return;
+        var data = birthdayVectors[name], paths = data[1], nodes = layer.childNodes;
+        if (ieVersion === 7 && nodes.length === paths.length && w < layer.artWidth && h < layer.artHeight) {
+            for (var i=0; i<paths.length; i++) {
+                var p = paths[i], node = nodes[i];
+                node.style.width = w+'px';
+                node.style.height = h+'px';
+                if (p[2] !== 'none') node.strokeweight = Math.max(.6,p[3]*w/data[0][0])+'px';
+            }
+        } else {
             layer.innerHTML = icon(name,0,0,w,h,accent);
-            layer.artWidth = w;
         }
+        layer.artWidth = w;
+        layer.artHeight = h;
     }
     function paintSymbol(name,top,size,color) {
         showThemeArt(document.getElementById('art-'+name),top+'|'+size,function () {

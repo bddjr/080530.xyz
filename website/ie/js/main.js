@@ -1114,7 +1114,9 @@ var birthdayConfetti = (function () {
     };
     function resizePage() {
         if (legacyIE) {
-            legacyLayout();
+            // Old IE can raise resize events without changing the viewport.
+            if (legacyViewportWidth !== (root.clientWidth || document.body.clientWidth) ||
+                    legacyViewportHeight !== root.clientHeight) legacyLayout();
         } else {
             center();
             centerZoneName();
