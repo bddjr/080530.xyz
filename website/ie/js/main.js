@@ -480,7 +480,7 @@ var birthdayConfetti = (function () {
     if (legacyIE) {
         heart = addSymbol(fill.parentNode,'heart',true);
         addSymbol(el('nowText').parentNode,'clock');
-        addSymbol(el('reset').parentNode,'reset');
+        addSymbol(el('reset'),'reset');
         addSymbol(el('countdownTitle'),'rays',true);
         var footer = el('footer');
         addSymbol(footer.getElementsByTagName('a')[0],'github');
@@ -532,6 +532,13 @@ var birthdayConfetti = (function () {
         zone.style.top = '';
         zone.parentNode.style.zIndex = '';
     }
+    var legacyViewportWidth, legacyViewportHeight, legacyPaperHeight;
+    function paintLegacyPage() {
+        legacyArt(theme,root.className === 'dark');
+        if (calendar.style.display === 'block') positionCalendar();
+        legacyArt.background(legacyPaperHeight);
+        legacyArt.progress(fill,heart,journeyFraction);
+    }
     function legacyLayout(recheck) {
         var viewport = root.clientWidth || document.body.clientWidth;
         if (layoutBusy || !viewport) return;
@@ -551,10 +558,10 @@ var birthdayConfetti = (function () {
             if (bodyStyle.paddingTop !== top+'px') bodyStyle.paddingTop = top+'px';
             if (bodyStyle.paddingBottom !== bottom+'px') bodyStyle.paddingBottom = bottom+'px';
             if (birth) {
-                legacyArt(theme,root.className === 'dark');
-                if (calendar.style.display === 'block') positionCalendar();
-                legacyArt.background(height);
-                legacyArt.progress(fill,heart,journeyFraction);
+                legacyViewportWidth = viewport;
+                legacyViewportHeight = root.clientHeight;
+                legacyPaperHeight = height;
+                paintLegacyPage();
             }
         } finally {
             layoutBusy = false;
@@ -774,7 +781,11 @@ var birthdayConfetti = (function () {
         var className = theme === 'dark' ? 'dark' : '';
         if (root.className === className) return;
         root.className = className;
-        if (legacyIE) legacyLayout();
+        if (legacyIE) {
+            if (legacyPaperHeight && legacyViewportWidth === (root.clientWidth || document.body.clientWidth) &&
+                    legacyViewportHeight === root.clientHeight) paintLegacyPage();
+            else legacyLayout();
+        }
     }
     function saveSettings() {
         writeSettings([dateString(birth),zone.value,theme].join('|'));
@@ -808,7 +819,21 @@ var birthdayConfetti = (function () {
     var picker = el('datePicker'), calendar = el('calendar'), trigger = el('openCalendar');
     var yearList = el('calYear'), monthList = el('calMonth'), days = el('calDays');
     var calendarToday, lastYear, browsingYear, defaultYear = 2008, firstCalendarYear = 1583;
-    var calendarArt = el('calendarArt'), openList;
+    var calendarArt = el('calendarArt'), openList, calendarHover;
+    function calendarHitSurface(node) {
+        var hit = document.createElement('span');
+        hit.className = 'calendar-hit';
+        hit.setAttribute('aria-hidden','true');
+        node.appendChild(hit);
+    }
+    function hoverCalendarButton(button) {
+        if (button === calendarHover) return;
+        if (calendarHover) calendarHover.className = calendarHover.className.replace(' is-hovered','');
+        calendarHover = button;
+        // The year and month captions act like selects: only their border changes.
+        if (button && button !== yearList.captionButton && button !== monthList.captionButton) button.className += ' is-hovered';
+        if (calendarArt) legacyArt.calendarHover(calendar,button);
+    }
     function closeMonthList(focus) {
         if (!openList) return;
         var list = openList;
@@ -823,7 +848,9 @@ var birthdayConfetti = (function () {
         button.setAttribute('aria-label',list.getAttribute('aria-label'));
         button.setAttribute('aria-expanded','false');
         button.setAttribute('aria-controls',list.id);
-        button.appendChild(document.createElement('span'));
+        var caption = document.createElement('span');
+        caption.className = 'calendar-caption-text';
+        button.appendChild(caption);
         list.parentNode.insertBefore(button,list);
         list.captionButton = button;
         list.size = 7;
@@ -849,6 +876,19 @@ var birthdayConfetti = (function () {
     if (calendarArt) {
         bindMonthList(yearList);
         bindMonthList(monthList);
+        calendarHitSurface(trigger.parentNode);
+        var buttons = ['prevMonth','calYearButton','calMonthButton','nextMonth','todayDate','cancelDate'];
+        for (var b=0; b<buttons.length; b++) calendarHitSurface(el(buttons[b]));
+        calendar.onmouseover = function (event) {
+            event = event || window.event;
+            var target = event.target || event.srcElement;
+            while (target && target !== calendar) {
+                if (typeof target.className === 'string' && (' '+target.className+' ').indexOf(' ui-button ') !== -1) break;
+                target = target.parentNode;
+            }
+            hoverCalendarButton(target && target !== calendar ? target : null);
+        };
+        calendar.onmouseleave = function () { hoverCalendarButton(null); };
     } else if (ieVersion === 9) {
         yearList.onfocus = monthList.onfocus = function () { this.parentNode.className = 'calendar-select focused'; };
         yearList.onblur = monthList.onblur = function () { this.parentNode.className = 'calendar-select'; };
@@ -884,7 +924,10 @@ var birthdayConfetti = (function () {
         // The date button is on the right, so anchor the popup to the field's right edge.
         calendar.style.right = '0px';
         calendar.style.left = 'auto';
-        if (calendarArt) legacyArt.calendar(calendar,calendarArt);
+        if (calendarArt) {
+            legacyArt.calendar(calendar,calendarArt);
+            legacyArt.calendarHover(calendar,calendarHover);
+        }
     }
     function allowedYear(year) {
         var current = todayDate().getUTCFullYear();
@@ -896,7 +939,9 @@ var birthdayConfetti = (function () {
     }
     function closeCalendar(restoreFocus) {
         closeMonthList(false);
+        hoverCalendarButton(null);
         calendar.style.display = 'none';
+        if (calendarArt) legacyArt.hideCalendarShadow();
         trigger.setAttribute('aria-expanded','false');
         if (restoreFocus) trigger.focus();
     }
@@ -933,6 +978,7 @@ var birthdayConfetti = (function () {
             button = cell.firstChild;
             n = k-first+1;
             if (n < 1 || n > count) {
+                if (button && button === calendarHover) hoverCalendarButton(null);
                 if (button) cell.removeChild(button);
                 continue;
             }
@@ -942,18 +988,22 @@ var birthdayConfetti = (function () {
                 button.onclick = selectDay;
                 ButtonCompat.enhance(button);
                 button.appendChild(document.createTextNode(String(n)));
+                if (calendarArt) calendarHitSurface(button);
                 cell.appendChild(button);
             } else if (button.dayNumber !== n) button.firstChild.nodeValue = String(n);
             button.dayNumber = n;
             button.title = dateLabel(new Date(d));
             var disabled = !selectable || d > today;
             var state = disabled ? ' is-disabled' : d === birth.getTime() ? ' selected' : d === today ? ' today' : '';
+            if (button === calendarHover) state += ' is-hovered';
             if (button.className !== 'ui-button'+state) button.className = 'ui-button'+state;
             if (button.getAttribute('aria-disabled') !== String(disabled)) ButtonCompat.setDisabled(button,disabled);
         }
         if (calendar.style.display === 'block') {
-            if (calendarArt) legacyArt.calendarMarks(calendar);
-            else positionCalendar();
+            if (calendarArt) {
+                legacyArt.calendarMarks(calendar);
+                legacyArt.calendarHover(calendar,calendarHover);
+            } else positionCalendar();
         }
     }
     function showMonth(y,m) {

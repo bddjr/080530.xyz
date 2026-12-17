@@ -199,6 +199,7 @@ select, a, #zoneName, .theme-option input { outline: none; }
 #calendar .calendar-select option { background: #fffcfb; color: #462f39; }
 .dark #calendar .calendar-select option { background: #342531; color: #fff0ee; }
 #calendar .calendar-select select:hover { border-color: #e54868; }
+.dark #calendar .calendar-select select:hover { border-color: #ff91a5; }
 #calendar .calendar-head { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; -ms-flex-pack: center; justify-content: center; }
 #calendar .calendar-head > * + * { margin-left: 6px; }
 @media (max-width: 1000px) {

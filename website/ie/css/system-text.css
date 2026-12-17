@@ -8,17 +8,25 @@ body, .ui-button, input, select, option, table {
 }
 
 /* IE6-8: the native list is only visible while choosing a year or month. */
-#datePicker #calendar { background: transparent; border: 0; }
+#datePicker #calendar { z-index: 2; background: transparent; border: 0; }
+/* The shadow shares the settings card's stack, below both rows of controls. */
+#calendarShadow { display: none; position: absolute; z-index: 0; overflow: hidden; }
+/* The shadow remains visible through the date field while the popup is open. */
+#datePicker.calendar-open #birthday, .dark #datePicker.calendar-open #birthday { background: transparent; }
+/* A painted, fully transparent child lets the old hit tester see empty padding. */
+.calendar-hit { position: absolute; display: block; left: 0; top: 0; width: 100%; height: 100%; background: white; filter: alpha(opacity=0); }
+#datePicker #openCalendar { z-index: 2; }
 #calendar .calendar-grid, #calendar .calendar-foot { position: relative; z-index: 1; zoom: 1; }
 /* Reserve the weekday header and six weeks even while the dates are changing. */
 #calendar .calendar-grid { height: 236px; }
 #calendar .calendar-grid table { height: 100%; }
 #calendar .calendar-head { position: relative; z-index: 2; width: 246px; height: 32px; margin: 0 auto 8px; }
-#datePicker #calendar .ui-button { background: transparent; font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif; }
+#datePicker #calendar .ui-button { position: relative; background: transparent; font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif; }
 #datePicker #calendar .calendar-head .ui-button { position: absolute; top: 0; width: 34px; height: 32px; }
 #calendar #prevMonth { left: 0; }
 #calendar #nextMonth { right: 0; }
-#datePicker #calendar .calendar-select .ui-button { width: 88px; left: 40px; color: #462f39; }
+#datePicker #calendar .calendar-select .ui-button { width: 88px; left: 40px; color: #462f39; text-align: left; }
+#calendar .calendar-caption-text { margin-left: 9px; }
 #datePicker #calendar #calMonthButton { width: 72px; left: 134px; }
 .dark #datePicker #calendar .calendar-select .ui-button { color: #fff0ee; }
 #datePicker #calendar select { display: none; position: absolute; top: 34px; left: 40px; width: 96px; height: 144px; z-index: 3; text-align: left; font-family: 'Microsoft YaHei', SimSun, Arial, sans-serif; }
@@ -29,8 +37,12 @@ body, .ui-button, input, select, option, table {
 .tight #datePicker #calendar #calMonthButton { width: 70px; left: 124px; }
 .tight #datePicker #calendar #calYear { left: 34px; }
 .tight #datePicker #calendar #calMonth { left: 124px; }
+#datePicker #calendar .ui-button.is-hovered { color: #c83152; }
+.dark #datePicker #calendar .ui-button.is-hovered { color: #ff91a5; }
 #datePicker #calendar .ui-button.selected { color: white; }
 .dark #datePicker #calendar .ui-button.selected { color: #342531; }
+#datePicker #calendar .ui-button.is-disabled,
+.dark #datePicker #calendar .ui-button.is-disabled { color: #a49399; }
 
 /* Keep IE6's vertical alignment; only widen the gap before its label. */
-* html #art-reset { left: 78px; }
+* html #art-reset { left: 7px; }
