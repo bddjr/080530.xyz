@@ -843,6 +843,9 @@ var birthdayConfetti = (function () {
     if (calendarArt) {
         bindMonthList(yearList);
         bindMonthList(monthList);
+    } else if (ieVersion === 9) {
+        yearList.onfocus = monthList.onfocus = function () { this.parentNode.className = 'calendar-select focused'; };
+        yearList.onblur = monthList.onblur = function () { this.parentNode.className = 'calendar-select'; };
     }
     function positionCalendar() {
         var rect = trigger.getBoundingClientRect();
@@ -913,6 +916,9 @@ var birthdayConfetti = (function () {
         if (calendarArt) {
             yearList.captionButton.firstChild.innerText = y+' 年';
             monthList.captionButton.firstChild.innerText = (m+1)+' 月';
+        } else if (ieVersion === 9) {
+            yearList.parentNode.setAttribute('data-caption',yearList.options[yearList.selectedIndex].text);
+            monthList.parentNode.setAttribute('data-caption',monthList.options[monthList.selectedIndex].text);
         }
         while (days.rows.length) days.deleteRow(0);
         // Keep all six weeks in place when switching months.

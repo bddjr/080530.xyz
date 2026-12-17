@@ -671,16 +671,21 @@ var birthdayVectors = {
             cardW:cardW,side:side,labelW:labelW,fieldW:fieldW};
         layoutKey = key;
     };
-    // Match the two corner glows without stretching a fixed-size wallpaper.
+    // SVG can interpolate directly; compositing dozens of faint rings rounds each layer in IE9.
     function glow(cx,cy,rx,ry,color) {
+        if (!vml) {
+            var id = 'glow'+(++gradientId);
+            return '<svg style="'+box(cx-rx,cy-ry,2*rx,2*ry)+'"><defs><radialGradient id="'+id+'">'+
+                '<stop stop-color="'+color+'"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/>'+
+                '</radialGradient></defs><rect width="100%" height="100%" fill="url(#'+id+')"/></svg>';
+        }
         var out = '', steps = 40;
         for (var i=0; i<steps; i++) {
             var scale = 1-i/steps, x = Math.round(rx*scale), y = Math.round(ry*scale);
             var style = box(cx-x,cy-y,x*2,y*2);
             // Composite the rings to a linear falloff, from opaque to transparent.
             var alpha = (1/(steps-i)).toFixed(4);
-            if (vml) out += shape('oval',style,'',color,'none',0,alpha);
-            else out += '<svg style="'+style+'"><ellipse cx="'+x+'" cy="'+y+'" rx="'+x+'" ry="'+y+'" fill="'+color+'" opacity="'+alpha+'"/></svg>';
+            out += shape('oval',style,'',color,'none',0,alpha);
         }
         return out;
     }

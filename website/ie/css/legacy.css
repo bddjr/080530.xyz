@@ -94,6 +94,25 @@ svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: non
 .tight #calendar td .ui-button { width: 28px; }
 .tight #calendar .calendar-head .ui-button { width: 26px; }
 
+/* Only IE9 supports media queries in the legacy branch. */
+@media (min-width: 0px) {
+  /* Without a painted surface, IE9 sends clicks outside the text to the SVG below. */
+  #zoneName:before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #fff; opacity: 0; }
+  #datePicker #calendar { z-index: 2; }
+  /* Keep the native select over its caption and chevron for mouse and keyboard input. */
+  .calendar-select { position: relative; display: inline-block; vertical-align: middle;
+    width: 94px; height: 30px; line-height: 30px; text-align: left; border: 1px solid #f1dede; border-radius: 10px; background: #fff; }
+  .calendar-select + .calendar-select { width: 66px; }
+  .dark .calendar-select { background: #342531; border-color: #724557; }
+  .calendar-select:after { content: attr(data-caption); padding-left: 8px; }
+  .calendar-select:before { content: ''; position: absolute; right: 10px; top: 10px; width: 6px; height: 6px;
+    border-right: 2px solid; border-bottom: 2px solid; -ms-transform: rotate(45deg); color: #7d656e; }
+  .dark .calendar-select:before { color: #d6b9c1; }
+  #calendar .calendar-select select, #calendar .calendar-select #calMonth { position: absolute; left: 0; top: 0;
+    width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .calendar-select:hover, .keyboard .calendar-select.focused { border-color: #e54868; }
+}
+
 .page-footer { position: absolute; top: 0; right: 0; width: 497px; height: 40px; font-size: 14px; z-index: 2; }
 .ie-mode, .clock, .site-domain, .github-link { position: absolute; top: 0; height: 40px; line-height: 40px; padding-left: 24px; white-space: nowrap; }
 .ie-mode { right: 100%; margin-right: 24px; }
