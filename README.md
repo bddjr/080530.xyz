@@ -20,7 +20,7 @@
 
 ### IE 兼容版
 
-IE 兼容版由 GPT 6.3 Astra 编写，后续的 bug 由 DeepSeek V4.1 Flash 1214 协助修复。
+IE 兼容版由 GPT 6.3 Astra 编写，后续参与修复 bug 的模型有 GPT 6.3 Astra、DeepSeek V4.1 Flash 1214 和 GPT 6.2 Sol。
 
 主页用了各种现代 JavaScript 和 CSS 语法，用 IE 打开根本没法正常渲染，整个页面都是乱的，倒计时也跑不起来。所以我专门做了一个 IE 兼容版，希望它在 IE 11、IE 8 和 IE 6 里的显示效果都能接近正确的样子。
 
