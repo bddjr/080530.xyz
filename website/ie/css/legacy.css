@@ -14,6 +14,16 @@ select, a, #zoneName, .theme-option input { cursor: pointer; outline: none; }
 a { color: #b93756; }
 svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: none; }
 #page { position: relative; margin: 0 auto; }
+/* IE5 quirks mode centres blocks through their parent and includes padding in widths. */
+body.quirks { text-align: center; }
+.quirks #page { text-align: left; }
+.quirks #theme { width: 66px; height: 36px; }
+.quirks .age-unit { width: 40px; }
+.quirks #art-reset { left: 9px; }
+/* In quirks mode auto margins do not centre the fixed-width month controls. */
+.quirks #calendar { text-align: center; }
+.quirks #calendar .calendar-foot { text-align: left; }
+.quirks #calendar table { font-size: 14px; line-height: 1.5; }
 #hero { position: relative; margin-top: 12px; zoom: 1; }
 #flag, #days { color: #e54868; }
 #journeyText, .age-total b { color: #c83152; }

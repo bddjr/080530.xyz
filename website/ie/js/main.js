@@ -346,7 +346,7 @@ var birthdayConfetti = (function () {
     function frame() {
         var now = new Date().getTime();
         if (document.hidden || document.msHidden || (motion && motion.matches)) { stop(); return; }
-        var w = root.clientWidth, h = root.clientHeight;
+        var w = root.clientWidth || document.body.clientWidth, h = root.clientHeight || document.body.clientHeight;
         if (!w || !h) { stop(); return; }
         if (vml) {
             // IE6 has no fixed positioning. Keep the clipped layer on the viewport.
@@ -534,6 +534,8 @@ var birthdayConfetti = (function () {
         zone.style.top = '';
         zone.parentNode.style.zIndex = '';
     }
+    // IE5 document mode exposes the viewport on body, not the root element.
+    var viewportNode = document.compatMode === 'BackCompat' ? document.body : root;
     var legacyViewportWidth, legacyViewportHeight, legacyPaperHeight;
     function paintLegacyPage() {
         legacyArt(theme,root.className === 'dark');
@@ -542,8 +544,9 @@ var birthdayConfetti = (function () {
         legacyArt.progress(fill,heart,journeyFraction);
     }
     function legacyLayout(recheck) {
-        var viewport = root.clientWidth || document.body.clientWidth;
+        var viewport = viewportNode.clientWidth || document.body.clientWidth;
         if (layoutBusy || !viewport) return;
+        var viewportHeight = viewportNode.clientHeight;
         layoutBusy = true;
         try {
             legacyArt.layout(viewport,celebrating);
@@ -551,25 +554,26 @@ var birthdayConfetti = (function () {
             centerZoneName();
             // Keep the wallpaper at the viewport origin and centre the content with padding.
             var contentHeight = page.offsetHeight, stacked = viewport <= 740;
-            var compact = root.clientHeight <= 860;
+            var compact = viewportHeight <= 860;
             var top = stacked ? (viewport<=420 ? 14 : 20) : compact ? 12 : 32;
             var bottom = stacked ? (viewport<=420 ? 15 : 22) : compact ? 12 : 40;
-            var height = Math.max(root.clientHeight,contentHeight+top+bottom);
+            var height = Math.max(viewportHeight,contentHeight+top+bottom);
             if (!stacked) top += (height-contentHeight-top-bottom)/2;
             var bodyStyle = document.body.style;
             if (bodyStyle.paddingTop !== top+'px') bodyStyle.paddingTop = top+'px';
             if (bodyStyle.paddingBottom !== bottom+'px') bodyStyle.paddingBottom = bottom+'px';
             if (birth) {
                 legacyViewportWidth = viewport;
-                legacyViewportHeight = root.clientHeight;
+                legacyViewportHeight = viewportHeight;
                 legacyPaperHeight = height;
                 paintLegacyPage();
             }
         } finally {
             layoutBusy = false;
         }
-        // The new page height can add or remove a scrollbar without another resize event.
-        if (recheck !== true && root.clientWidth && root.clientWidth !== viewport) legacyLayout(true);
+        // Either scrollbar can disappear during layout without another resize event.
+        if (recheck !== true && viewportNode.clientWidth &&
+                (viewportNode.clientWidth !== viewport || viewportNode.clientHeight !== viewportHeight)) legacyLayout(true);
     }
     var theme;
     function positionJourneyMarker() {
@@ -643,13 +647,14 @@ var birthdayConfetti = (function () {
     }
     function centerZoneName() {
         if (gridLayout || !zoneName || !zoneName.offsetWidth) return;
-        // Fit one- or two-line zone names around the centre of the 48px field.
+        // Fit wrapped zone names inside the field assigned by the layout.
         zoneName.style.minHeight = '0';
         zoneName.style.paddingTop = '0';
         zoneName.style.paddingBottom = '0';
         zoneName.style.lineHeight = '19px';
         var lines = Math.max(1,Math.round(zoneName.offsetHeight/19));
-        var height = legacyIE ? (zoneName.parentNode.offsetHeight || 48) : 46;
+        // In quirks mode the unadjusted text can temporarily stretch offsetHeight.
+        var height = legacyIE ? (parseInt(zoneName.parentNode.style.height,10) || 48) : 46;
         var lineHeight = Math.min(19,Math.floor(height/lines));
         var spare = Math.max(0,height-lines*lineHeight);
         zoneName.style.lineHeight = lineHeight+'px';
@@ -784,8 +789,8 @@ var birthdayConfetti = (function () {
         if (root.className === className) return;
         root.className = className;
         if (legacyIE) {
-            if (legacyPaperHeight && legacyViewportWidth === (root.clientWidth || document.body.clientWidth) &&
-                    legacyViewportHeight === root.clientHeight) paintLegacyPage();
+            if (legacyPaperHeight && legacyViewportWidth === (viewportNode.clientWidth || document.body.clientWidth) &&
+                    legacyViewportHeight === viewportNode.clientHeight) paintLegacyPage();
             else legacyLayout();
         }
     }
@@ -799,7 +804,7 @@ var birthdayConfetti = (function () {
         centerZoneName();
         text('birthYear',birth.getUTCFullYear());
         text('birthMonth',birth.getUTCMonth()+1);
-        text('birthDay',birth.getUTCDate());
+        text('birthDayOfMonth',birth.getUTCDate());
         applyTheme();
         if (!skipFieldSync) syncBirthdayField();
         render();
@@ -921,7 +926,7 @@ var birthdayConfetti = (function () {
             calendar.scrollTop = Math.min(scrollTop,
                 Math.max(0,calendar.scrollHeight-calendar.clientHeight));
         } else {
-            var side = rect.top < calendar.offsetHeight+10 && root.clientHeight-rect.bottom > rect.top ? 'below' : '';
+            var side = rect.top < calendar.offsetHeight+10 && viewportNode.clientHeight-rect.bottom > rect.top ? 'below' : '';
             if (calendar.className !== side) calendar.className = side;
         }
         // The date button is on the right, so anchor the popup to the field's right edge.
@@ -1115,8 +1120,8 @@ var birthdayConfetti = (function () {
     function resizePage() {
         if (legacyIE) {
             // Old IE can raise resize events without changing the viewport.
-            if (legacyViewportWidth !== (root.clientWidth || document.body.clientWidth) ||
-                    legacyViewportHeight !== root.clientHeight) legacyLayout();
+            if (legacyViewportWidth !== (viewportNode.clientWidth || document.body.clientWidth) ||
+                    legacyViewportHeight !== viewportNode.clientHeight) legacyLayout();
         } else {
             center();
             centerZoneName();

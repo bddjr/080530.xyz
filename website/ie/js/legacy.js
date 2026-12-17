@@ -611,7 +611,9 @@ var birthdayVectors = {
 };
 // END GENERATED VECTORS
 
-    var vml = ieVersion < 9, vml78 = ieVersion === 7 || ieVersion === 8;
+    var quirks = document.compatMode === 'BackCompat';
+    var viewportNode = quirks ? document.body : document.documentElement;
+    var vml = ieVersion < 9, needsExtent = vml && ieVersion !== 6;
     var lastKey = '', gradientId = 0;
     var muted, accent, edge, panel, tile, soft, control, dark;
     if (vml && document.namespaces && !document.namespaces.v) {
@@ -653,7 +655,7 @@ var birthdayVectors = {
         var style = box(x,y,w,h);
         stroke = stroke || 'none';
         opacity = opacity || 1;
-        if (vml78 && w===h && w<=7 && r===w/2) {
+        if (needsExtent && w===h && w<=7 && r===w/2) {
             // The countdown separators suffer the same cropped edge as small path icons.
             return shape('shape',style,'coordsize="100,100" path="m 50,0 c 78,0,100,22,100,50,100,78,78,100,50,100,22,100,0,78,0,50,0,22,22,0,50,0 x e m 0,0 l 140,140 nf ns e"',fill,stroke,1,opacity);
         }
@@ -666,7 +668,7 @@ var birthdayVectors = {
         var style = box(x,y,w,h), width = size[0]*10, height = size[1]*10;
         // Extend the clipping box for small icons only. Extending every path in
         // a large illustration makes VML repaint its full area for each path.
-        var extent = vml78 && name !== 'cake' && name !== 'gift' ? ' m 0,0 l '+width+','+height+' nf ns e' : '';
+        var extent = needsExtent && name !== 'cake' && name !== 'gift' ? ' m 0,0 l '+width+','+height+' nf ns e' : '';
         if (!vml) out = '<svg style="'+style+'" viewBox="0 0 '+width+' '+height+'" stroke-linecap="round" stroke-linejoin="round">';
         for (var i=0; i<paths.length; i++) {
             var p = paths[i], fill = p[1] === 'currentColor' ? color : p[1], stroke = p[2] === 'currentColor' ? color : p[2];
@@ -901,12 +903,12 @@ var birthdayVectors = {
         var age = document.getElementById('ageArt').parentNode;
         var settingsBox = document.getElementById('settingsArt').parentNode;
         var page = document.getElementById('page');
-        var viewport = document.documentElement.clientWidth || document.body.clientWidth;
+        var viewport = viewportNode.clientWidth || document.body.clientWidth;
         var inset = Math.min(36, Math.max(0, Math.floor((viewport-page.offsetWidth)/2)));
         if (vml) {
             // Give soft shadows room to spread without adding to the scrollable area.
             var shadowBox = document.getElementById('shadowArt');
-            var below = document.documentElement.clientHeight-page.offsetTop-page.offsetHeight;
+            var below = viewportNode.clientHeight-page.offsetTop-page.offsetHeight;
             var bleed = Math.min(48,Math.max(below,parseInt(document.body.style.paddingBottom,10) || 0));
             place(shadowBox,-inset,0,page.offsetWidth+inset*2,page.offsetHeight+bleed);
         }
@@ -945,7 +947,7 @@ var birthdayVectors = {
     }
     draw.layout = function (viewport,birthday) {
         var stacked = viewport <= 740;
-        var height = document.documentElement.clientHeight || document.body.clientHeight;
+        var height = viewportNode.clientHeight || document.body.clientHeight;
         var compact = !stacked && height <= 860, medium = viewport <= 920;
         var phone = viewport <= 420, shortPhone = phone && height <= 870, tiny = phone && height <= 825;
         var vw = (window.innerWidth || viewport)/100;
@@ -1015,7 +1017,7 @@ var birthdayVectors = {
         var date = document.getElementById('nextDate').parentNode;
         var picker = document.getElementById('datePicker'), zoneBox = document.getElementById('tz').parentNode;
         document.body.className = (stacked ? 'stacked' : viewport<=870 ? 'medium' : 'wide')+
-            (medium ? ' small' : '')+(viewport<=370 ? ' tight' : '')+(tiny ? ' tiny' : '');
+            (medium ? ' small' : '')+(viewport<=370 ? ' tight' : '')+(tiny ? ' tiny' : '')+(quirks ? ' quirks' : '');
         page.style.width = w+'px';
         var footer = document.getElementById('footer');
         footer.style.top = compact ? '3px' : '0';
@@ -1079,7 +1081,9 @@ var birthdayVectors = {
         place(picker,labelW,0,fieldW,inputH);
         place(zoneBox,labelW,inputH+16,fieldW,zoneH);
         document.getElementById('birthdaySlot').style.width = (fieldW-66)+'px';
-        document.getElementById('zoneName').style.width = (fieldW-55)+'px';
+        // In quirks mode the declared width already includes the horizontal padding.
+        document.getElementById('zoneName').style.width = (quirks ? fieldW : fieldW-55)+'px';
+        if (quirks) document.getElementById('calendar').style.width = (viewport<=370 ? 254 : 304)+'px';
         layout = {w:w,h:h,stacked:stacked,pad:pad,tiles:tiles,gap:gap,tileY:tileY,tileH:tileH,
             dateY:dateY,showDateIcon:viewport>370,journeyY:journeyY,rays:titleSize*.9,
             inputH:inputH,zoneH:zoneH,
@@ -1142,7 +1146,7 @@ var birthdayVectors = {
     var lastPaper = '';
     draw.background = function (height) {
         var paper = document.getElementById('paper');
-        var width = document.documentElement.clientWidth || document.body.clientWidth;
+        var width = viewportNode.clientWidth || document.body.clientWidth;
         var geometry = width+'|'+height, key = geometry+'|'+dark;
         if (!width || !height || key === lastPaper) return;
         // Size the clipping container before attaching any VML behaviours in IE8.
@@ -1158,7 +1162,7 @@ var birthdayVectors = {
     var calendarShadowGeometry = '';
     var datePicker = document.getElementById('datePicker');
     function showCalendarShadow(r,w,h) {
-        var root = document.documentElement, settingsRect = calendarShadow.parentNode.getBoundingClientRect();
+        var root = viewportNode, settingsRect = calendarShadow.parentNode.getBoundingClientRect();
         var page = document.getElementById('page').getBoundingClientRect();
         var pad = 26;
         var left = Math.round(r.left)-pad, top = Math.round(r.top)-pad;
