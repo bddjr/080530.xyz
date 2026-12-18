@@ -21,7 +21,8 @@
   --text: #462f39;
   --muted: #7d656e;
   --accent: #e54868;
-  --accent-text: #c83152;
+  --deep-pink: #c83152;
+  --accent-text: var(--deep-pink);
   --soft: #ffedf0;
   --soft-hover: #ffd5dd;
   --warm: #e88a39;
@@ -450,7 +451,20 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .time-zone { display: grid; grid-template-columns: minmax(0, 1fr); }
 .time-zone select, #zoneName { grid-area: 1 / 1; }
 .time-zone select { color: transparent; min-height: 48px; height: auto; padding-right: 40px; }
-.time-zone option { color: var(--text); background: var(--paper); }
+select option { color: var(--text); background: var(--paper); }
+select option:checked { color: white; background: var(--deep-pink); }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  .field select, .field select::picker(select) { appearance: base-select; }
+  .field select { display: flex; align-items: center; }
+  select::picker-icon { display: none; }
+  select::picker(select) {
+    background: var(--paper); border: 1px solid var(--control-border); border-radius: 10px;
+    max-width: calc(100vw - 16px); max-height: min(360px, 50vh);
+  }
+  select option { padding: 5px 10px; }
+  .time-zone option { white-space: normal; overflow-wrap: anywhere; }
+  select option:not(:checked):hover { background: var(--soft); }
+}
 #zoneName {
   position: relative;
   align-self: center;
