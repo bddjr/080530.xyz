@@ -48,7 +48,7 @@ IE 兼容版由 GPT 6.3 Astra 编写，后续参与修复 bug 的模型有 GPT 6
 - IE 6 (Windows XP)
 - IE 5 (IE 11 模拟)
 
-以下是我遇到的 bug。
+适配老旧 IE 最难的不是编写 JavaScript，而是让界面正确渲染。
 
 #### IE 6：选了 5 月 29 日，输入框里还是 5 月 30 日
 
@@ -253,9 +253,6 @@ IE 6 修改 `select.size` 时可能重建控件，点击空白处也不一定触
 
 我只给 Worker 配了 `080530.xyz/ie/*` 这一条路由。这样，只有兼容版及其资源的请求会经过 Worker。现代浏览器访问主页 `https://080530.xyz/` 时，直接由 Cloudflare Pages 响应，省去一层反向代理。
 
-<details>
-<summary>查看 Worker 代码和 Cloudflare 重定向规则</summary>
-
 ```js
 export default {
   async fetch(request) {
@@ -284,8 +281,6 @@ IE 访问以下入口时，跳转到 `/ie/`：
 ```text
 (http.user_agent contains "Trident" or http.user_agent contains "MSIE") and http.request.uri.path in {"/" "/index.html" "/index" "/ie"}
 ```
-
-</details>
 
 ## 本地预览
 
