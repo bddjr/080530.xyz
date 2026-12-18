@@ -321,7 +321,8 @@ party = (ROOT/'website/images/birthday-party.svg').read_text(encoding='utf8')
 party = party.replace('<svg ', '<svg xmlns:xlink="http://www.w3.org/1999/xlink" ').replace(' href=', ' xlink:href=')
 (IE/'images/birthday-party.svg').write_text(party, encoding='utf8', newline='\n')
 art = {name:illustration(path) for name,path in [('brand','favicon.svg'),('cake','birthday-cake.svg'),('gift','gift.svg'),('party','birthday-party.svg')]}
-icons = re.findall('<svg .*?</svg>', (ROOT/'website'/'index.html').read_text(encoding='utf8'), re.S)
+icons = [markup for markup in re.findall('<svg .*?</svg>', (ROOT/'website'/'index.html').read_text(encoding='utf8'), re.S)
+         if 'id="art-prevMonth"' not in markup and 'id="art-nextMonth"' not in markup]
 names = ['popper','rays','calendar','flag','heart','age','settings','system','light','dark','reset','chevron','clock','globe','github']
 assert len(icons) == len(names)
 for name, markup in zip(names, icons):
@@ -334,6 +335,9 @@ for name, markup in zip(names, icons):
 ie_page = (IE/'index.html').read_text(encoding='utf8')
 ie_icon = re.search(r'id="art-ie"[^>]*>(<svg .*?</svg>)', ie_page, re.S)
 art['ie'] = convert(ET.fromstring(ie_icon[1]))
+for name in ('prevMonth', 'nextMonth'):
+    ie_icon = re.search(r'<svg\b(?=[^>]*\bid="art-' + name + r'")[^>]*>.*?</svg>', ie_page, re.S)
+    art[name] = convert(ET.fromstring(ie_icon[0]))
 generated = ['var birthdayVectors = {']
 for i, (name, (size, shapes)) in enumerate(art.items()):
     if i:

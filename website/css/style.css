@@ -405,7 +405,13 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .calendar-head, .calendar-foot { display: flex; align-items: center; gap: 6px; }
 .calendar-head { justify-content: center; margin-bottom: 8px; }
 #calendar button { height: 32px; border-radius: 10px; color: var(--accent-text); }
-.calendar-head button { width: 34px; flex: none; background: var(--soft); }
+.calendar-head button { position: relative; width: 34px; flex: none; background: var(--soft); }
+.month-arrow {
+  position: absolute; left: 50%; top: 50%; display: block;
+  width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
 .calendar-head label { position: relative; min-width: 0; }
 .calendar-head label::after {
   content: ''; position: absolute; right: 11px; top: 11px; width: 6px; height: 6px;

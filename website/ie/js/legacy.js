@@ -666,6 +666,12 @@ var birthdayVectors = {
   ]],
   "ie": [[24, 24], [
     ["m 220,73 c 255,-6,211,-16,137,18 c 86,15,40,51,28,102 c 46,82,68,65,90,55 c 46,96,3,160,3,205 c 3,246,44,245,87,221 c 100,227,114,230,130,230 c 178,230,215,202,230,162 l 172,162 c 150,200,84,188,84,140 l 234,140 c 237,115,232,93,220,73 x m 32,161 c 40,184,55,202,75,215 c 23,236,9,219,32,161 x m 85,107 c 91,52,172,52,178,107 l 85,107 x m 167,25 c 212,5,229,16,214,63 c 202,46,186,33,167,25 x","currentColor","none",1.8,1.0]
+  ]],
+  "prevMonth": [[16, 16], [
+    ["m 105,30 l 55,80 l 105,130","none","currentColor",1.5,1.0]
+  ]],
+  "nextMonth": [[16, 16], [
+    ["m 55,30 l 105,80 l 55,130","none","currentColor",1.5,1.0]
   ]]
 };
 // END GENERATED VECTORS
@@ -722,7 +728,7 @@ var birthdayVectors = {
         var inset = stroke === 'none' ? 0 : .5;
         return '<svg style="'+style+'">'+svgShape('rect','x="'+inset+'" y="'+inset+'" width="'+(w-2*inset)+'" height="'+(h-2*inset)+'" rx="'+r+'"',fill,stroke,1,opacity)+'</svg>';
     }
-    function icon(name,x,y,w,h,color) {
+    function icon(name,x,y,w,h,color,originX) {
         var data = birthdayVectors[name], size = data[0], paths = data[1], out = '';
         var style = box(x,y,w,h), width = size[0]*10, height = size[1]*10;
         // Extend the clipping box for small icons only. Extending every path in
@@ -732,7 +738,7 @@ var birthdayVectors = {
         for (var i=0; i<paths.length; i++) {
             var p = paths[i], fill = p[1] === 'currentColor' ? color : p[1], stroke = p[2] === 'currentColor' ? color : p[2];
             if (vml) {
-                out += shape('shape',style,'coordorigin="0,0" coordsize="'+width+','+height+'" path="'+p[0]+' e'+extent+'"',fill,stroke,Math.max(.6,p[3]*w/size[0]),p[4]);
+                out += shape('shape',style,'coordorigin="'+(originX || 0)+',0" coordsize="'+width+','+height+'" path="'+p[0]+' e'+extent+'"',fill,stroke,Math.max(.6,p[3]*w/size[0]),p[4]);
             } else {
                 out += svgShape('path','d="'+p[0].toUpperCase().replace(/X/g,'Z')+'"',fill,stroke,p[3]*10,p[4]);
             }
@@ -1297,9 +1303,7 @@ var birthdayVectors = {
             var out = round(0,0,w,h,20,dark ? '#342531' : '#fffcfb',dark ? '#724557' : '#f1dede');
             for (var i=0; i<boxes.length; i++) {
                 var b = boxes[i];
-                if (i===1 || i===2) {
-                    out += calendarCaption(b,edge);
-                } else out += round(b[0],b[1],b[2],b[3],10,soft);
+                out += i===1 || i===2 ? calendarCaption(b,edge) : calendarNavButton(ids[i],b,soft);
             }
             return out;
         });
@@ -1311,6 +1315,16 @@ var birthdayVectors = {
     }
     function calendarCaption(b,border) {
         return round(b[0],b[1],b[2],b[3],10,control,border)+icon('chevron',b[0]+b[2]-21,b[1]+9,14,14,muted);
+    }
+    function calendarNavButton(name,b,fill) {
+        var color = document.getElementById(name).currentStyle.color;
+        var left = (b[2]-16)/2, top = (b[3]-16)/2;
+        if (ieVersion !== 6) {
+            var originX = (ieVersion === 5 || ieVersion === 7) && left%2 ? 5 : 0;
+            return round(b[0],b[1],b[2],b[3],10,fill)+icon(name,b[0]+left,b[1]+top,16,16,color,originX);
+        }
+        var content = round(0,0,b[2],b[3],10,fill)+icon(name,left,top,16,16,color);
+        return '<v:group style="'+box(b[0],b[1],b[2],b[3])+'" coordorigin="0,0" coordsize="'+b[2]+','+b[3]+'">'+content.replace(/px;/g,';')+'</v:group>';
     }
     draw.calendarMarks = function (calendar) {
         var origin = calendar.getBoundingClientRect(), marks = [];
@@ -1343,7 +1357,9 @@ var birthdayVectors = {
         var head = button.id === 'prevMonth' || button.id === 'nextMonth';
         art.style.display = '';
         showThemeArt(art,[b,caption,head].join('|'),function () {
-            return caption ? calendarCaption(b,accent) : round(b[0],b[1],b[2],b[3],10,head ? (dark ? '#724557' : '#ffd5dd') : soft);
+            if (caption) return calendarCaption(b,accent);
+            if (head) return calendarNavButton(button.id,b,dark ? '#724557' : '#ffd5dd');
+            return round(b[0],b[1],b[2],b[3],10,soft);
         });
     };
 

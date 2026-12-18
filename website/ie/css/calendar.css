@@ -17,7 +17,11 @@
 }
 #calendar select { background: #fff; border: 1px solid #f1dede; width: 96px; box-sizing: border-box; }
 #calendar #calMonth { width: 68px; }
-#calendar .calendar-head .ui-button { color: #c83152; background: #ffedf0; }
+#calendar .calendar-head .ui-button { position: relative; color: #c83152; background: #ffedf0; }
+.month-arrow {
+  position: absolute; left: 50%; top: 50%; width: 16px; height: 16px;
+  margin: -8px 0 0 -8px; display: block; line-height: 0; pointer-events: none;
+}
 #calendar table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
 #calendar th { height: 26px; font-weight: normal; color: #886875; }
 #calendar td { height: 35px; }
