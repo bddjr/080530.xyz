@@ -297,7 +297,7 @@ python scripts/serve.py
 
 打开 [主页](http://127.0.0.1:8000/) 或 [IE 兼容版](http://127.0.0.1:8000/ie/) 即可。兼容版的资源都在 [`website/ie/`](website/ie/) 里，也可以单独部署。
 
-用 IE 访问 `/`、`/index.html`、`/index` 或 `/ie` 时，本地服务器会以 `302` 跳转到 `/ie/`，不保留查询参数。
+默认情况下，用 IE 访问 `/`、`/index.html`、`/index` 或 `/ie` 时，本地服务器会以 `302` 跳转到 `/ie/`，不保留查询参数。要关闭这条规则，用 `python scripts/serve.py --no-ie-redirect` 启动。
 
 本地服务器按 [`website/_headers`](website/_headers) 设置 `Cache-Control`，修改规则后刷新即可生效。HTML 页面不返回 `ETag` 或 `Last-Modified`，刷新时即使浏览器带上旧的缓存校验信息，也会重新返回页面。
 
