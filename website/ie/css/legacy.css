@@ -10,7 +10,6 @@ h1, h2, p { margin: 0; }
 .ui-button { display: inline-block; *display: inline; *zoom: 1; cursor: pointer; color: #b93756; background: #ffedf0; border: 1px solid #f6cfd7; padding: 2px 5px; }
 select, a, #zoneName, .theme-option input { cursor: pointer; outline: none; }
 .keyboard .ui-button:focus, .keyboard select:focus, .keyboard a:focus { outline: 2px solid #e54868; }
-.birthday-banner:hover { background: #ffd5dd; }
 a { color: #b93756; }
 svg, .icon, .rays, .journey-marker, .theme-option span, #zoneName { display: none; }
 #page { position: relative; margin: 0 auto; }
@@ -29,11 +28,24 @@ body.quirks { text-align: center; }
 #journeyText, .age-total b { color: #c83152; }
 .age-values b { color: #462f39; }
 #flag { margin: 0 .2em; }
-.birthday-banner { position: absolute; display: none; padding: 8px 14px; border: 0; font-size: 18px; font-weight: bold; border-radius: 14px; z-index: 2; white-space: nowrap; }
-#birthdayBanner.show { display: inline; }
-.birthday-banner small { margin-left: 6px; font-size: 13px; font-weight: normal; }
-.stacked .birthday-banner { font-size: 15px; padding: 5px 9px; }
-.dark .birthday-banner { background: #552f42; color: #ff91a5; }
+.party { display: none; position: absolute; top: 0; left: 0; border-radius: 28px; }
+.celebrating .party { display: block; }
+.celebrating .headline .symbol { display: none; }
+.birthday-banner { position: absolute; display: none; padding: 0; border: 0; background: transparent; z-index: 2; white-space: nowrap; }
+#birthdayBanner.show { display: block; }
+.birthday-banner strong { display: inline-block; font-family: 'HarmonyOS Sans SC'; line-height: 1.22; color: #ef3762; }
+.birthday-banner strong span { display: inline-block; position: relative; width: 1.045em; }
+.wish-first { -ms-transform: rotate(-7deg); }
+.wish-second { top: -.07em; -ms-transform: rotate(4deg); color: #ff7853; }
+.wish-third { -ms-transform: rotate(-5deg); }
+.wish-fourth { top: -.04em; -ms-transform: rotate(5deg); color: #fa614c; }
+.birthday-banner strong .wish-last { width: .55em; top: -.1em; -ms-transform: rotate(10deg); color: #ffb123; }
+.birthday-banner small { position: absolute; display: block; font-size: 14px; line-height: 34px; color: #c83152; text-align: right; }
+.stacked .birthday-banner small { font-size: 12px; line-height: 26px; }
+.dark .birthday-banner small { color: #ff91a5; }
+.birthday-banner small .vector { display: block; }
+.birthday-banner small .hint { position: relative; padding-right: 10px; }
+.birthday-banner:hover small .hint { text-decoration: underline; }
 .date, .label, .age-note, .age-total, .page-footer, .journey-summary, .controls label { color: #806570; }
 .date { line-height: 1.5; word-spacing: .2em; white-space: nowrap; }
 .unit { position: absolute; text-align: center; }

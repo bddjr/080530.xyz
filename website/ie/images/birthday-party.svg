@@ -1,0 +1,40 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" fill="none">
+  <defs>
+    <g id="flag">
+      <path d="M-19-1H19L0 32Z"/>
+      <path d="M-16 3H16" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 2"/>
+    </g>
+    <g id="garland">
+      <path d="M-6-12Q240 70 486-12" stroke="#c47755" stroke-width="2.6"/>
+      <use xlink:href="#flag" transform="translate(24 -3) rotate(16)" fill="#ff6c85"/>
+      <use xlink:href="#flag" transform="translate(72 10) rotate(13)" fill="#ffb63d"/>
+      <use xlink:href="#flag" transform="translate(120 19) rotate(9)" fill="#53cbb8"/>
+      <use xlink:href="#flag" transform="translate(168 25) rotate(5)" fill="#ab90f6"/>
+      <use xlink:href="#flag" transform="translate(216 29) rotate(2)" fill="#ff8872"/>
+      <use xlink:href="#flag" transform="translate(264 29) rotate(-2)" fill="#ff6c85"/>
+      <use xlink:href="#flag" transform="translate(312 25) rotate(-5)" fill="#ffb63d"/>
+      <use xlink:href="#flag" transform="translate(360 19) rotate(-9)" fill="#53cbb8"/>
+      <use xlink:href="#flag" transform="translate(408 10) rotate(-13)" fill="#ab90f6"/>
+      <use xlink:href="#flag" transform="translate(456 -3) rotate(-16)" fill="#ff8872"/>
+    </g>
+    <path id="star" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10" fill="#ffbe46"/>
+  </defs>
+  <use xlink:href="#garland"/>
+  <use xlink:href="#garland" transform="translate(960) scale(-1 1)"/>
+  <g opacity=".8">
+    <use xlink:href="#star" x="31" y="65"/>
+    <use xlink:href="#star" x="423" y="84"/>
+    <use xlink:href="#star" x="592" y="157"/>
+    <use xlink:href="#star" x="894" y="86"/>
+    <use xlink:href="#star" x="930" y="316"/>
+    <g stroke-width="5">
+      <path d="M28 171l-6 10m472-122 7-12m144 25 8 8m256 111 5 10" stroke="#53cbb8"/>
+      <path d="M91 54l9 6m272 105 6 9m161 43 9-7m300-144 6-10" stroke="#ff8872"/>
+      <path d="M325 84l6-9m187 83 7-11m229-66-6 12m166 167-8 7" stroke="#ab90f6"/>
+    </g>
+    <g fill="#ff6c85">
+      <circle cx="27" cy="263" r="3"/><circle cx="387" cy="59" r="3"/>
+      <circle cx="560" cy="96" r="4"/><circle cx="932" cy="137" r="4"/>
+    </g>
+  </g>
+</svg>

@@ -51,9 +51,35 @@ option { font-family: inherit; }
 .cake-wrap { position: absolute; width: 40%; right: 1%; top: 40%; pointer-events: none; }
 .cake { display: block; position: absolute; width: 104%; height: auto; top: 50%; left: -2%; transform: translateY(-50%); }
 .dark .cake, .dark .gift { filter: brightness(.92); }
-.birthday-banner { display: none; margin: 0 0 15px; padding: 8px 14px; border-radius: 14px; color: #c83152; background-color: #ffedf0; font-size: 18px; font-weight: 700; align-items: center; }
-.dark .birthday-banner { color: #ff91a5; background-color: #552f42; }
-.birthday-banner small { font-size: 13px; font-weight: 400; margin-left: 6px; }
+.party { display: none; position: absolute; top: 0; left: 0; width: 100%; height: auto; border-radius: inherit; pointer-events: none; }
+:root[data-mood="birthday"] .party { display: block; }
+:root[data-mood="birthday"] .hero { padding-top: 80px; padding-top: clamp(64px, 8vw, 80px); }
+.birthday-banner { display: none; margin-bottom: 27px; white-space: nowrap; }
+.birthday-banner strong { font-size: 60px; font-size: clamp(44px, 6vw, 64px); line-height: 1.22; letter-spacing: .045em; color: #ef3762; }
+.birthday-banner strong span { display: inline-block; text-shadow: -2px 0 white, 2px 0 white, 0 -2px white, 0 2px white, 0 5px #ffbaaa; }
+.wish-first { transform: rotate(-7deg); }
+.wish-second { transform: translateY(-.07em) rotate(4deg); color: #ff7853; }
+.wish-third { transform: rotate(-5deg); }
+.wish-fourth { transform: translateY(-.04em) rotate(5deg); color: #fa614c; }
+.wish-last { transform: translateY(-.1em) rotate(10deg); width: .55em; color: #ffb123; }
+.birthday-banner small { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; margin: 11px 0 0 12px; padding: 6px 11px; border-radius: 20px; color: #c83152; background: #ffedf0; font-size: 14px; }
+.birthday-banner small .icon { width: 1.25em; height: 1.25em; margin-right: 5px; }
+.dark .birthday-banner small { color: #ff91a5; background: #552f42; }
+.birthday-banner:hover small { box-shadow: 0 0 0 1px currentColor; }
+.birthday-banner.show + .headline { font-size: 26px; font-size: clamp(20px, 2.6vw, 27px); }
+.birthday-banner.show + .headline .rays { display: none; }
+.birthday-banner.show ~ .date { margin-top: 7px; }
+@media (prefers-reduced-motion: no-preference) {
+  .birthday-banner.show strong span { animation: birthday-pop .45s ease-out backwards; }
+  .birthday-banner.show .wish-second { animation-delay: .07s; }
+  .birthday-banner.show .wish-third { animation-delay: .14s; }
+  .birthday-banner.show .wish-fourth { animation-delay: .21s; }
+  .birthday-banner.show .wish-last { animation-delay: .28s; }
+  @keyframes birthday-pop {
+    from { scale: .6; opacity: 0; }
+    65% { scale: 1.12; }
+  }
+}
 /* IE10 ignores pointer-events on canvas. Leave the controls above it. */
 .birthday-banner, .settings, .github-link { position: relative; z-index: 2; }
 .birthday-banner.is-disabled { cursor: default; }
@@ -255,6 +281,7 @@ select, a, #zoneName, .theme-option input { outline: none; }
   .headline { font-size: 3.6vw; font-size: clamp(28px, 3.6vw, 36px); }
 }
 @media (max-width: 920px) {
+  .birthday-banner strong { font-size: 6vw; }
   .hero, .details { margin-top: 18px; }
   .hero { padding: 38px 34px 32px; }
   .details .card { padding: 24px; }
@@ -333,8 +360,15 @@ select, a, #zoneName, .theme-option input { outline: none; }
   .gift { width: 36%; max-width: 160px; right: 4%; top: 15%; }
   .controls { margin-top: 14px; }
   .field input, .field select { font-size: 16px; }
-  .birthday-banner { font-size: 15px; padding: 5px 9px; margin-bottom: 10px; }
-  .birthday-banner small { font-size: 12px; }
+  :root[data-mood="birthday"] .hero { padding-top: 52px; padding-top: clamp(42px, 11vw, 57px); }
+  .birthday-banner.show { -ms-flex-direction: column; flex-direction: column; -ms-flex-align: start; align-items: flex-start; margin-bottom: 12px; }
+  .birthday-banner strong { font-size: 9vw; font-size: clamp(28px, 9vw, 52px); }
+  .birthday-banner small { margin: 8px 0 0; padding: 3px 7px; font-size: 12px; }
+  .birthday-banner.show + .headline { font-size: 4.8vw; font-size: clamp(15px, 4.8vw, 23px); }
+  :root[data-mood="birthday"] .cake-wrap { top: 126px; }
+  @supports (display: grid) {
+    :root[data-mood="birthday"] .cake-wrap { top: auto; }
+  }
   @supports (display: grid) {
     .hero-intro { position: relative; z-index: 1; min-height: 0; }
     .cake { width: calc(100% + 36px); left: calc(50% + 4px); }

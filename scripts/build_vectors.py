@@ -317,9 +317,12 @@ def illustration(path):
     return convert(node)
 
 
-art = {name:illustration(path) for name,path in [('brand','favicon.svg'),('cake','birthday-cake.svg'),('gift','gift.svg')]}
+party = (ROOT/'website/images/birthday-party.svg').read_text(encoding='utf8')
+party = party.replace('<svg ', '<svg xmlns:xlink="http://www.w3.org/1999/xlink" ').replace(' href=', ' xlink:href=')
+(IE/'images/birthday-party.svg').write_text(party, encoding='utf8', newline='\n')
+art = {name:illustration(path) for name,path in [('brand','favicon.svg'),('cake','birthday-cake.svg'),('gift','gift.svg'),('party','birthday-party.svg')]}
 icons = re.findall('<svg .*?</svg>', (ROOT/'website'/'index.html').read_text(encoding='utf8'), re.S)
-names = ['rays','calendar','flag','heart','age','settings','system','light','dark','reset','chevron','clock','globe','github']
+names = ['popper','rays','calendar','flag','heart','age','settings','system','light','dark','reset','chevron','clock','globe','github']
 assert len(icons) == len(names)
 for name, markup in zip(names, icons):
     if name == 'system':  # Only the modern homepage offers the system theme.

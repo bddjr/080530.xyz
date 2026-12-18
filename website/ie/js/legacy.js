@@ -559,6 +559,65 @@ var birthdayVectors = {
     ["m 1574,447 c 1574,440,1579,435,1586,435 c 1592,435,1597,440,1597,447 c 1597,453,1592,459,1586,459 c 1579,459,1574,453,1574,447 x","#fff299","none",0,1],
     ["m 210,1250 l 270,1200 m 1450,260 l 1490,180 m 1710,630 l 1790,590","none","#ff98a5",4.0,1.0]
   ]],
+  "party": [[960, 530], [
+    ["m -60,-120 c 1580,427,3220,427,4860,-120","none","#c47755",2.6,1.0],
+    ["m 60,-92 l 425,13 l 152,278 l 60,-92 x","#ff6c85","none",1.8,1.0],
+    ["m 78,-45 l 386,43","#ff6c85","#fff",2.0,1.0],
+    ["m 537,48 l 907,133 l 648,412 l 537,48 x","#ffb63d","none",1.8,1.0],
+    ["m 557,93 l 869,165","#ffb63d","#fff",2.0,1.0],
+    ["m 1014,150 l 1389,210 l 1150,506 l 1014,150 x","#53cbb8","none",1.8,1.0],
+    ["m 1037,195 l 1353,245","#53cbb8","#fff",2.0,1.0],
+    ["m 1492,223 l 1870,257 l 1652,569 l 1492,223 x","#ab90f6","none",1.8,1.0],
+    ["m 1518,266 l 1837,294","#ab90f6","#fff",2.0,1.0],
+    ["m 1970,273 l 2350,287 l 2149,610 l 1970,273 x","#ff8872","none",1.8,1.0],
+    ["m 1999,314 l 2319,326","#ff8872","#fff",2.0,1.0],
+    ["m 2450,287 l 2830,273 l 2651,610 l 2450,287 x","#ff6c85","none",1.8,1.0],
+    ["m 2481,326 l 2801,314","#ff6c85","#fff",2.0,1.0],
+    ["m 2930,257 l 3308,223 l 3148,569 l 2930,257 x","#ffb63d","none",1.8,1.0],
+    ["m 2963,294 l 3282,266","#ffb63d","#fff",2.0,1.0],
+    ["m 3411,210 l 3786,150 l 3650,506 l 3411,210 x","#53cbb8","none",1.8,1.0],
+    ["m 3447,245 l 3763,195","#53cbb8","#fff",2.0,1.0],
+    ["m 3893,133 l 4263,48 l 4152,412 l 3893,133 x","#ab90f6","none",1.8,1.0],
+    ["m 3931,165 l 4243,93","#ab90f6","#fff",2.0,1.0],
+    ["m 4375,13 l 4740,-92 l 4648,278 l 4375,13 x","#ff8872","none",1.8,1.0],
+    ["m 4414,43 l 4722,-45","#ff8872","#fff",2.0,1.0],
+    ["m 9660,-120 c 8020,427,6380,427,4740,-120","none","#c47755",2.6,1.0],
+    ["m 9540,-92 l 9175,13 l 9448,278 l 9540,-92 x","#ff6c85","none",1.8,1.0],
+    ["m 9522,-45 l 9214,43","#ff6c85","#fff",2.0,1.0],
+    ["m 9063,48 l 8693,133 l 8952,412 l 9063,48 x","#ffb63d","none",1.8,1.0],
+    ["m 9043,93 l 8731,165","#ffb63d","#fff",2.0,1.0],
+    ["m 8586,150 l 8211,210 l 8450,506 l 8586,150 x","#53cbb8","none",1.8,1.0],
+    ["m 8563,195 l 8247,245","#53cbb8","#fff",2.0,1.0],
+    ["m 8108,223 l 7730,257 l 7948,569 l 8108,223 x","#ab90f6","none",1.8,1.0],
+    ["m 8082,266 l 7763,294","#ab90f6","#fff",2.0,1.0],
+    ["m 7630,273 l 7250,287 l 7451,610 l 7630,273 x","#ff8872","none",1.8,1.0],
+    ["m 7601,314 l 7281,326","#ff8872","#fff",2.0,1.0],
+    ["m 7150,287 l 6770,273 l 6949,610 l 7150,287 x","#ff6c85","none",1.8,1.0],
+    ["m 7119,326 l 6799,314","#ff6c85","#fff",2.0,1.0],
+    ["m 6670,257 l 6292,223 l 6452,569 l 6670,257 x","#ffb63d","none",1.8,1.0],
+    ["m 6637,294 l 6318,266","#ffb63d","#fff",2.0,1.0],
+    ["m 6189,210 l 5814,150 l 5950,506 l 6189,210 x","#53cbb8","none",1.8,1.0],
+    ["m 6153,245 l 5837,195","#53cbb8","#fff",2.0,1.0],
+    ["m 5707,133 l 5337,48 l 5448,412 l 5707,133 x","#ab90f6","none",1.8,1.0],
+    ["m 5669,165 l 5357,93","#ab90f6","#fff",2.0,1.0],
+    ["m 5225,13 l 4860,-92 l 4952,278 l 5225,13 x","#ff8872","none",1.8,1.0],
+    ["m 5186,43 l 4878,-45","#ff8872","#fff",2.0,1.0],
+    ["m 310,550 c 317,610,343,643,390,650 c 343,657,317,690,310,750 c 303,690,277,657,230,650 c 277,643,303,610,310,550","#ffbe46","none",1.8,0.8],
+    ["m 4230,740 c 4237,800,4263,833,4310,840 c 4263,847,4237,880,4230,940 c 4223,880,4197,847,4150,840 c 4197,833,4223,800,4230,740","#ffbe46","none",1.8,0.8],
+    ["m 5920,1470 c 5927,1530,5953,1563,6000,1570 c 5953,1577,5927,1610,5920,1670 c 5913,1610,5887,1577,5840,1570 c 5887,1563,5913,1530,5920,1470","#ffbe46","none",1.8,0.8],
+    ["m 8940,760 c 8947,820,8973,853,9020,860 c 8973,867,8947,900,8940,960 c 8933,900,8907,867,8860,860 c 8907,853,8933,820,8940,760","#ffbe46","none",1.8,0.8],
+    ["m 9300,3060 c 9307,3120,9333,3153,9380,3160 c 9333,3167,9307,3200,9300,3260 c 9293,3200,9267,3167,9220,3160 c 9267,3153,9293,3120,9300,3060","#ffbe46","none",1.8,0.8],
+    ["m 280,1710 l 220,1810 m 4940,590 l 5010,470 m 6450,720 l 6530,800 m 9090,1910 l 9140,2010","none","#53cbb8",5.0,0.8],
+    ["m 910,540 l 1000,600 m 3720,1650 l 3780,1740 m 5390,2170 l 5480,2100 m 8480,660 l 8540,560","none","#ff8872",5.0,0.8],
+    ["m 3250,840 l 3310,750 m 5180,1580 l 5250,1470 m 7540,810 l 7480,930 m 9140,2600 l 9060,2670","none","#ab90f6",5.0,0.8],
+    ["m 240,2630 c 240,2647,253,2660,270,2660 c 287,2660,300,2647,300,2630 c 300,2613,287,2600,270,2600 c 253,2600,240,2613,240,2630 x","#ff6c85","none",1.8,0.8],
+    ["m 3840,590 c 3840,607,3853,620,3870,620 c 3887,620,3900,607,3900,590 c 3900,573,3887,560,3870,560 c 3853,560,3840,573,3840,590 x","#ff6c85","none",1.8,0.8],
+    ["m 5560,960 c 5560,982,5578,1000,5600,1000 c 5622,1000,5640,982,5640,960 c 5640,938,5622,920,5600,920 c 5578,920,5560,938,5560,960 x","#ff6c85","none",1.8,0.8],
+    ["m 9280,1370 c 9280,1392,9298,1410,9320,1410 c 9342,1410,9360,1392,9360,1370 c 9360,1348,9342,1330,9320,1330 c 9298,1330,9280,1348,9280,1370 x","#ff6c85","none",1.8,0.8]
+  ]],
+  "popper": [[24, 24], [
+    ["m 30,210 l 70,80 l 160,170 l 30,210 x m 60,130 l 110,180 m 110,70 c 130,63,137,47,130,20 m 170,130 c 190,110,207,107,220,120 m 150,90 l 190,50 m 50,40 l 53,40 m 210,80 l 212,80 m 190,190 l 192,190","none","currentColor",1.8,1.0]
+  ]],
   "rays": [[32, 32], [
     ["m 50,130 l 70,40 m 140,180 l 220,90 m 180,260 l 280,240","none","currentColor",3.8,1.0]
   ]],
@@ -668,7 +727,7 @@ var birthdayVectors = {
         var style = box(x,y,w,h), width = size[0]*10, height = size[1]*10;
         // Extend the clipping box for small icons only. Extending every path in
         // a large illustration makes VML repaint its full area for each path.
-        var extent = needsExtent && name !== 'cake' && name !== 'gift' ? ' m 0,0 l '+width+','+height+' nf ns e' : '';
+        var extent = needsExtent && name !== 'cake' && name !== 'gift' && name !== 'party' ? ' m 0,0 l '+width+','+height+' nf ns e' : '';
         if (!vml) out = '<svg style="'+style+'" viewBox="0 0 '+width+' '+height+'" stroke-linecap="round" stroke-linejoin="round">';
         for (var i=0; i<paths.length; i++) {
             var p = paths[i], fill = p[1] === 'currentColor' ? color : p[1], stroke = p[2] === 'currentColor' ? color : p[2];
@@ -782,6 +841,7 @@ var birthdayVectors = {
         var a = layout;
         var out = card(a.w,a.h,dark ? [0,'#322431','#352431','#603040'] : [0,'#fffcfb','#fffafa','#ffe2db'],'hero');
         var colon = dark ? '#a66d80' : '#edb7bc';
+        if (a.birthday && vml) out += icon('party',0,0,a.w,a.w*530/960);
         var radius = a.stacked ? 15 : 20;
         var dot = a.stacked ? 5 : 7;
         var middle = a.tileY+a.tileH/2;
@@ -947,10 +1007,15 @@ var birthdayVectors = {
         var a = layout;
         // Each card is drawn in its own coordinates. Moving it or resizing a
         // neighbour does not invalidate its two colour variants.
-        var heroKey = [a.w,a.h,a.stacked,a.pad,a.gap,a.tileY,a.tileH,a.dateY,a.showDateIcon,a.journeyY].join('|');
+        var heroKey = [a.w,a.h,a.birthday,a.stacked,a.pad,a.gap,a.tileY,a.tileH,a.dateY,a.showDateIcon,a.journeyY].join('|');
         var ageKey = [a.cardW,a.ageH,a.stacked,a.side,a.top].join('|');
         var settingsKey = [a.cardW,a.settingsH,a.stacked,a.side,a.top,a.labelW,a.fieldW,a.fieldY,a.inputH,a.zoneH].join('|');
         showThemeArt(document.getElementById('heroArt'),heroKey,hero);
+        if (a.birthday) {
+            var hintH = a.stacked ? 26 : 34, popperSize = a.stacked ? 15 : 18;
+            put('popperArt',round(0,0,a.stacked ? 96 : 116,hintH,hintH/2,soft)+
+                icon('popper',a.stacked ? 7 : 11,(hintH-popperSize)/2,popperSize,popperSize,dark ? accent : '#c83152'));
+        }
         showThemeArt(document.getElementById('ageArt'),ageKey,ageCard);
         showThemeArt(document.getElementById('settingsArt'),settingsKey,function () { return settings(theme); });
         paintThemeIcons[0](theme);
@@ -1012,9 +1077,15 @@ var birthdayVectors = {
         var tileH = tileTop+numLine+(stacked ? (tiny ? 34.5 : 36.5) : 44.5);
         var titleSize = stacked ? (phone ? 5.25 : 5.2)*vw : viewport<=1025 ? 3.6*vw : 36;
         var titleY = stacked ? (phone ? 13 : 23) : compact ? 33 : medium ? 39 : 47;
-        var extra = birthday ? (stacked ? 42.5 : 58) : 0;
+        var wishSize = stacked ? Math.max(28,Math.min(52,9*vw)) : Math.max(44,Math.min(64,6*vw));
+        var extra = 0;
+        if (birthday) {
+            titleY = stacked ? Math.max(42,Math.min(57,11*vw)) : Math.max(64,Math.min(80,8*vw));
+            titleSize = stacked ? Math.max(15,Math.min(23,4.8*vw)) : Math.max(20,Math.min(27,2.6*vw));
+            extra = wishSize*1.22+(stacked ? 46 : 27);
+        }
         var dateSize = stacked ? (viewport<=370 ? 11 : phone ? 12 : 13) : 15;
-        var dateY = titleY+extra+titleSize*1.3+(stacked ? 9 : height<=740 ? 8 : 12);
+        var dateY = titleY+extra+titleSize*1.3+(birthday ? 7 : stacked ? 9 : height<=740 ? 8 : 12);
         var introEnd = dateY+dateSize*1.5;
         if (stacked) introEnd = Math.max(introEnd,titleY+22*vw);
         var tileY = introEnd+(stacked ? (phone ? 12 : 18) : height<=740 ? 24 : 30);
@@ -1027,6 +1098,7 @@ var birthdayVectors = {
         var cakeH = cakeW*340/440;
         var cakeX = 1+(w-2)*(stacked ? .66 : .582)-(stacked ? 14 : 0);
         var cakeY = (stacked ? 67 : 1+(h-2)*.4)-cakeH/2;
+        if (birthday) cakeY = (titleY+(stacked ? introEnd : tileY+tileH)-cakeH)/2;
         var tiles = [], i, x = 0;
         var page = document.getElementById('page'), heroBox = document.getElementById('hero');
         var age = document.getElementById('ageArt').parentNode;
@@ -1037,15 +1109,21 @@ var birthdayVectors = {
         var date = document.getElementById('nextDate').parentNode;
         var picker = document.getElementById('datePicker'), zoneBox = document.getElementById('tz').parentNode;
         document.body.className = (stacked ? 'stacked' : viewport<=870 ? 'medium' : 'wide')+
-            (medium ? ' small' : '')+(viewport<=370 ? ' tight' : '')+(tiny ? ' tiny' : '')+(quirks ? ' quirks' : '');
+            (medium ? ' small' : '')+(viewport<=370 ? ' tight' : '')+(tiny ? ' tiny' : '')+(quirks ? ' quirks' : '')+(birthday ? ' celebrating' : '');
         page.style.width = w+'px';
         var footer = document.getElementById('footer');
         footer.style.top = compact ? '3px' : '0';
         footer.style.marginTop = (stacked ? (shortPhone ? 16 : phone ? 18 : 22) : 0)+'px';
         heroBox.style.marginTop = gapY+'px';
         heroBox.style.height = h+'px';
-        document.getElementById('birthdayBanner').style.left = pad+'px';
-        document.getElementById('birthdayBanner').style.top = titleY+'px';
+        if (birthday) {
+            var banner = document.getElementById('birthdayBanner');
+            var wish = banner.getElementsByTagName('strong')[0];
+            wish.style.fontSize = wishSize+'px';
+            var hintX = stacked ? 0 : wish.offsetWidth+12;
+            place(banner,pad,titleY,stacked ? wish.offsetWidth : hintX+116,extra-(stacked ? 12 : 27));
+            place(banner.getElementsByTagName('small')[0],hintX,stacked ? wishSize*1.22+8 : wishSize*.61-12,stacked ? 96 : 116,stacked ? 26 : 34);
+        }
         heading.style.left = pad+'px';
         heading.style.top = (titleY+extra)+'px';
         heading.style.fontSize = titleSize+'px';
@@ -1082,7 +1160,9 @@ var birthdayVectors = {
             illustration(age,'gift',giftX,giftY,giftW,giftW*.9);
         } else {
             // IE9 sometimes derives a different intrinsic ratio from an SVG viewBox.
-            place(heroBox.getElementsByTagName('img')[0],cakeX,cakeY,cakeW,cakeH);
+            var heroImages = heroBox.getElementsByTagName('img');
+            if (birthday) place(heroImages[0],0,0,w,w*530/960);
+            place(heroImages[1],cakeX,cakeY,cakeW,cakeH);
             place(age.getElementsByTagName('img')[0],giftX,giftY,giftW,giftW*.9);
         }
         var titleX = side+iconSize+(stacked ? 8 : 10);
@@ -1104,7 +1184,7 @@ var birthdayVectors = {
         // In quirks mode the declared width already includes the horizontal padding.
         document.getElementById('zoneName').style.width = (quirks ? fieldW : fieldW-55)+'px';
         if (quirks) document.getElementById('calendar').style.width = (viewport<=370 ? 254 : 304)+'px';
-        layout = {w:w,h:h,stacked:stacked,pad:pad,tiles:tiles,gap:gap,tileY:tileY,tileH:tileH,
+        layout = {w:w,h:h,stacked:stacked,birthday:birthday,pad:pad,tiles:tiles,gap:gap,tileY:tileY,tileH:tileH,
             dateY:dateY,showDateIcon:viewport>370,journeyY:journeyY,rays:titleSize*.9,
             inputH:inputH,zoneH:zoneH,
             cardW:cardW,side:side,labelW:labelW,fieldW:fieldW,top:top,fieldY:fieldY,ageH:ageH,settingsH:settingsH,

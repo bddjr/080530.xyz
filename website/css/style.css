@@ -207,20 +207,58 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   transform: translate(-50%, -50%);
 }
 :root[data-theme="dark"] .cake, :root[data-theme="dark"] .gift { filter: brightness(.92); }
+:root[data-mood="birthday"] .hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: clamp(64px, 8vw, 80px);
+}
+:root[data-mood="birthday"] .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: url("../images/birthday-party.svg") top center / 100% auto no-repeat;
+  pointer-events: none;
+}
 .birthday-banner {
   display: none;
-  margin: 0 0 15px;
-  padding: 8px 14px;
-  border-radius: 14px;
-  color: var(--accent-text);
-  background-color: var(--soft);
-  font-size: 18px;
-  font-weight: 700;
-  gap: 6px;
+  margin: 0 0 27px;
   align-items: center;
+  gap: 12px;
+  white-space: nowrap;
 }
-.birthday-banner small { font-size: 13px; font-weight: 400; }
-.birthday-banner.show { display: inline-flex; }
+.birthday-banner.show { display: flex; }
+.birthday-banner strong {
+  display: flex;
+  font-size: clamp(44px, 6vw, 64px);
+  line-height: 1.22;
+  letter-spacing: .045em;
+  color: #ef3762;
+  filter: drop-shadow(0 4px #ffbaaa) drop-shadow(0 5px 6px #ed41682b);
+}
+.birthday-banner span { paint-order: stroke fill; -webkit-text-stroke: .1em white; }
+.birthday-banner span:nth-child(1) { transform: rotate(-7deg); }
+.birthday-banner span:nth-child(2) { transform: translateY(-.07em) rotate(4deg); color: #ff7853; }
+.birthday-banner span:nth-child(3) { transform: rotate(-5deg); }
+.birthday-banner span:nth-child(4) { transform: translateY(-.04em) rotate(5deg); color: #fa614c; }
+.birthday-banner span:last-child { transform: translateY(-.1em) rotate(10deg); width: .55em; color: #ffb123; }
+.birthday-banner small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 11px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  color: var(--accent-text);
+  background: var(--soft);
+  font-size: 14px;
+}
+.birthday-banner .icon { width: 1.25em; height: 1.25em; }
+.birthday-banner.show + .headline { font-size: clamp(20px, 2.6vw, 27px); }
+.birthday-banner.show + .headline .rays { display: none; }
+.birthday-banner.show ~ .date { margin-top: 7px; }
+.birthday-banner:enabled:hover small { box-shadow: 0 0 0 1px currentColor; }
 .birthday-banner:disabled { cursor: default; }
 .birthday-banner:disabled small { display: none; }
 :root[data-mood="soon"] .hero, :root[data-mood="birthday"] .hero {
@@ -410,6 +448,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 }
 
 @media (forced-colors: active) {
+  .birthday-banner span { -webkit-text-stroke: 0; }
+  .birthday-banner strong { filter: none; }
   #zoneName { display: none; }
   .field select { color: ButtonText; }
   .theme-option input:checked + span { border: 2px solid Highlight; }
@@ -420,8 +460,17 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   }
   .journey-fill { transition: width .5s ease; }
   .journey-marker { transition: left .5s ease; }
-  .birthday-banner.show { animation: pop .5s ease both; }
-  @keyframes pop { from { transform: scale(.93); opacity: 0; } }
+  .birthday-banner { transition: transform .16s; }
+  .birthday-banner:active { transform: scale(.97); }
+  .birthday-banner.show span { animation: birthday-pop .45s ease-out backwards; }
+  .birthday-banner span:nth-child(2) { animation-delay: .07s; }
+  .birthday-banner span:nth-child(3) { animation-delay: .14s; }
+  .birthday-banner span:nth-child(4) { animation-delay: .21s; }
+  .birthday-banner span:last-child { animation-delay: .28s; }
+  @keyframes birthday-pop {
+    from { scale: .6; opacity: 0; }
+    65% { scale: 1.12; }
+  }
 }
 @media (max-width: 920px) {
   .page { gap: 18px; }
@@ -493,8 +542,11 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   .gift { width: min(36%, 160px); right: 4%; top: 15%; }
   .controls { margin-top: 14px; }
   .field input, .field select { font-size: 16px; }
-  .birthday-banner { font-size: 15px; padding: 5px 9px; margin-bottom: 10px; }
-  .birthday-banner small { font-size: 12px; }
+  :root[data-mood="birthday"] .hero { padding-top: clamp(42px, 11vw, 57px); }
+  .birthday-banner { flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 12px; }
+  .birthday-banner strong { font-size: clamp(28px, 9vw, 52px); }
+  .birthday-banner small { margin-top: 4px; padding: 3px 7px; font-size: 12px; }
+  .birthday-banner.show + .headline { font-size: clamp(15px, 4.8vw, 23px); }
 }
 @media (max-width: 420px) {
   body { padding-block: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-bottom)); }
