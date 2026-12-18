@@ -292,10 +292,12 @@ IE 访问以下入口时，跳转到 `/ie/`：
 网站是纯静态的，发布目录是 [`website/`](website/)。在仓库根目录运行：
 
 ```sh
-python -m http.server 8000 --directory website
+python scripts/serve.py
 ```
 
-打开 [主页](http://127.0.0.1:8000/) 或 [IE 兼容版](http://127.0.0.1:8000/ie/) 即可。兼容版的资源都在 [`website/ie/`](website/ie/) 里，也可以单独部署。Cloudflare 的代理、重定向和响应头规则不会在这个本地服务器上生效。
+打开 [主页](http://127.0.0.1:8000/) 或 [IE 兼容版](http://127.0.0.1:8000/ie/) 即可。兼容版的资源都在 [`website/ie/`](website/ie/) 里，也可以单独部署。
+
+本地服务器按 [`website/_headers`](website/_headers) 设置 `Cache-Control`，修改规则后刷新即可生效。HTML 页面不返回 `ETag` 或 `Last-Modified`，刷新时即使浏览器带上旧的缓存校验信息，也会重新返回页面。Cloudflare 的代理和重定向规则仍需部署后验证。
 
 ## 第三方资源
 
