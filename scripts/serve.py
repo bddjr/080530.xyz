@@ -1,4 +1,4 @@
-"""Serve website/ locally with the project's Cloudflare Pages cache rules."""
+"""Serve website/ locally with the project's cache rules and IE redirect."""
 import argparse
 from fnmatch import fnmatchcase
 from functools import partial
@@ -9,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 
 WEBSITE = Path(__file__).resolve().parent.parent / 'website'
 HEADERS = WEBSITE / '_headers'
+IE_ENTRY_PATHS = {'/', '/index.html', '/index', '/ie'}
 
 
 def cache_control(path):
@@ -32,6 +33,14 @@ def cache_control(path):
 
 class PreviewHandler(SimpleHTTPRequestHandler):
     def send_head(self):
+        path = urlsplit(self.path).path
+        agent = self.headers.get('User-Agent', '')
+        if path in IE_ENTRY_PATHS and ('MSIE' in agent or 'Trident' in agent):
+            self.send_response(302)
+            self.send_header('Location', '/ie/')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return None
         target = Path(self.translate_path(self.path))
         if target == HEADERS:
             self.send_error(404)
@@ -48,7 +57,10 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         super().send_header(keyword, value)
 
     def end_headers(self):
-        policy = cache_control(unquote(urlsplit(self.path).path))
+        path = urlsplit(self.path).path
+        if path in IE_ENTRY_PATHS:
+            self.send_header('Vary', 'User-Agent')
+        policy = cache_control(unquote(path))
         if policy:
             self.send_header('Cache-Control', policy)
         super().end_headers()
