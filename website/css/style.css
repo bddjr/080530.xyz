@@ -98,6 +98,7 @@ button {
   display: flex; align-items: center; justify-content: center;
   border: 0; padding: 0; background: none;
 }
+.button-label { transform: translateY(.05em); }
 a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, .themes input:focus-visible + span {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
