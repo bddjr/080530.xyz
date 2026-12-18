@@ -301,6 +301,11 @@ python scripts/serve.py
 
 本地服务器按 [`website/_headers`](website/_headers) 设置 `Cache-Control`，修改规则后刷新即可生效。HTML 页面不返回 `ETag` 或 `Last-Modified`，刷新时即使浏览器带上旧的缓存校验信息，也会重新返回页面。
 
+### 如何在 Windows 11 上打开 IE
+
+1. 按 `Win + R` 打开“运行”。
+2. 输入 `iexplore : -embedding`，按回车。
+
 ## 第三方资源
 
 - 字体：[HarmonyOS Sans SC](https://developer.huawei.com/consumer/cn/design/resource-V1/)，详见[字体生成说明](fonts/生成字体.txt)。
