@@ -96,7 +96,6 @@ body.quirks { text-align: center; }
 .theme-option, .theme-option input { float: left; width: 30px; height: 30px; margin: 0; padding: 0; overflow: hidden; cursor: pointer; }
 .theme-option { position: relative; }
 .theme-option input { position: absolute; left: 0; top: 0; z-index: 1; filter: alpha(opacity=0); opacity: 0; }
-.theme-option .theme-art, .theme-option .theme-art .vector { display: block; }
 #art-reset { position: absolute; top: 10px; left: 9px; width: 16px; height: 16px; margin: 0; padding: 0; }
 /* A painted button takes clicks even in gaps between the icon paths. */
 #reset { position: absolute; z-index: 1; top: 0; right: 0; height: 36px; width: 58px; border: 0; padding: 0; background: #fffefe; font-size: 14px; color: #7d656e; }

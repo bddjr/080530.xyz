@@ -112,7 +112,7 @@ option { font-family: inherit; }
 .settings-actions { -ms-flex-pack: end; justify-content: flex-end; min-width: 0; }
 .settings .themes { padding: 2px; box-shadow: none; background: #fffaf9; border-color: #f1e4e4; }
 .dark .settings .themes { background: #2b202b; border-color: #543e4a; }
-.settings .theme-option span { width: 30px; height: 30px; }
+.settings .theme-option span { width: 28px; height: 28px; margin: 1px; }
 .settings .theme-option .icon { width: 17px; height: 17px; }
 .section-title { font-size: 19px; line-height: 1.4; letter-spacing: .02em; }
 .section-title .icon { width: 36px; height: 36px; padding: 7px; color: #e54868; background: #ffedf0; border-radius: 12px; }

@@ -17,7 +17,7 @@
 @font-face { font-family: 'HarmonyOS Sans SC'; src: url('fonts/harmony.eot') }
 @font-face { font-family: 'HarmonyOS Clock Digits'; src: url('fonts/countdown.eot') }
 /* IE8 Standards does not match the v\:* wildcard. */
-v\:shape, v\:roundrect, v\:oval, v\:fill, v\:stroke { behavior: url(#default#VML); display: inline-block; }
+v\:group, v\:shape, v\:roundrect, v\:oval, v\:fill, v\:stroke { behavior: url(#default#VML); display: inline-block; }
 </style>
 <link rel="stylesheet" href="css/system-text.css">
 <![endif]-->
@@ -82,6 +82,7 @@ v\:shape, v\:roundrect, v\:oval, v\:fill, v\:stroke { behavior: url(#default#VML
     </div>
     <div class="card settings">
       <div id="settingsArt" class="vector" aria-hidden="true"></div>
+      <!--[if lt IE 10]><div id="themeArt" class="vector" aria-hidden="true"></div><![endif]-->
       <!--[if lt IE 10]><div id="settingsHoverArt" class="vector" aria-hidden="true"></div><![endif]-->
       <!--[if lt IE 9]><div id="calendarShadow" aria-hidden="true"></div><![endif]-->
       <div class="section-head">
