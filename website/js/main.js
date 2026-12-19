@@ -334,7 +334,6 @@
     currentTz = tzSelect.value;
     const label = tzSelect.selectedOptions[0].text;
     setText('zoneName', label);
-    tzSelect.title = label;
   };
 
   /* ---------- 渲染：一帧共用同一个 Date 快照 ---------- */
